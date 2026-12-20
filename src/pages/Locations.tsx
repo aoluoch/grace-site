@@ -23,14 +23,14 @@ export default function Locations() {
           <Card
             icon={Calendar}
             title="Sunday services"
-            action={{ label: "See announcements", to: "/announcements" }}
+            action={{ label: "Plan a visit", to: "/visit" }}
           >
             {GATHERINGS.sunday}
           </Card>
           <Card
             icon={Calendar}
             title="Weekly Kesha"
-            action={{ label: "See events", to: "/events" }}
+            action={{ label: "Plan a visit", to: "/visit" }}
           >
             {GATHERINGS.kesha}
           </Card>

@@ -4,3 +4,8 @@ project_id = "avzelvtxavhuhoudpxjk"
 # Public, read-only website content. It checks its own input and holds no user data.
 [functions.content]
 verify_jwt = false
+
+# Public forms. It checks the bot test, rate limits and input itself, and reads
+# the member from the Authorization header when there is one.
+[functions.submit]
+verify_jwt = false

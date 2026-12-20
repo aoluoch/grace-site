@@ -67,43 +67,57 @@ function PrivacyPolicy() {
               3. Personal data we collect
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              This website does not have user accounts or online forms, so you
-              can read it without giving us your name or contact details. We may
-              still handle the following:
+              You can read this website without giving us your details.
+              Depending on what you choose to do, we may handle the following:
             </p>
             <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
+              <li>
+                <span className="font-medium text-navy">Account data.</span>{" "}
+                Your name, email address, and, if you add them, your phone
+                number, preferred location and communication choices. Your
+                password is stored only as a secure hash, which we cannot read.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Form data.</span> The
+                details you send through prayer requests, counselling requests,
+                appointments, testimonies, membership applications, planned
+                visits, event registration and newsletter sign-up.
+              </li>
               <li>
                 <span className="font-medium text-navy">
                   Messages and calls.
                 </span>{" "}
-                If you email or call us using the details on this website, we
-                receive your email address or phone number and whatever you
-                choose to tell us.
+                If you email or call us, we receive your email address or phone
+                number and whatever you choose to tell us.
               </li>
               <li>
                 <span className="font-medium text-navy">
                   Sensitive personal data.
                 </span>{" "}
-                A prayer need, testimony, or request for professional help can
-                reveal religious belief, or information about health, family, or
-                marital circumstances. This can be sensitive personal data under
-                section 2 of the Act. Please share only what you want us to
-                know.
+                Prayer requests, testimonies, counselling requests and ministry
+                participation can reveal religious belief, or information about
+                health, family, or marital circumstances. This can be sensitive
+                personal data under section 2 of the Act. Please share only what
+                you want us to know.
               </li>
               <li>
-                <span className="font-medium text-navy">Technical data.</span>{" "}
-                Our website host receives technical information such as your IP
-                address and browser type when a page loads. A provider of
-                embedded media receives it when you choose to load that media.
+                <span className="font-medium text-navy">
+                  Security and technical data.
+                </span>{" "}
+                Our website host receives your IP address and browser type when
+                a page loads. When you send a form, we keep a scrambled code
+                made from your IP address for up to about two days, to limit
+                abuse. Staff access to private records is logged. A provider of
+                embedded media receives technical data when you choose to load
+                that media.
               </li>
               <li>
                 <span className="font-medium text-navy">
                   Earlier accounts and submissions.
                 </span>{" "}
-                Earlier versions of this website offered member accounts and
-                online forms. We may still hold the account details, such as
-                name and email address, and the submissions people sent us
-                through them.
+                Earlier versions of this website offered accounts and forms
+                through another provider. We may still hold the details people
+                gave us there. They were not moved to this website.
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
@@ -119,23 +133,25 @@ function PrivacyPolicy() {
               4. Why we use it, and whether you must provide it
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              Contacting us is voluntary. If you do not give us a way to reach
-              you, we may not be able to respond. We do not collect this data
-              because a law forces you to give it to us.
+              Giving us your details is voluntary. If you do not provide what a
+              form asks for, we may not be able to create the account, reserve
+              your place or respond to you. We do not collect this data because
+              a law forces you to give it to us.
             </p>
             <p className="text-base leading-[26px] text-muted">
               We rely on the grounds in sections 30 and 45 of the Act:
             </p>
             <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
               <li>
-                Your consent, given when you choose to contact us, including
-                consent to handle sensitive personal data you choose to include.
-                For earlier accounts and submissions, this is the consent you
-                gave at that time.
+                Your consent, given when you create an account, tick the consent
+                box on a form or contact us, including consent to handle
+                sensitive personal data you choose to include. For earlier
+                accounts and submissions, this is the consent you gave at that
+                time.
               </li>
               <li>
-                Steps you ask us to take, such as responding to an enquiry or a
-                request for professional help.
+                Steps you ask us to take, such as booking an appointment,
+                registering you for an event or responding to a request.
               </li>
               <li>
                 The legitimate activities of Grace Arena Ministries as a
@@ -149,10 +165,12 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
-              We use the data to respond to you, follow up on requests you have
-              made, publish a testimony only when you have allowed that use, and
-              protect the website from misuse. We do not make decisions about
-              you by automated processing alone.
+              We use the data to run your account, respond to you, manage
+              appointments and events, send the updates you asked for, and
+              protect the website from misuse. We publish a testimony only if
+              you agreed to publication and the ministry approved it, and
+              without your name if you asked for that. We do not make decisions
+              about you by automated processing alone.
             </p>
           </section>
 
@@ -161,35 +179,48 @@ function PrivacyPolicy() {
               5. Who receives it, including transfers outside Kenya
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              Access inside the ministry is limited to the people who need the
-              information to respond to you, such as authorized administrators
-              and, for professional help requests, the professional care team.
+              Access inside the ministry is limited by role. The prayer team can
+              open prayer and counselling requests and appointments. Staff who
+              manage content and events can open testimonies, membership
+              applications, planned visits and event registrations. Staff must
+              use two-step sign-in, and each time a private record is opened it
+              is recorded.
             </p>
             <p className="text-base leading-[26px] text-muted">
               We also use service providers:
             </p>
             <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
               <li>
+                <span className="font-medium text-navy">Supabase,</span> which
+                stores accounts, form submissions, appointments and event
+                registrations in the European Union (Ireland).
+              </li>
+              <li>
+                <span className="font-medium text-navy">Vercel,</span> our
+                website host, which delivers these pages to your browser.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Cloudflare,</span> if a
+                security check is shown on a form, to tell people from automated
+                programs.
+              </li>
+              <li>
                 <span className="font-medium text-navy">
                   Email and phone providers,
                 </span>{" "}
-                which carry the messages and calls you send us. Our email
-                address is provided by Google.
-              </li>
-              <li>
-                <span className="font-medium text-navy">Our website host,</span>{" "}
-                which delivers these pages to your browser.
+                which carry messages and calls. Our email address is provided by
+                Google.
               </li>
               <li>
                 <span className="font-medium text-navy">Contentful,</span> which
                 hosts published website content. It does not receive your
-                messages to us.
+                account or form submissions.
               </li>
               <li>
                 <span className="font-medium text-navy">Appwrite,</span> which
-                stores the accounts and form submissions from earlier versions
-                of this website in the European Union (Frankfurt, Germany). This
-                website no longer sends it any data.
+                stores accounts and submissions from earlier versions of this
+                website in the European Union (Frankfurt, Germany). This website
+                does not send it any data.
               </li>
               <li>
                 Payment channels named on the giving page, if you choose to give
@@ -201,24 +232,27 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
-              Some of these providers store or handle data outside Kenya, which
-              is a transfer under sections 48 and 49 of the Act. Where the data
-              is sensitive, we rely on your consent when you send it, together
-              with the safeguards those providers apply. Some pages include
-              embedded media from YouTube, Instagram, or TikTok. It loads only
-              when you select it, and that provider may then receive technical
-              information such as your IP address under their own policies.
+              Storing data with these providers is a transfer outside Kenya
+              under sections 48 and 49 of the Act. Where the data is sensitive,
+              we rely on your consent when you send it, together with the
+              safeguards those providers apply. Some pages include media from
+              YouTube, Instagram, or TikTok. It loads only when you select it,
+              and that provider may then receive technical information such as
+              your IP address under its own policies.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-serif text-[26px] leading-tight">6. Cookies</h2>
+            <h2 className="font-serif text-[26px] leading-tight">
+              6. Cookies and sign-in
+            </h2>
             <p className="text-base leading-[26px] text-muted">
-              This website does not have a sign-in and does not set its own
-              cookies. Embedded media from providers such as YouTube, Instagram,
-              or TikTok may set cookies under their own policies. You can block
-              cookies in your browser and still read this website, although some
-              embedded media may not play.
+              We do not use advertising or tracking cookies. When you sign in,
+              your browser stores what is needed to keep you signed in until you
+              sign out. For staff, it also stores the time of their last
+              activity, so we can sign them out after 30 minutes without
+              activity. Embedded media may set cookies under the provider’s own
+              policies once you choose to load it.
             </p>
           </section>
 
@@ -228,12 +262,13 @@ function PrivacyPolicy() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We keep personal data only for as long as the purpose requires, in
-              line with section 39 of the Act. A message or request, including
-              one sent through an earlier version of this website, is kept while
-              we are responding and for a limited period afterwards so we can
-              follow up and keep a ministry record. We then delete it or remove
-              the details that identify you, unless a longer period is required
-              for a legal claim, a legal duty, or a record you have asked us to
+              line with section 39 of the Act. Account data stays while your
+              account is open. A message or request, including one sent through
+              an earlier version of this website, is kept while we are
+              responding and for a limited period afterwards so we can follow up
+              and keep a ministry record. We then delete it or remove the
+              details that identify you, unless a longer period is required for
+              a legal claim, a legal duty, or a record you have asked us to
               keep. You may ask us to delete data that is no longer needed,
               including an account you created on an earlier version of this
               website.
@@ -246,9 +281,9 @@ function PrivacyPolicy() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We use technical and organisational measures under sections 41 and
-              42 of the Act. Access to messages, and to accounts and submissions
-              from earlier versions of this website, is restricted to the people
-              who need it. No online service can promise absolute security.
+              42 of the Act. Passwords are hashed, private records can be opened
+              only by staff whose role allows it, and access is logged. No
+              online service can promise absolute security.
             </p>
             <p className="text-base leading-[26px] text-muted">
               If personal data is accessed by an unauthorised person and there
@@ -319,12 +354,13 @@ function PrivacyPolicy() {
               10. Children
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              A child is a person under 18. This website is directed at adults.
-              We do not knowingly process a child’s personal data unless a
-              parent or guardian has consented and the processing protects the
-              child’s best interests, as required by section 33 of the Act. If
-              you believe we hold a child’s data without that authority, contact
-              us and we will delete it.
+              A child is a person under 18. This website is directed at adults,
+              and accounts and forms are for people aged 18 and over. We do not
+              knowingly process a child’s personal data unless a parent or
+              guardian has consented and the processing protects the child’s
+              best interests, as required by section 33 of the Act. If you
+              believe we hold a child’s data without that authority, contact us
+              and we will delete it.
             </p>
           </section>
 

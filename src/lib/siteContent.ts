@@ -105,6 +105,7 @@ export const GATHERINGS = {
 export const FEATURED_SERMON = {
   title: "GAM Kenya | Prophetic Kesha",
   speaker: "Apostle David Owusu",
+  slug: "gam-kenya-prophetic-kesha",
   videoId: "zqJ-93mQwKo",
 };
 

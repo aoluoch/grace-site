@@ -28,6 +28,10 @@ Secrets are set in Supabase → GAM → Edge Functions → Secrets:
 | --- | --- |
 | `CONTENTFUL_SPACE_ID` | `content` |
 | `CONTENTFUL_CDA_TOKEN` | `content` |
+| `TURNSTILE_SECRET_KEY` | `submit` (required before launch) |
+
+Values the browser needs, such as the Supabase publishable key and the Turnstile
+site key, are in `src/lib/config.ts`. They are public by design.
 
 ## How content reaches the page
 
@@ -42,9 +46,25 @@ Function → Contentful.
 To use a local copy of the function, run it with Deno on port 8787 and start
 Vite with `CONTENT_FUNCTION_ORIGIN=http://127.0.0.1:8787`.
 
+## Forms, bookings and staff
+
+- Public forms post to the `submit` Edge Function. Its choices and validation
+  (`options.ts`, `validate.ts`) are shared with the website.
+- Prayer, counselling and contact details are stored in the `private` schema,
+  which the public API cannot reach. Staff read them through functions that write
+  to the audit log.
+- Staff sections are at `/admin`. Roles are managed there by a super admin. The
+  first super admin is added with SQL after they create an account:
+
+```sql
+insert into public.staff_roles (user_id, role)
+select id, 'super_admin' from auth.users where email = 'person@example.org';
+```
+
 ## Project structure
 
 - `src/pages` — one file per page; all but the home page load on demand
+- `src/pages/account`, `src/pages/admin` — member area and staff workspace
 - `src/components/ui` — design system from the Figma file
 - `src/components` — layout, navigation, rich text, media embeds
 - `src/lib` — content client, dates, text helpers, built-in content

@@ -23,8 +23,9 @@ function Terms() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               These Terms and Conditions govern your use of the Grace Arena
-              Ministries website. By using the website, you agree to these Terms
-              and to our{" "}
+              Ministries website, including accounts, forms, appointments and
+              event registration. By using the website or creating an account,
+              you agree to these Terms and to our{" "}
               <Link
                 to="/privacy-policy"
                 className="font-medium text-navy underline
@@ -48,9 +49,10 @@ function Terms() {
             </h2>
             <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
               <li>
-                Anyone may read this website. Under the Data Protection Act, a
-                person under 18 is a child, and we do not knowingly collect a
-                child’s personal data unless a parent or guardian consents.
+                Anyone may read this website. Accounts and forms are for people
+                aged 18 and over. Under the Data Protection Act, a person under
+                18 is a child, and we do not knowingly collect a child’s
+                personal data unless a parent or guardian consents.
               </li>
               <li>
                 If you send us information about another person, including a
@@ -59,7 +61,9 @@ function Terms() {
                 guardian’s consent.
               </li>
               <li>
-                You agree to give accurate information when you contact us.
+                You agree to give accurate information and to keep your password
+                confidential. Tell us promptly if you believe someone else has
+                used your account.
               </li>
             </ul>
           </section>
@@ -69,11 +73,17 @@ function Terms() {
               3. The services
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              We provide ministry information, including events, announcements,
-              outreach, giving information, and contact details for the ministry
-              and its professional care team. We may add, change, or discontinue
-              a feature. Availability can be interrupted for maintenance or
-              circumstances outside our control.
+              We provide ministry information and online features such as prayer
+              and counselling requests, appointments, testimonies, membership
+              applications, event registration, saved media and newsletters. We
+              may add, change, or discontinue a feature. Availability can be
+              interrupted for maintenance or circumstances outside our control.
+            </p>
+            <p className="text-base leading-[26px] text-muted">
+              Please cancel an appointment or event registration you cannot
+              attend, so someone else can use the place. The ministry may need
+              to change or cancel an appointment or event, and will update your
+              account when it does.
             </p>
           </section>
 
@@ -89,14 +99,15 @@ function Terms() {
               Data Protection Act.
             </p>
             <p className="text-base leading-[26px] text-muted">
-              When you contact us, you consent to our using that information to
-              respond to you. Prayer, testimony, and professional help requests
-              may include sensitive personal data, such as religious belief or
-              information about health or family circumstances. By sending that
-              request you consent to our handling it for that purpose, including
-              by service providers outside Kenya, as described in the Privacy
-              Policy. You may withdraw consent by contacting us. Withdrawal does
-              not affect processing that was already lawful.
+              When you send a form, create an account or contact us, you consent
+              to our using that information for the purpose you gave it. Prayer,
+              testimony, and professional help requests may include sensitive
+              personal data, such as religious belief or information about
+              health or family circumstances. By sending that request you
+              consent to our handling it for that purpose, including by service
+              providers outside Kenya, as described in the Privacy Policy. You
+              may withdraw consent by contacting us. Withdrawal does not affect
+              processing that was already lawful.
             </p>
           </section>
 
@@ -117,8 +128,8 @@ function Terms() {
                 personal data from this website for your own commercial purpose.
               </li>
               <li>
-                Attempt to access a record or system you are not allowed to use,
-                or interfere with the website.
+                Attempt to access an account, record, or system you are not
+                allowed to use, or interfere with the website.
               </li>
               <li>Introduce malicious code.</li>
             </ul>
@@ -145,12 +156,13 @@ function Terms() {
               7. Professional care
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              You can reach the professional care team using the phone numbers
-              on this website, or speak with them after service. Professional
-              care is a confidential ministry service. It is not an emergency
-              service and it is not a substitute for medical care, crisis
-              services, or advice from a qualified professional. If you or
-              someone else is in immediate danger, contact local emergency
+              A counselling request or appointment lets the care team contact
+              you about the support you asked for. You can also call them on the
+              phone numbers on this website, or speak with them after service.
+              Professional care is a confidential ministry service. It is not an
+              emergency service and it is not a substitute for medical care,
+              crisis services, or advice from a qualified professional. If you
+              or someone else is in immediate danger, contact local emergency
               services. Health-related details you choose to share are treated
               as sensitive personal data and are limited to the care team and
               authorized ministry administrators.
@@ -220,14 +232,14 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              13. Misuse and earlier accounts
+              13. Suspension and closing an account
             </h2>
             <p className="text-base leading-[26px] text-muted">
-              We may restrict access to the website for anyone who breaks these
-              Terms or misuses it. If you created an account on an earlier
-              version of this website, you may ask us to delete it. We will
-              delete or return personal data we no longer need, subject to any
-              record the law requires us to keep.
+              We may suspend or close an account that breaks these Terms or
+              misuses the website. You may ask us to close your account,
+              including one created on an earlier version of this website. We
+              will delete or return personal data we no longer need, subject to
+              any record the law requires us to keep.
             </p>
           </section>
 

@@ -12,6 +12,7 @@ import portrait from "../assets/apostle-david-owusu.jpg";
 import { ContentError } from "../components/ContentError";
 import { Embed } from "../components/Embed";
 import { EventCard, EventCardSkeletons } from "../components/EventCard";
+import { Newsletter } from "../components/Newsletter";
 import { ButtonLink } from "../components/ui/Button";
 import { Card, CardGrid } from "../components/ui/Card";
 import { Notice } from "../components/ui/Notice";
@@ -19,7 +20,7 @@ import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useContent } from "../lib/content";
 import { sortEvents } from "../lib/events";
-import { CONTACT, FEATURED_SERMON, GATHERINGS, YOUTUBE_CHANNEL, youtubeEmbed } from "../lib/siteContent";
+import { FEATURED_SERMON, GATHERINGS, YOUTUBE_CHANNEL, youtubeEmbed } from "../lib/siteContent";
 
 const nextSteps = [
   { label: "Visit us", to: "/locations", icon: MapPin },
@@ -50,14 +51,14 @@ function Hero() {
             A church family centered on prayer, the Word and life together.
           </p>
           <div className="flex flex-wrap gap-2.5">
-            <ButtonLink to="/locations" variant="gold" icon={ArrowRight}>
+            <ButtonLink to="/visit" variant="gold" icon={ArrowRight}>
               Plan your visit
             </ButtonLink>
             <ButtonLink to={`${YOUTUBE_CHANNEL}/live`} variant="outline-light" icon={Play}>
               Watch live
             </ButtonLink>
           </div>
-          <ButtonLink to="/prayer" variant="white">
+          <ButtonLink to="/prayer/request" variant="white">
             Request prayer
           </ButtonLink>
         </div>
@@ -237,7 +238,7 @@ export default function Home() {
               {FEATURED_SERMON.title}
             </h3>
             <p className="text-sm leading-5 text-muted">{FEATURED_SERMON.speaker}</p>
-            <ButtonLink to="/sermons" icon={Play}>
+            <ButtonLink to={`/sermons/${FEATURED_SERMON.slug}`} icon={Play}>
               Watch message
             </ButtonLink>
             <ButtonLink to="/sermons" variant="text" icon={ArrowRight}>
@@ -259,19 +260,19 @@ export default function Home() {
             Let us pray with you.
           </>
         }
-        intro="Share a prayer need, ask about spiritual guidance or explore counselling support."
+        intro="Share a private request, book a spiritual guidance appointment or explore counselling support."
       >
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to="/prayer" variant="gold">
+          <ButtonLink to="/prayer/request" variant="gold">
             Request prayer
           </ButtonLink>
-          <ButtonLink to="/prayer#guidance" variant="outline-light">
+          <ButtonLink to="/spiritual-guidance" variant="outline-light">
             Spiritual guidance
           </ButtonLink>
           <ButtonLink to="/counselling" variant="outline-light">
             Counselling
           </ButtonLink>
-          <ButtonLink to="/prayer#testimony" variant="outline-light">
+          <ButtonLink to="/testimonies/share" variant="outline-light">
             Share testimony
           </ButtonLink>
         </div>
@@ -287,10 +288,7 @@ export default function Home() {
         </Notice>
         <div>
           <ButtonLink
-            to={`mailto:${CONTACT.email}?subject=My%20testimony`}
-            variant="outline"
-            icon={ArrowRight}
-          >
+            to="/testimonies/share" variant="outline" icon={ArrowRight}>
             Share a testimony
           </ButtonLink>
         </div>
@@ -348,6 +346,8 @@ export default function Home() {
           </ButtonLink>
         </div>
       </Section>
+
+      <Newsletter />
     </>
   );
 }

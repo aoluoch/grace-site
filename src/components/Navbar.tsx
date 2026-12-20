@@ -10,6 +10,7 @@ import {
   Play,
   Search,
   ShoppingBag,
+  User,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -51,7 +52,7 @@ function MobileMenu() {
             </Dialog.Close>
           </div>
           <nav aria-label="Main" className="mt-2 flex flex-col">
-            {[...links, { label: "Give", to: "/giving", icon: Heart }].map(
+            {[...links, { label: "My account", to: "/account", icon: User }, { label: "Give", to: "/giving", icon: Heart }].map(
               ({ label, to, icon: Icon }) => (
                 <Link
                   key={to}
@@ -114,6 +115,9 @@ export function Navbar() {
           <div className="flex items-center gap-0.5">
             <Link to="/search" className={iconButton} aria-label="Search">
               <Search size={20} aria-hidden="true" />
+            </Link>
+            <Link to="/account" className={iconButton} aria-label="My account">
+              <User size={20} aria-hidden="true" />
             </Link>
             <div className="hidden lg:block">
               <ButtonLink to="/giving">Give</ButtonLink>

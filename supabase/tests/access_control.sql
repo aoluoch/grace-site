@@ -1,4 +1,4 @@
--- Access tests for 20261220170000_access_control.sql.
+-- Access tests for 20261220162433_access_control.sql.
 -- Run the whole file in one go. It always ends with an error that lists the
 -- results, which rolls everything back, so no test data is kept.
 begin;

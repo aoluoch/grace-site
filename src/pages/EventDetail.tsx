@@ -32,7 +32,7 @@ function ShareButton({ title }: { title: string }) {
   };
 
   return (
-    <Button onClick={share} icon={Share2}>
+    <Button variant="outline" onClick={share} icon={Share2}>
       <span aria-live="polite">{copied ? "Link copied" : "Share this event"}</span>
     </Button>
   );
@@ -58,6 +58,9 @@ function EventPage({ event }: { event: EventItem }) {
           </Notice>
         )}
         <div className="flex flex-wrap gap-2">
+          {!past && (
+            <ButtonLink to={`/events/${event.id}/register`}>Register for this event</ButtonLink>
+          )}
           <ShareButton title={title} />
           <ButtonLink to="/events" variant="outline">
             Back to events

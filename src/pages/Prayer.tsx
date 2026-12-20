@@ -1,4 +1,4 @@
-import { Book, Calendar, Heart, User } from "lucide-react";
+import { Book, Calendar, Heart, Lock, User } from "lucide-react";
 import portrait from "../assets/apostle-david-owusu.jpg";
 import { ContentError } from "../components/ContentError";
 import { Embed } from "../components/Embed";
@@ -8,7 +8,6 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useContent } from "../lib/content";
-import { CONTACT, telHref } from "../lib/siteContent";
 
 function Declarations() {
   const { status, items } = useContent("declarations");
@@ -43,50 +42,29 @@ export default function Prayer() {
       <PageHeader
         eyebrow="Prayer & spiritual care"
         title="You are not alone."
-        intro="Let us pray with you. Call or write to us and find the right support for your next step."
+        intro="Let us pray with you. Share privately or find the right support for your next step."
         image={portrait}
         imageAlt="Apostle David Owusu preaching"
       />
       <Section>
+        <CardGrid>
+          <Card icon={Heart} title="Request prayer" action={{ label: "Start a request", to: "/prayer/request" }}>
+            Share what’s on your heart privately with the prayer team.
+          </Card>
+          <Card icon={Calendar} title="Spiritual guidance" action={{ label: "Find an appointment", to: "/spiritual-guidance" }}>
+            Book a personal appointment from available dates.
+          </Card>
+          <Card icon={User} title="Counselling" action={{ label: "Explore counselling", to: "/counselling" }}>
+            Tell us what support you are looking for and how to reach you.
+          </Card>
+        </CardGrid>
         <CardGrid columns={2}>
-          <Card
-            icon={Heart}
-            title="Request prayer"
-            action={{ label: `Call ${CONTACT.phone}`, to: telHref(CONTACT.phone) }}
-          >
-            Tell the prayer team how they can pray with you.
+          <Card icon={Book} title="Share a testimony" action={{ label: "Share your story", to: "/testimonies/share" }}>
+            Submit a written testimony for review, or read the stories others have shared.
           </Card>
-          <div id="guidance" className="grid">
-            <Card
-              icon={Calendar}
-              title="Spiritual guidance"
-              action={{
-                label: "Ask for an appointment",
-                to: `mailto:${CONTACT.email}?subject=Spiritual%20guidance%20appointment`,
-              }}
-            >
-              Arrange a personal appointment with the ministry.
-            </Card>
-          </div>
-          <Card
-            icon={User}
-            title="Counselling"
-            action={{ label: "Explore counselling", to: "/counselling" }}
-          >
-            Reach the professional care team for confidential support.
+          <Card icon={Lock} title="Private tracking" action={{ label: "Open my account", to: "/account/prayer" }}>
+            See your own requests and appointment updates.
           </Card>
-          <div id="testimony" className="grid">
-            <Card
-              icon={Book}
-              title="Share a testimony"
-              action={{
-                label: "Share your story",
-                to: `mailto:${CONTACT.email}?subject=My%20testimony`,
-              }}
-            >
-              Tell us what God has done. Nothing is published without your permission.
-            </Card>
-          </div>
         </CardGrid>
       </Section>
       <Declarations />

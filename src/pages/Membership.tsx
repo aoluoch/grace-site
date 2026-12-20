@@ -24,13 +24,10 @@ export default function Membership() {
       <Section>
         <CardGrid>
           <Card
-            title="Become a member"
-            action={{
-              label: "Contact the ministry",
-              to: `mailto:${CONTACT.email}?subject=Membership`,
-            }}
+            title="Membership application"
+            action={{ label: "Start application", to: "/membership/apply" }}
           >
-            Tell us how you would like to connect and we will guide your next step.
+            Tell us how you would like to connect and choose your preferred location.
           </Card>
           <Card
             title="Membership & discipleship class"
