@@ -104,3 +104,49 @@ export function priceRange(product: Product): { from: number; varies: boolean } 
   const from = prices.length ? Math.min(...prices) : product.price;
   return { from, varies: prices.some((price) => price !== from) };
 }
+
+/** Sizes offered for apparel, smallest first. Staff can add their own too. */
+export const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+export const BOOK_FORMATS = ["Paperback", "Hardcover", "Large print"];
+export const ACCESSORY_SIZES = ["One size", "S/M", "L/XL"];
+
+/** Colours with a swatch. Other names still work and show a neutral swatch. */
+export const COLOURS: Record<string, string> = {
+  Black: "#111111",
+  White: "#ffffff",
+  Navy: "#14243c",
+  Grey: "#8a8f98",
+  Red: "#b91c1c",
+  Maroon: "#701f36",
+  Blue: "#1d4ed8",
+  "Sky blue": "#7cb7e6",
+  Green: "#15803d",
+  Olive: "#6b7a3a",
+  Yellow: "#eab308",
+  Gold: "#c5a059",
+  Orange: "#ea580c",
+  Purple: "#7e22ce",
+  Pink: "#ec4899",
+  Brown: "#7c4a2d",
+  Beige: "#e6dcc6",
+};
+
+export function swatch(colour: string): string {
+  const known = Object.entries(COLOURS).find(([name]) => name.toLowerCase() === colour.trim().toLowerCase());
+  if (known) return known[1];
+  // A colour CSS understands, such as "teal", is shown as itself.
+  const plain = colour.trim().toLowerCase().replace(/\s+/g, "");
+  return typeof CSS !== "undefined" && CSS.supports("color", plain) ? plain : "linear-gradient(135deg,#e5e7eb,#9ca3af)";
+}
+
+/** Sizes in a sensible order: known sizes first, by size, then the rest. */
+export function sortSizes(sizes: string[]): string[] {
+  const order = [...APPAREL_SIZES, ...BOOK_FORMATS, ...ACCESSORY_SIZES];
+  return [...sizes].sort((a, b) => {
+    const [x, y] = [order.indexOf(a), order.indexOf(b)];
+    if (x >= 0 && y >= 0) return x - y;
+    if (x >= 0) return -1;
+    if (y >= 0) return 1;
+    return a.localeCompare(b, undefined, { numeric: true });
+  });
+}

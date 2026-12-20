@@ -17,7 +17,8 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { addToCart } from "../../lib/cart";
 import { kes } from "../../lib/price";
-import { CATEGORIES, imageSrc, type Product, productBy, publishedProducts } from "../../lib/shop";
+import { CATEGORIES, imageSrc, type Product, productBy, publishedProducts, sortSizes } from "../../lib/shop";
+import { Swatch } from "../../components/Swatch";
 import { toast } from "../../lib/toast";
 
 const unique = (values: (string | null)[]) => [...new Set(values.filter((value) => value !== null))];
@@ -26,7 +27,7 @@ function Buy({ product }: { product: Product }) {
   const navigate = useNavigate();
   const variants = product.variants.filter(({ active }) => active);
   const colours = unique(variants.map(({ colour }) => colour));
-  const sizes = unique(variants.map(({ size }) => size));
+  const sizes = sortSizes(unique(variants.map(({ size }) => size)));
   const first = variants.find(({ stock }) => stock > 0) ?? variants[0];
   const [colour, setColour] = useState(first?.colour ?? null);
   const [size, setSize] = useState(first?.size ?? null);
@@ -69,11 +70,45 @@ function Buy({ product }: { product: Product }) {
         <Badge>{variant ? "Out of stock" : "Not made in this combination"}</Badge>
       )}
       {colours.length > 0 && (
-        <div className="w-full max-w-sm">
-          <SelectField label="Colour" value={colour ?? ""} onChange={(e) => change(() => setColour(e.target.value))}>
-            {colours.map((value) => <option key={value}>{value}</option>)}
-          </SelectField>
-        </div>
+        <fieldset>
+          <legend className="mb-2 text-[13px] font-semibold">
+            Colour: <span className="font-normal text-muted">{colour}</span>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {colours.map((value) => {
+              const available = variants.some((item) => item.colour === value && item.stock > 0);
+              return (
+                <label
+                  key={value}
+                  title={value}
+                  className={`flex min-h-11 items-center gap-2 rounded-full border-2 py-1 pr-3.5 pl-1.5 text-[13px] font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold ${
+                    colour === value ? "border-navy" : "border-line hover:border-muted"
+                  } ${available ? "" : "opacity-50"}`}
+                >
+                  <input
+                    type="radio"
+                    name="colour"
+                    className="sr-only"
+                    checked={colour === value}
+                    onChange={() =>
+                      change(() => {
+                        setColour(value);
+                        // Keeps the chosen size if it exists in the new colour; otherwise picks one in stock.
+                        if (!variants.some((item) => item.colour === value && item.size === size && item.stock > 0)) {
+                          const next = variants.find((item) => item.colour === value && item.stock > 0);
+                          if (next) setSize(next.size);
+                        }
+                      })
+                    }
+                  />
+                  <Swatch colour={value} size={26} />
+                  {value}
+                  {!available && <span className="sr-only"> (out of stock)</span>}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
       )}
       {sizes.length > 0 && (
         <fieldset>
@@ -91,7 +126,7 @@ function Buy({ product }: { product: Product }) {
                 >
                   <input type="radio" name="size" className="sr-only" checked={size === value} onChange={() => change(() => setSize(value))} />
                   {value}
-                  {!available && <span className="sr-only"> (out of stock)</span>}
+                  {!available && <span className="sr-only">{option ? " (out of stock)" : ` (not available in ${colour ?? "this option"})`}</span>}
                 </label>
               );
             })}

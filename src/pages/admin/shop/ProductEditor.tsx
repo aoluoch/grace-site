@@ -1,4 +1,4 @@
-import { ImagePlus } from "lucide-react";
+import { Check, ImagePlus } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmButton } from "../../../components/ConfirmButton";
@@ -7,11 +7,14 @@ import { Loaded, Panel, WorkspaceHeading } from "../../../components/Workspace";
 import { Badge } from "../../../components/ui/Badge";
 import { Button, ButtonLink } from "../../../components/ui/Button";
 import { Checkbox, Options, SelectField, TextArea, TextField } from "../../../components/ui/Field";
-import { Table } from "../../../components/ui/Table";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { kes } from "../../../lib/price";
-import { CATEGORIES, imageSrc, type Product, productBy, variantLabel } from "../../../lib/shop";
+import {
+  ACCESSORY_SIZES, APPAREL_SIZES, BOOK_FORMATS, CATEGORIES, COLOURS, imageSrc, type Product, productBy, sortSizes, type Variant, variantLabel,
+} from "../../../lib/shop";
+import { Swatch } from "../../../components/Swatch";
+import { call } from "../../../lib/records";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
 import { slugify } from "../../../lib/text";
@@ -215,69 +218,245 @@ function PhotosLater() {
   );
 }
 
-function Variants({ product, reload }: { product: Product; reload: () => void }) {
+/** Toggleable chips, with a box to add a value that is not in the list. */
+function Chips({
+  legend,
+  choices,
+  chosen,
+  onChange,
+  colours = false,
+  addLabel,
+}: {
+  legend: string;
+  choices: string[];
+  chosen: string[];
+  onChange: (next: string[]) => void;
+  colours?: boolean;
+  addLabel: string;
+}) {
+  const [extra, setExtra] = useState("");
+  const all = [...choices, ...chosen.filter((value) => !choices.includes(value))];
+  const add = () => {
+    const value = extra.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (value && !chosen.some((item) => item.toLowerCase() === value.toLowerCase())) onChange([...chosen, value]);
+    setExtra("");
+  };
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1 text-[13px] font-semibold">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {all.map((value) => {
+          const on = chosen.includes(value);
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? chosen.filter((item) => item !== value) : [...chosen, value])}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${on ? "border-navy bg-navy text-white" : "border-line bg-white hover:border-navy"}`}
+            >
+              {colours && <Swatch colour={value} size={14} />}
+              {value}
+              {on && <Check size={14} aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex max-w-sm gap-2">
+        <label className="sr-only" htmlFor={`extra-${legend}`}>{addLabel}</label>
+        <input
+          id={`extra-${legend}`}
+          value={extra}
+          maxLength={40}
+          placeholder={addLabel}
+          onChange={(event) => setExtra(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              add();
+            }
+          }}
+          className="min-h-10 flex-1 rounded-[5px] border border-line px-3 text-sm"
+        />
+        <Button variant="outline" onClick={add}>Add</Button>
+      </div>
+    </fieldset>
+  );
+}
+
+/** Picks sizes and colours, then creates every combination at once. */
+function OptionBuilder({ product, reload }: { product: Product; reload: () => void }) {
+  const books = product.category === "books";
+  const apparel = product.category === "apparel";
+  const existingSizes = sortSizes([...new Set(product.variants.map(({ size }) => size).filter((v): v is string => !!v))]);
+  const existingColours = [...new Set(product.variants.map(({ colour }) => colour).filter((v): v is string => !!v))];
+  const [sizes, setSizes] = useState<string[]>(existingSizes);
+  const [colours, setColours] = useState<string[]>(existingColours);
+  const [stock, setStock] = useState("10");
+  const [change, setChange] = useState("0");
+  const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const add = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = readForm(form);
-    const sku = String(values.sku).trim();
-    const [stock, change, low] = [values.stock, values.change, values.low].map((value) => Number(value || 0));
-    if (!sku) return setProblem("Add a SKU, the item’s own code.");
-    if (![stock, change, low].every(Number.isInteger) || stock < 0 || low < 0) return setProblem("Use whole numbers for stock and price.");
-    if (product.price + change < 1) return setProblem("The price would be below KES 1.");
-    const { error } = await supabase.from("product_variants").insert({
-      product_id: product.id, sku, size: String(values.size).trim() || null, colour: String(values.colour).trim() || null,
-      stock, price_change: change, low_stock_at: low,
+  const combos = (sizes.length ? sizes : [null]).flatMap((size) => (colours.length ? colours : [null]).map((colour) => ({ size, colour })));
+  const fresh = combos.filter(({ size, colour }) => !product.variants.some((v) => v.size === size && v.colour === colour));
+
+  const create = async () => {
+    const [count, extra] = [Number(stock), Number(change || 0)];
+    if (!Number.isInteger(count) || count < 0) return setProblem("Enter the stock for each option as a whole number.");
+    if (!Number.isInteger(extra)) return setProblem("Enter the price difference in whole shillings.");
+    if (product.price + extra < 1) return setProblem("The price would be below KES 1.");
+    setPending(true);
+    const { data, error } = await call<number>("add_variants", {
+      p_product: product.id, p_sizes: sortSizes(sizes), p_colours: colours, p_stock: count, p_price_change: extra,
     });
-    setProblem(error ? (error.code === "23505" ? "That SKU, or that size and colour, already exists." : FAILED) : null);
+    setPending(false);
+    setProblem(error);
     if (!error) {
-      form.reset();
+      toast({ tone: "success", title: `${data} ${data === 1 ? "option" : "options"} created`, body: count ? `Each starts with ${count} in stock. You can change any of them below.` : "Add stock below when it arrives." });
       reload();
     }
   };
 
   return (
-    <Panel title="3. Options and stock">
-      <Table
-        caption="Options"
-        rows={product.variants}
-        rowKey={(row) => row.id}
-        empty="Every product needs at least one option. For a single version, leave size and colour empty."
-        columns={[
-          { label: "Option", cell: (row) => variantLabel(row) || "Standard" },
-          { label: "SKU", cell: (row) => row.sku },
-          { label: "Price", cell: (row) => kes(product.price + row.price_change) },
-          { label: "Stock", cell: (row) => row.stock },
-          { label: "Status", cell: (row) => <Badge tone={row.active ? "green" : "mist"}>{row.active ? "On sale" : "Off sale"}</Badge> },
-          {
-            label: "",
-            cell: (row) => (
-              <Button variant="text" onClick={async () => {
-                const { error } = await supabase.from("product_variants").update({ active: !row.active }).eq("id", row.id);
-                setProblem(error ? FAILED : null);
-                reload();
-              }}>{row.active ? "Take off sale" : "Put on sale"}<span className="sr-only"> {row.sku}</span></Button>
-            ),
-          },
-        ]}
-      />
-      <form onSubmit={add} className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <TextField label="Size or format" name="size" maxLength={40} placeholder="M, or Paperback" />
-          <TextField label="Colour" name="colour" maxLength={40} />
-          <TextField label="SKU" name="sku" maxLength={60} placeholder="BK-001" />
-          <TextField label="Stock" name="stock" type="number" min={0} defaultValue={0} />
-          <TextField label="Price difference (KES)" name="change" type="number" defaultValue={0} hint="0 uses the base price." />
-          <TextField label="Warn when stock reaches" name="low" type="number" min={0} defaultValue={3} />
+    <div className="flex flex-col gap-5 rounded-lg border border-line bg-ivory p-4 sm:p-5">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-base font-semibold">Choose {books ? "formats" : apparel ? "sizes and colours" : "colours and sizes"}</h3>
+        <p className="text-[13px] leading-5 text-muted">
+          Every combination becomes its own option with its own stock, so customers can only buy what you have.
+          Leave both empty for a single standard version.
+        </p>
+      </div>
+      {books ? (
+        <Chips legend="Formats" choices={BOOK_FORMATS} chosen={sizes} onChange={setSizes} addLabel="Another format" />
+      ) : apparel ? (
+        <>
+          <Chips legend="Sizes" choices={APPAREL_SIZES} chosen={sizes} onChange={setSizes} addLabel="Another size, e.g. 4XL or Kids 8" />
+          <Chips legend="Colours" choices={Object.keys(COLOURS)} chosen={colours} onChange={setColours} colours addLabel="Another colour, e.g. Teal" />
+        </>
+      ) : (
+        <>
+          <Chips legend="Colours" choices={Object.keys(COLOURS)} chosen={colours} onChange={setColours} colours addLabel="Another colour" />
+          <Chips legend="Sizes (optional)" choices={ACCESSORY_SIZES} chosen={sizes} onChange={setSizes} addLabel="Another size" />
+        </>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label="Stock for each new option" type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} />
+        <TextField label="Price difference (KES)" type="number" value={change} onChange={(e) => setChange(e.target.value)} hint={`0 keeps the base price of ${kes(product.price)}. You can change any price in the table afterwards.`} />
+      </div>
+      <FormProblem message={problem} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={create} disabled={pending || fresh.length === 0}>
+          {pending ? "Creating…" : fresh.length === 0 ? "All these options exist" : `Create ${fresh.length} ${fresh.length === 1 ? "option" : "options"}`}
+        </Button>
+        <p className="text-[13px] text-muted" aria-live="polite">
+          {sizes.length || 1} × {colours.length || 1} = {combos.length} {combos.length === 1 ? "combination" : "combinations"}
+          {combos.length !== fresh.length && `, ${combos.length - fresh.length} already made`}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** One option: change its stock or price in place. */
+function OptionRow({ product, variant, reload }: { product: Product; variant: Variant; reload: () => void }) {
+  const [stock, setStock] = useState(String(variant.stock));
+  const [price, setPrice] = useState(String(product.price + variant.price_change));
+  const [pending, setPending] = useState(false);
+  const changed = stock !== String(variant.stock) || price !== String(product.price + variant.price_change);
+
+  const save = async () => {
+    const [count, cost] = [Number(stock), Number(price)];
+    if (!Number.isInteger(count) || count < 0 || !Number.isInteger(cost) || cost < 1) {
+      toast({ tone: "error", title: "Use whole numbers", body: "Stock cannot be negative and the price must be at least KES 1." });
+      return;
+    }
+    setPending(true);
+    const label = variantLabel(variant) || "Standard";
+    let error: string | null = null;
+    if (count !== variant.stock) {
+      error = (await call("adjust_stock", { p_variant: variant.id, p_change: count - variant.stock, p_reason: "Stock count in product editor" })).error;
+    }
+    if (!error && cost !== product.price + variant.price_change) {
+      const result = await supabase.from("product_variants").update({ price_change: cost - product.price }).eq("id", variant.id);
+      error = result.error ? FAILED : null;
+    }
+    setPending(false);
+    toast(error ? { tone: "error", title: `${label} not saved`, body: error } : { tone: "success", title: `${label} saved`, body: `${count} in stock at ${kes(cost)}.` });
+    if (!error) reload();
+  };
+
+  return (
+    <tr className={`border-t border-line ${variant.active ? "" : "bg-mist/60 text-muted"}`}>
+      <td className="px-3 py-2">
+        <span className="flex items-center gap-2 font-semibold">
+          {variant.colour && <Swatch colour={variant.colour} />}
+          {variant.colour ?? (variant.size ? "" : "Standard")}
+        </span>
+      </td>
+      <td className="px-3 py-2 font-semibold">{variant.size ?? "—"}</td>
+      <td className="px-3 py-2 text-xs text-muted">{variant.sku}</td>
+      <td className="px-3 py-2">
+        <label className="sr-only" htmlFor={`price-${variant.id}`}>Price of {variantLabel(variant) || "standard option"}</label>
+        <input id={`price-${variant.id}`} type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} className="min-h-9 w-24 rounded-[5px] border border-line px-2 text-right text-sm" />
+      </td>
+      <td className="px-3 py-2">
+        <label className="sr-only" htmlFor={`stock-${variant.id}`}>Stock of {variantLabel(variant) || "standard option"}</label>
+        <input id={`stock-${variant.id}`} type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} className={`min-h-9 w-20 rounded-[5px] border px-2 text-right text-sm ${Number(stock) === 0 ? "border-gold bg-soft-gold/40" : "border-line"}`} />
+      </td>
+      <td className="px-3 py-2">
+        <div className="flex flex-wrap items-center gap-3">
+          {changed && <Button variant="primary" onClick={save} disabled={pending}>{pending ? "Saving…" : "Save"}</Button>}
+          <Button variant="text" onClick={async () => {
+            const { error } = await supabase.from("product_variants").update({ active: !variant.active }).eq("id", variant.id);
+            toast(error ? { tone: "error", title: "Not changed" } : { tone: "success", title: variant.active ? "Taken off sale" : "Back on sale", body: variantLabel(variant) || undefined });
+            reload();
+          }}>{variant.active ? "Take off sale" : "Put on sale"}<span className="sr-only"> {variant.sku}</span></Button>
         </div>
-        <FormProblem message={problem} />
-        <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="outline">Add option</Button>
-          <ButtonLink to="/admin/shop/stock" variant="text">Change stock levels</ButtonLink>
+      </td>
+    </tr>
+  );
+}
+
+function Variants({ product, reload }: { product: Product; reload: () => void }) {
+  const total = product.variants.reduce((sum, { stock }) => sum + stock, 0);
+  const empty = product.variants.filter(({ active, stock }) => active && stock === 0).length;
+  // Grouped by colour, then smallest size first.
+  const sizeOrder = sortSizes([...new Set(product.variants.map(({ size }) => size ?? ""))]);
+  const rows = [...product.variants].sort((a, b) =>
+    (a.colour ?? "").localeCompare(b.colour ?? "") || sizeOrder.indexOf(a.size ?? "") - sizeOrder.indexOf(b.size ?? ""),
+  );
+  return (
+    <Panel title="3. Sizes, colours and stock">
+      <OptionBuilder key={product.variants.length} product={product} reload={reload} />
+      {rows.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-semibold">{rows.length} {rows.length === 1 ? "option" : "options"} · {total} in stock</h3>
+            {empty > 0 && <Badge tone="gold">{empty} out of stock</Badge>}
+          </div>
+          <div className="relative overflow-x-auto rounded-lg border border-line">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <caption className="sr-only">Options of {product.name}</caption>
+              <thead className="bg-ivory text-xs text-muted">
+                <tr>
+                  <th className="px-3 py-2.5 font-semibold">Colour</th>
+                  <th className="px-3 py-2.5 font-semibold">{product.category === "books" ? "Format" : "Size"}</th>
+                  <th className="px-3 py-2.5 font-semibold">Code (SKU)</th>
+                  <th className="px-3 py-2.5 font-semibold">Price (KES)</th>
+                  <th className="px-3 py-2.5 font-semibold">In stock</th>
+                  <th className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((variant) => (
+                  <OptionRow key={`${variant.id}:${variant.stock}:${variant.price_change}`} product={product} variant={variant} reload={reload} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted">Stock changes are recorded in the stock history. Orders adjust stock on their own.</p>
         </div>
-      </form>
+      )}
     </Panel>
   );
 }

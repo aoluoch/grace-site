@@ -9,7 +9,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Section } from "../../components/ui/Section";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { CATEGORIES, inStock, priceRange, publishedProducts } from "../../lib/shop";
+import { CATEGORIES, inStock, priceRange, publishedProducts, sortSizes } from "../../lib/shop";
 
 const PRICES = { "0-1000": "Up to KES 1,000", "1000-2500": "KES 1,000–2,500", "2500-99999999": "Over KES 2,500" };
 const SORTS = { featured: "Featured", newest: "Newest", low: "Price: low to high", high: "Price: high to low" };
@@ -30,9 +30,10 @@ export default function Catalogue() {
     );
 
   const all = products.data ?? [];
-  const options = [...new Set(all.flatMap(({ variants }) => variants.flatMap(({ size, colour }) => [size, colour])))]
-    .filter((value) => value !== null)
-    .sort();
+  const live = all.flatMap(({ variants }) => variants.filter(({ active }) => active));
+  const colourOptions = [...new Set(live.map(({ colour }) => colour).filter((value): value is string => !!value))].sort();
+  const sizeOptions = sortSizes([...new Set(live.map(({ size }) => size).filter((value): value is string => !!value))]);
+  const options = [...sizeOptions, ...colourOptions];
   const [low, high] = (get("price") || "0-99999999").split("-").map(Number);
   const search = get("q").trim().toLowerCase();
   const found = all.filter((product) => {
@@ -73,7 +74,8 @@ export default function Catalogue() {
             {options.length > 0 && (
               <SelectField label="Size / colour" value={get("option")} onChange={(e) => set("option", e.target.value)}>
                 <option value="">Any</option>
-                <Options values={options} />
+                {sizeOptions.length > 0 && <optgroup label="Sizes and formats"><Options values={sizeOptions} /></optgroup>}
+                {colourOptions.length > 0 && <optgroup label="Colours"><Options values={colourOptions} /></optgroup>}
               </SelectField>
             )}
             <Button variant="text" onClick={() => setParams({}, { replace: true })}>Reset filters</Button>
