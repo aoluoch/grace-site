@@ -18,6 +18,7 @@ export default function Care() {
         title="Compassion in our community"
         intro="Grace Arena serves beyond the walls of the church through care, outreach and support."
         image={entry?.image}
+        imagePending={status === "loading"}
       />
       <Section>
         <CardGrid columns={2}>

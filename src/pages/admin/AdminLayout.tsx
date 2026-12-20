@@ -110,7 +110,7 @@ function Workspace({ roles }: { roles: Role[] }) {
             </div>
           </div>
           <main id="main" className="flex flex-col gap-[17px] px-5 py-6 lg:px-7">
-            <ErrorBoundary key={pathname}>
+            <ErrorBoundary resetKey={pathname}>
               <Suspense fallback={<div className="h-64" aria-busy="true" />}>
                 <Outlet />
               </Suspense>

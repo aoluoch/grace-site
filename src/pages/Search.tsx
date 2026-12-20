@@ -30,6 +30,7 @@ const pages: Result[] = [
   { title: "GAM Roadmap", kind: "Page", to: "/roadmap", body: "Connect, grow, serve, expand." },
   { title: "GAM Care", kind: "Page", to: "/care", body: "Food drive and outreach.", terms: "donate community" },
   { title: "Sermons", kind: "Page", to: "/sermons", body: "Watch recent messages.", terms: "video live youtube kesha" },
+  { title: "2026 Prophetic Declarations", kind: "Page", to: "/prayer#declarations", body: "Speak these over your life in Jesus’ Name.", terms: "declare decree" },
   { title: "Request prayer", kind: "Page", to: "/prayer/request", body: "Send a private prayer request." },
   { title: "Book spiritual guidance", kind: "Page", to: "/spiritual-guidance", body: "Choose an appointment.", terms: "booking counselling meeting" },
   { title: "Testimonies", kind: "Page", to: "/testimonies", body: "Stories shared with permission.", terms: "testimony share" },

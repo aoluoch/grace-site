@@ -30,7 +30,7 @@ function Programmes() {
 
 export default function Ministries() {
   usePageMeta("Ministries", "Explore the ministry roadmap, community groups and opportunities to serve.");
-  const { items } = useContent("care");
+  const { status, items } = useContent("care");
   return (
     <>
       <PageHeader
@@ -38,6 +38,7 @@ export default function Ministries() {
         title="Find your place at Grace Arena."
         intro="Explore the ministry roadmap, community groups and opportunities to serve."
         image={items[0]?.image}
+        imagePending={status === "loading"}
       />
       <Section>
         <CardGrid>

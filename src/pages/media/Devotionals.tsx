@@ -11,7 +11,7 @@ import { publishedMedia } from "../../lib/media";
 
 export default function Devotionals() {
   usePageMeta("Devotionals", "Published reflections from Grace Arena Ministries.");
-  const { status, data } = useLoad("devotionals", () => publishedMedia(["devotional"]));
+  const { status, data } = useLoad("devotionals", () => publishedMedia(["devotional"]), { keep: true });
   return (
     <>
       <PageHeader

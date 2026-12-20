@@ -8,7 +8,7 @@ import { CONTACT, GATHERINGS } from "../lib/siteContent";
 
 export default function Locations() {
   usePageMeta("Services and locations", "Service times and directions for Grace Arena Ministries, Bungoma Road, Nairobi.");
-  const { items } = useContent("hero");
+  const { status, items } = useContent("hero");
   const kesha = items.find((item) => item.titleOne?.includes("Kesha"));
   return (
     <>
@@ -17,6 +17,7 @@ export default function Locations() {
         title="Worship with us in Nairobi."
         intro={`Grace Arena Ministries · ${CONTACT.address}.`}
         image={kesha?.image}
+        imagePending={status === "loading"}
       />
       <Section>
         <CardGrid columns={2}>

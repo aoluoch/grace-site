@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { loadContent } from "../lib/content";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
@@ -15,8 +16,21 @@ function ScrollToPosition() {
   return null;
 }
 
+/** Fetches what most visits need next, once the page has settled. */
+function useWarmContent() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const type of ["events", "hero", "care", "membership"] as const) {
+        loadContent(type).catch(() => undefined);
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+}
+
 export function Layout() {
   const { pathname } = useLocation();
+  useWarmContent();
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -27,7 +41,8 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        <ErrorBoundary key={pathname}>
+        {/* The current page stays on screen until the next one is ready. */}
+        <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<div className="min-h-[60vh] bg-ivory" aria-busy="true" />}>
             <Outlet />
             <ScrollToPosition />

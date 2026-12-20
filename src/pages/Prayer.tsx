@@ -1,39 +1,10 @@
 import { Book, Calendar, Heart, Lock, User } from "lucide-react";
 import portrait from "../assets/apostle-david-owusu.jpg";
-import { ContentError } from "../components/ContentError";
-import { Embed } from "../components/Embed";
-import { RichText } from "../components/RichText";
+import { Declarations } from "../components/Declarations";
 import { Card, CardGrid } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { useContent } from "../lib/content";
-
-function Declarations() {
-  const { status, items } = useContent("declarations");
-  return (
-    <Section tone="ivory" eyebrow="Speak the Word" title="Declarations">
-      {status === "loading" && <p className="text-muted">Loading declarations…</p>}
-      {status === "error" && <ContentError what="the declarations" />}
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px] lg:gap-10">
-        <ol className="flex flex-col">
-          {items.map((item) => (
-            <li key={item.id} className="flex gap-4 border-t border-line py-4">
-              <span className="font-serif text-xl text-muted">{item.number}</span>
-              <RichText document={item.description} />
-            </li>
-          ))}
-        </ol>
-        <Embed
-          src="https://www.instagram.com/reel/DLTAiXvtv1G/embed"
-          title="Watch the declaration reel"
-          provider="Instagram"
-          className="h-[620px]"
-        />
-      </div>
-    </Section>
-  );
-}
 
 export default function Prayer() {
   usePageMeta("Prayer Centre", "Ask for prayer, spiritual guidance or counselling from Grace Arena Ministries.");

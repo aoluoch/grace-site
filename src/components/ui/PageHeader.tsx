@@ -8,11 +8,26 @@ interface PageHeaderProps {
   /** With an image the header is navy; without one it is ivory. */
   image?: string | ContentImage | null;
   imageAlt?: string;
+  /** Holds the image's place while it is on its way, so the page stays still. */
+  imagePending?: boolean;
 }
 
-export function PageHeader({ eyebrow, title, intro, image, imageAlt = "" }: PageHeaderProps) {
-  const dark = Boolean(image);
-  const source = typeof image === "string" ? image : image ? imageUrl(image, 800) : null;
+// Most posters and portraits are close to 4:5. Images are never cropped.
+const frame = "w-full max-w-[400px] shrink-0 self-start md:w-[300px] lg:w-[360px]";
+
+export function PageHeader({
+  eyebrow,
+  title,
+  intro,
+  image,
+  imageAlt = "",
+  imagePending = false,
+}: PageHeaderProps) {
+  const dark = Boolean(image) || imagePending;
+  const size = image && typeof image === "object" ? image : null;
+  const source = typeof image === "string" ? image : size && imageUrl(size, 800);
+  // "auto" gives way to the file's own shape once it has loaded.
+  const ratio = size?.width && size.height ? `${size.width} / ${size.height}` : "auto 968 / 1280";
   return (
     <header className={dark ? "bg-navy text-white" : "bg-ivory"}>
       <div className="container-page flex flex-col gap-6 py-10 md:flex-row lg:py-[46px]">
@@ -27,14 +42,15 @@ export function PageHeader({ eyebrow, title, intro, image, imageAlt = "" }: Page
             </div>
           )}
         </div>
-        {source && (
+        {source ? (
           <img
             src={source}
             alt={imageAlt}
-            width={400}
-            height={225}
-            className="h-[225px] w-full shrink-0 object-cover md:w-[300px] lg:w-[400px]"
+            style={{ aspectRatio: ratio }}
+            className={`${frame} h-auto bg-white/5 object-contain`}
           />
+        ) : (
+          imagePending && <div className={`${frame} aspect-[4/5] bg-white/5`} aria-hidden="true" />
         )}
       </div>
     </header>

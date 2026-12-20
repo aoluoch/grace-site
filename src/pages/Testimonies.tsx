@@ -19,6 +19,7 @@ export default function Testimonies() {
         .order("published_at", { ascending: false })
         .limit(50),
     ),
+    { keep: true },
   );
   return (
     <>

@@ -10,6 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import portrait from "../assets/apostle-david-owusu.jpg";
 import { ContentError } from "../components/ContentError";
+import { Declarations } from "../components/Declarations";
 import { Embed } from "../components/Embed";
 import { EventCard, EventCardSkeletons } from "../components/EventCard";
 import { Newsletter } from "../components/Newsletter";
@@ -37,7 +38,7 @@ function Hero() {
   return (
     <section className="bg-dark text-white">
       {/* Text keeps the page gutter while the portrait runs to the screen edge. */}
-      <div className="grid lg:grid-cols-[58%_42%]">
+      <div className="grid items-center md:grid-cols-[1fr_auto]">
         <div className="flex flex-col items-start gap-[22px] px-5 py-12 sm:px-8 lg:py-[72px] xl:pl-[max(4rem,calc((100vw-90rem)/2+4rem))]">
           <p className="label-caps text-gold">Grace Arena Ministries / Nairobi, Kenya</p>
           <h1 className="font-serif text-[clamp(3rem,5.55vw,5rem)] leading-[1.07] tracking-display">
@@ -62,14 +63,14 @@ function Hero() {
             Request prayer
           </ButtonLink>
         </div>
-        <div className="relative min-h-[280px] sm:min-h-[420px]">
+        <div>
           <img
             src={portrait}
             alt="Apostle David Owusu preaching at Grace Arena"
             width={968}
             height={1280}
             fetchPriority="high"
-            className="absolute inset-0 size-full object-cover"
+            className="mx-auto h-auto w-full max-w-[480px] md:w-[340px] lg:w-[440px] xl:w-[500px]"
           />
         </div>
       </div>
@@ -161,14 +162,14 @@ export default function Home() {
       </Section>
 
       <Section tone="ivory">
-        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,418px)_1fr] lg:gap-10">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,340px)_1fr] lg:gap-10">
           <img
             src={portrait}
             alt=""
-            width={418}
-            height={324}
+            width={968}
+            height={1280}
             loading="lazy"
-            className="h-[280px] w-full object-cover lg:h-[324px]"
+            className="h-auto w-full"
           />
           <div className="flex flex-col items-start gap-3.5 lg:py-6">
             <p className="label-caps text-muted">Leadership</p>
@@ -277,6 +278,8 @@ export default function Home() {
           </ButtonLink>
         </div>
       </Section>
+
+      <Declarations />
 
       <Section
         eyebrow="Stories of faith"

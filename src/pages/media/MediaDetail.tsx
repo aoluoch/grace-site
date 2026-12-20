@@ -69,7 +69,7 @@ function Detail({ item, path }: { item: MediaRow; path: string }) {
 export default function MediaDetail() {
   const { slug = "" } = useParams();
   const { pathname } = useLocation();
-  const { status, data } = useLoad(`media:${slug}`, () => mediaBySlug(slug));
+  const { status, data } = useLoad(`media:${slug}`, () => mediaBySlug(slug), { keep: true });
   if (status === "loading") return <div className="min-h-[60vh] bg-ivory" aria-busy="true" />;
   if (status === "error") {
     return (

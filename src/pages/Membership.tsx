@@ -19,7 +19,8 @@ export default function Membership() {
         eyebrow="Membership"
         title="Grow in grace and purpose."
         intro="Find a community where you can grow, serve and belong."
-        image={entry?.image ?? "/membership-poster.png"}
+        image={entry?.image ?? (status === "loading" ? null : "/membership-poster.png")}
+        imagePending={status === "loading"}
       />
       <Section>
         <CardGrid>

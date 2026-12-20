@@ -66,6 +66,7 @@ interface ContentMap {
 export type ContentType = keyof ContentMap;
 
 const requests = new Map<ContentType, Promise<unknown>>();
+const loaded = new Map<ContentType, unknown[]>();
 
 /** One request per content type for each visit, shared between components. */
 export function loadContent<T extends ContentType>(
@@ -78,7 +79,9 @@ export function loadContent<T extends ContentType>(
     .then(async (response) => {
       if (!response.ok) throw new Error(`Content request failed: ${response.status}`);
       const body = (await response.json()) as { items?: ContentMap[T][] };
-      return body.items ?? [];
+      const items = body.items ?? [];
+      loaded.set(type, items);
+      return items;
     })
     .catch((error: unknown) => {
       // Let the next visit to the page try again.
@@ -97,9 +100,10 @@ export type ContentState<T> =
 export function useContent<T extends ContentType>(
   type: T,
 ): ContentState<ContentMap[T]> {
-  const [state, setState] = useState<ContentState<ContentMap[T]>>({
-    status: "loading",
-    items: [],
+  // Content already fetched on this visit shows at once, with no loading step.
+  const [state, setState] = useState<ContentState<ContentMap[T]>>(() => {
+    const items = loaded.get(type) as ContentMap[T][] | undefined;
+    return items ? { status: "ready", items } : { status: "loading", items: [] };
   });
 
   useEffect(() => {

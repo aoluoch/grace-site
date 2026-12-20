@@ -15,7 +15,7 @@ const FORMATS = { video: "Video", audio: "Audio" };
 
 export default function Sermons() {
   usePageMeta("Sermons", "Sermons, audio teachings and previous broadcasts from Grace Arena Ministries.");
-  const { status, data } = useLoad("sermons", () => publishedMedia(["video", "audio"]));
+  const { status, data } = useLoad("sermons", () => publishedMedia(["video", "audio"]), { keep: true });
   const [query, setQuery] = useState("");
   const [speaker, setSpeaker] = useState("");
   const [topic, setTopic] = useState("");

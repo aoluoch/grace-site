@@ -9,7 +9,7 @@ import { Notice } from "../components/ui/Notice";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { type EventItem, imageUrl, useContent } from "../lib/content";
+import { type EventItem, useContent } from "../lib/content";
 import { eventTime, isPastEventDate, longDate, parseDate, shortDate } from "../lib/events";
 import { displayTitle } from "../lib/text";
 
@@ -50,6 +50,7 @@ function EventPage({ event }: { event: EventItem }) {
         title={title}
         intro={event.summary}
         image={event.image}
+        imageAlt={event.image?.alt || `Poster for ${title}`}
       />
       <Section>
         {date && (
@@ -66,18 +67,8 @@ function EventPage({ event }: { event: EventItem }) {
             Back to events
           </ButtonLink>
         </div>
-        <div className="grid items-start gap-8 lg:grid-cols-[1fr_400px] lg:gap-10">
+        <div className="max-w-3xl">
           <RichText document={event.description} />
-          {event.image && (
-            <img
-              src={imageUrl(event.image, 900)}
-              alt={event.image.alt || `Poster for ${title}`}
-              width={event.image.width}
-              height={event.image.height}
-              loading="lazy"
-              className="h-auto w-full rounded-lg border border-line"
-            />
-          )}
         </div>
       </Section>
     </>

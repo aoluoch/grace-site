@@ -14,10 +14,11 @@ export function EventCard({ event }: { event: EventItem }) {
           src={imageUrl(event.image, 800)}
           alt=""
           loading="lazy"
-          className="h-[215px] w-full object-cover"
+          // Posters carry the event details, so they are never cropped.
+          className="aspect-[4/5] w-full bg-mist object-contain"
         />
       ) : (
-        <div className="h-[215px] bg-mist" />
+        <div className="aspect-[4/5] bg-mist" />
       )}
       <div className="flex flex-1 flex-col items-start gap-2 p-[18px]">
         <p className="label-caps text-muted">
@@ -35,6 +36,6 @@ export function EventCard({ event }: { event: EventItem }) {
 
 export function EventCardSkeletons() {
   return Array.from({ length: 3 }, (_, index) => (
-    <div key={index} className="h-[345px] animate-pulse rounded-lg bg-mist" aria-hidden="true" />
+    <div key={index} className="aspect-[4/6.4] animate-pulse rounded-lg bg-mist" aria-hidden="true" />
   ));
 }

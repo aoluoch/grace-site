@@ -26,9 +26,9 @@ export function AuthPage({
         <img
           src={portrait}
           alt=""
-          width={455}
-          height={514}
-          className="hidden h-[514px] w-full object-cover lg:block"
+          width={968}
+          height={1280}
+          className="hidden h-auto w-full lg:block"
         />
       </div>
     </section>

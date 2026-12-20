@@ -12,7 +12,7 @@ import { mediaUrl } from "../../lib/records";
 
 export default function Gallery() {
   usePageMeta("Gallery", "Photographs from Grace Arena events and ministries.");
-  const { status, data } = useLoad("gallery", () => publishedMedia(["gallery"]));
+  const { status, data } = useLoad("gallery", () => publishedMedia(["gallery"]), { keep: true });
   const events = useContent("events");
   return (
     <>
@@ -21,6 +21,7 @@ export default function Gallery() {
         title="Photo gallery"
         intro="Explore visual stories from Grace Arena events and ministries."
         image={sortEvents(events.items).find((event) => event.image)?.image}
+        imagePending={events.status === "loading"}
       />
       <Section>
         {status === "loading" && <p className="text-muted">Loading photos…</p>}
@@ -34,7 +35,7 @@ export default function Gallery() {
                     src={mediaUrl(item.image_path ?? "")}
                     alt={item.image_alt ?? ""}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-lg object-cover"
+                    className="aspect-[4/3] w-full rounded-lg bg-mist object-contain"
                   />
                   <figcaption className="text-sm text-muted">{item.title}</figcaption>
                 </figure>
