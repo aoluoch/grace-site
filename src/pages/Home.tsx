@@ -1,109 +1,353 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import Hero from "../components/Hero";
-import Values from "../components/Values";
-import RoadmapSummary from "../components/RoadmapSummary";
-import Membership from "../components/Membership";
-import Believer from "../components/Believer";
-import Declaration from "../components/Declaration";
-import Separator from "../components/Separator";
-import CareSummary from "../components/CareSummary";
-import GivingSummary from "../components/GivingSummary";
-import Contact from "../components/Contact";
-import Footer from "../components/Footer";
+import {
+  ArrowRight,
+  Book,
+  Calendar,
+  Heart,
+  MapPin,
+  Play,
+  ShoppingBag,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import portrait from "../assets/apostle-david-owusu.jpg";
+import { ContentError } from "../components/ContentError";
+import { Embed } from "../components/Embed";
+import { EventCard, EventCardSkeletons } from "../components/EventCard";
+import { ButtonLink } from "../components/ui/Button";
+import { Card, CardGrid } from "../components/ui/Card";
+import { Notice } from "../components/ui/Notice";
+import { Section } from "../components/ui/Section";
+import { usePageMeta } from "../hooks/usePageMeta";
+import { useContent } from "../lib/content";
+import { sortEvents } from "../lib/events";
+import { CONTACT, FEATURED_SERMON, GATHERINGS, YOUTUBE_CHANNEL, youtubeEmbed } from "../lib/siteContent";
 
-function Home() {
-  const location = useLocation();
+const nextSteps = [
+  { label: "Visit us", to: "/locations", icon: MapPin },
+  { label: "Prayer", to: "/prayer", icon: Heart },
+  { label: "Sermons", to: "/sermons", icon: Play },
+  { label: "Events", to: "/events", icon: Calendar },
+  { label: "Give", to: "/giving", icon: Heart },
+  { label: "Shop", to: "/shop", icon: ShoppingBag },
+];
 
-  useEffect(() => {
-    if (!location.hash) {
-      return;
-    }
+const values = ["Love / Word", "Prayer / Service", "Excellence / Discipleship"];
 
-    const sectionId = decodeURIComponent(location.hash.replace("#", ""));
-    let cancelled = false;
-    const timers: number[] = [];
-
-    const getNavbarOffset = () => {
-      const nav = document.querySelector(
-        '[data-site-navbar="true"]',
-      ) as HTMLElement | null;
-      return (nav?.offsetHeight ?? 64) + 8;
-    };
-
-    const getTargetTop = (el: HTMLElement) =>
-      Math.max(
-        el.getBoundingClientRect().top + window.scrollY - getNavbarOffset(),
-        0,
-      );
-
-    const scrollToHashTarget = (retriesLeft = 30) => {
-      if (cancelled) return;
-
-      const target = document.getElementById(sectionId);
-
-      if (!target) {
-        if (retriesLeft > 0) {
-          timers.push(
-            window.setTimeout(() => scrollToHashTarget(retriesLeft - 1), 100),
-          );
-        }
-        return;
-      }
-
-      window.scrollTo({ top: getTargetTop(target), behavior: "smooth" });
-
-      // Re-check position after async content (Contentful images, rich text)
-      // has had time to load and cause layout shifts.
-      const correctionDelays = [400, 900, 1500];
-      for (const delay of correctionDelays) {
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelled) return;
-            const el = document.getElementById(sectionId);
-            if (!el) return;
-            const expected = getTargetTop(el);
-            if (Math.abs(window.scrollY - expected) > 4) {
-              window.scrollTo({ top: expected, behavior: "smooth" });
-            }
-          }, delay),
-        );
-      }
-    };
-
-    const rafId = requestAnimationFrame(() => scrollToHashTarget());
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-      timers.forEach(clearTimeout);
-    };
-    // Use full `location` object so the effect fires on every navigation,
-    // even if the hash string is identical to a previous visit.
-  }, [location]);
-
+function Hero() {
   return (
-    <main>
-      <Hero />
-      <Separator />
-      <Values />
-      <Separator />
-      <RoadmapSummary />
-      <Separator />
-      <Declaration />
-      <Separator />
-      <CareSummary />
-      <Separator />
-      <Membership />
-      <Separator />
-      <Believer />
-      <Separator />
-      <GivingSummary />
-      <Separator />
-      <Contact />
-      <Footer />
-    </main>
+    <section className="bg-dark text-white">
+      {/* Text keeps the page gutter while the portrait runs to the screen edge. */}
+      <div className="grid lg:grid-cols-[58%_42%]">
+        <div className="flex flex-col items-start gap-[22px] px-5 py-12 sm:px-8 lg:py-[72px] xl:pl-[max(4rem,calc((100vw-90rem)/2+4rem))]">
+          <p className="label-caps text-gold">Grace Arena Ministries / Nairobi, Kenya</p>
+          <h1 className="font-serif text-[clamp(3rem,5.55vw,5rem)] leading-[1.07] tracking-display">
+            When We Pray,
+            <br />
+            Testimonies
+            <br />
+            Follow.
+          </h1>
+          <p className="text-[17px] leading-[25px] text-pale">
+            A church family centered on prayer, the Word and life together.
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <ButtonLink to="/locations" variant="gold" icon={ArrowRight}>
+              Plan your visit
+            </ButtonLink>
+            <ButtonLink to={`${YOUTUBE_CHANNEL}/live`} variant="outline-light" icon={Play}>
+              Watch live
+            </ButtonLink>
+          </div>
+          <ButtonLink to="/prayer" variant="white">
+            Request prayer
+          </ButtonLink>
+        </div>
+        <div className="relative min-h-[280px] sm:min-h-[420px]">
+          <img
+            src={portrait}
+            alt="Apostle David Owusu preaching at Grace Arena"
+            width={968}
+            height={1280}
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
-export default Home;
+function UpcomingEvents() {
+  const { status, items } = useContent("events");
+  return (
+    <Section
+      tone="ivory"
+      eyebrow="What’s on"
+      title="Gather with Grace Arena."
+      intro="Explore upcoming events or revisit recent gatherings."
+    >
+      {status === "error" ? (
+        <ContentError what="events" />
+      ) : (
+        <CardGrid>
+          {status === "loading" ? (
+            <EventCardSkeletons />
+          ) : (
+            sortEvents(items)
+              .slice(0, 3)
+              .map((event) => <EventCard key={event.id} event={event} />)
+          )}
+        </CardGrid>
+      )}
+    </Section>
+  );
+}
+
+export default function Home() {
+  usePageMeta("");
+  return (
+    <>
+      <Hero />
+
+      <section className="bg-ivory">
+        <div className="container-page flex flex-col gap-3 py-[22px]">
+          <h2 className="label-caps text-muted">Find your next step</h2>
+          <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-6">
+            {nextSteps.map(({ label, to, icon: Icon }) => (
+              <li key={label}>
+                <Link
+                  to={to}
+                  className="flex min-h-11 items-center gap-2 text-sm leading-5 font-semibold underline-offset-4 hover:underline"
+                >
+                  <Icon size={20} strokeWidth={1.65} absoluteStrokeWidth aria-hidden="true" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Section>
+        <div className="grid gap-7 lg:grid-cols-2">
+          <div className="flex flex-col items-start gap-3.5">
+            <p className="label-caps text-muted">Welcome home</p>
+            <h2 className="font-serif text-[34px] leading-[1.11] tracking-display lg:text-[45px]">
+              A people of prayer, purpose and power.
+            </h2>
+            <p className="text-base leading-[23px] text-muted">
+              We are a Bible-centered, Christ-honoring, Spirit-empowered ministry where
+              lives are transformed through prayer, prophetic insight, and the practical
+              teaching of God’s Word.
+            </p>
+            <ButtonLink to="/about" variant="outline" icon={ArrowRight}>
+              Get to know us
+            </ButtonLink>
+          </div>
+          <div className="flex flex-col gap-3.5 self-start bg-ivory p-6">
+            <h3 className="label-caps text-muted">What connects us</h3>
+            <ol className="flex flex-col">
+              {values.map((value, index) => (
+                <li
+                  key={value}
+                  className="flex gap-2 border-t border-line py-3.5 text-base leading-[23px] font-semibold"
+                >
+                  <span aria-hidden="true">0{index + 1}</span> {value}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Section>
+
+      <Section tone="ivory">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,418px)_1fr] lg:gap-10">
+          <img
+            src={portrait}
+            alt=""
+            width={418}
+            height={324}
+            loading="lazy"
+            className="h-[280px] w-full object-cover lg:h-[324px]"
+          />
+          <div className="flex flex-col items-start gap-3.5 lg:py-6">
+            <p className="label-caps text-muted">Leadership</p>
+            <h2 className="font-serif text-[34px] leading-[1.11] tracking-display lg:text-[46px]">
+              Meet Apostle David Owusu
+            </h2>
+            <p className="text-base leading-[23px] text-muted">
+              Founder of David Owusu Ministries and the visionary behind Grace Arena
+              Ministries.
+            </p>
+            <ButtonLink to="/leadership/apostle-david-owusu" icon={ArrowRight}>
+              Meet Apostle David
+            </ButtonLink>
+            <ButtonLink to="/sermons" variant="text" icon={ArrowRight}>
+              Explore sermons
+            </ButtonLink>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        eyebrow="Gather with us"
+        title="Make time for what matters."
+        intro="Join us in Nairobi and take your next step with Grace Arena."
+      >
+        <CardGrid>
+          <Card
+            icon={Calendar}
+            title="Sunday services"
+            action={{ label: "Plan your visit", to: "/locations" }}
+          >
+            {GATHERINGS.sunday}
+          </Card>
+          <Card
+            icon={Calendar}
+            title="Weekly Kesha"
+            action={{ label: "Plan your visit", to: "/locations" }}
+          >
+            {GATHERINGS.kesha}
+          </Card>
+          <Card
+            icon={Calendar}
+            title="New Believers Class"
+            action={{ label: "Explore classes", to: "/membership" }}
+          >
+            {GATHERINGS.newBelievers}
+          </Card>
+        </CardGrid>
+      </Section>
+
+      <Section
+        tone="navy"
+        eyebrow="Watch & listen"
+        title="The Word, wherever you are."
+        intro="Watch recent messages from Grace Arena."
+      >
+        <article className="grid bg-white text-navy md:grid-cols-[44%_1fr]">
+          <Embed
+            src={youtubeEmbed(FEATURED_SERMON.videoId)}
+            title="Play message"
+            provider="YouTube"
+            className="aspect-video md:aspect-auto md:min-h-[250px]"
+          />
+          <div className="flex flex-col items-start gap-3 p-6">
+            <p className="label-caps text-muted">Featured broadcast</p>
+            <h3 className="font-serif text-[28px] leading-[1.13] lg:text-[32px]">
+              {FEATURED_SERMON.title}
+            </h3>
+            <p className="text-sm leading-5 text-muted">{FEATURED_SERMON.speaker}</p>
+            <ButtonLink to="/sermons" icon={Play}>
+              Watch message
+            </ButtonLink>
+            <ButtonLink to="/sermons" variant="text" icon={ArrowRight}>
+              Browse sermons
+            </ButtonLink>
+          </div>
+        </article>
+      </Section>
+
+      <UpcomingEvents />
+
+      <Section
+        tone="wine"
+        eyebrow="Prayer Centre"
+        title={
+          <>
+            You are not alone.
+            <br />
+            Let us pray with you.
+          </>
+        }
+        intro="Share a prayer need, ask about spiritual guidance or explore counselling support."
+      >
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/prayer" variant="gold">
+            Request prayer
+          </ButtonLink>
+          <ButtonLink to="/prayer#guidance" variant="outline-light">
+            Spiritual guidance
+          </ButtonLink>
+          <ButtonLink to="/counselling" variant="outline-light">
+            Counselling
+          </ButtonLink>
+          <ButtonLink to="/prayer#testimony" variant="outline-light">
+            Share testimony
+          </ButtonLink>
+        </div>
+      </Section>
+
+      <Section
+        eyebrow="Stories of faith"
+        title="Share what God has done."
+        intro="Stories appear here only after consent and ministry review."
+      >
+        <Notice icon={Heart} title="Your story could encourage someone">
+          Personal stories will only appear with the author’s permission.
+        </Notice>
+        <div>
+          <ButtonLink
+            to={`mailto:${CONTACT.email}?subject=My%20testimony`}
+            variant="outline"
+            icon={ArrowRight}
+          >
+            Share a testimony
+          </ButtonLink>
+        </div>
+      </Section>
+
+      <Section
+        tone="ivory"
+        eyebrow="Connect / Grow / Serve / Expand"
+        title="Find your place."
+        intro="Discover ministries and take the next step in community."
+      >
+        <CardGrid>
+          <Card title="GAM Care" action={{ label: "See GAM Care", to: "/care" }}>
+            Compassion and outreach beyond the walls of the church.
+          </Card>
+          <Card title="Discipleship" action={{ label: "See membership", to: "/membership" }}>
+            Membership classes for new and aspiring members.
+          </Card>
+          <Card title="Serve together" action={{ label: "See ministries", to: "/ministries" }}>
+            Explore department and volunteer opportunities.
+          </Card>
+        </CardGrid>
+      </Section>
+
+      <Section
+        eyebrow="The GAM Shop"
+        title="Take the message with you."
+        intro="Books, apparel and accessories from Grace Arena. The new shop opens soon."
+      >
+        <CardGrid>
+          <Card icon={Book} title="Books">
+            Teaching and devotional resources.
+          </Card>
+          <Card icon={ShoppingBag} title="Apparel">
+            Clothing from Grace Arena.
+          </Card>
+          <Card icon={Heart} title="Accessories">
+            Items for everyday use.
+          </Card>
+        </CardGrid>
+      </Section>
+
+      <Section
+        tone="navy"
+        eyebrow="Giving & partnership"
+        title="Give with purpose."
+        intro="Support worship, discipleship and outreach through the ministry’s giving and partnership options."
+      >
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/giving#how-to-give" variant="gold">
+            See ways to give
+          </ButtonLink>
+          <ButtonLink to="/giving" variant="outline-light">
+            Become a partner
+          </ButtonLink>
+        </div>
+      </Section>
+    </>
+  );
+}

@@ -1,118 +1,64 @@
-# Grace Arena Ministries Website
+# Grace Arena Ministries
 
-Official website for Grace Arena Ministries, built with React, TypeScript, Vite,
-Tailwind CSS and Contentful CMS.
+The Grace Arena Ministries website: React 19, TypeScript, Vite, Tailwind CSS 4
+and React Router, hosted on Vercel, with Supabase (project **GAM**) as the
+backend. Public content is managed in Contentful.
 
-## Tech Stack
+## Run it
 
-- React 19
-- TypeScript 5
-- Vite 8
-- Tailwind CSS 4
-- React Router
-- Contentful SDK + Rich Text Renderer (production CMS content)
-- ESLint
-
-## Features
-
-- Multi-page navigation:
-  - Home
-  - Events
-  - Event details
-  - Meet the Visionary
-- Dynamic CMS content from Contentful for key sections
-- Rich text rendering support (headings, lists, links, quotes, tables, etc.)
-- Responsive layout across desktop and mobile
-- Smooth scroll behavior for section navigation
-
-## Project Structure
-
-- `src/components` — reusable UI sections and content blocks
-- `src/pages` — route-level pages
-- `src/lib` — utility helpers (including Contentful env handling)
-- `public` — static assets
-- `src/assets` — local image assets
-
-## Environment Variables
-
-Create a `.env` file in the project root with:
-
-```env
-# Contentful (production CMS — unchanged)
-VITE_CONTENTFUL_SPACE_ID=your_space_id
-VITE_CONTENTFUL_CDA_TOKEN=your_content_delivery_access_token
-VITE_CONTENTFUL_CDN_URL=cdn.contentful.com
+```bash
+npm install
+npm run dev
 ```
 
-Notes:
-- `VITE_CONTENTFUL_SPACE_ID` and `VITE_CONTENTFUL_CDA_TOKEN` are required.
-- `VITE_CONTENTFUL_CDN_URL` is optional (defaults to `cdn.contentful.com`).
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Type-check and build |
+| `npm run preview` | Serve the build with the production security headers |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests |
 
-## Installation
+## Configuration and secrets
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+There is no `.env` file and nothing secret in this repository or the browser.
+Secrets are set in Supabase → GAM → Edge Functions → Secrets:
 
-2. Start development server:
-   ```bash
-   npm run dev
-   ```
+| Secret | Used by |
+| --- | --- |
+| `CONTENTFUL_SPACE_ID` | `content` |
+| `CONTENTFUL_CDA_TOKEN` | `content` |
 
-3. Build for production:
-   ```bash
-   npm run build
-   ```
+## How content reaches the page
 
-4. Preview production build:
-   ```bash
-   npm run preview
-   ```
+Browser → `/api/content?type=events` → Vercel cache → Supabase `content` Edge
+Function → Contentful.
 
-## Available Scripts
+- The function accepts only the types listed in
+  `supabase/functions/content/transform.ts`, and returns only the listed fields.
+- Changes in Contentful appear within about ten minutes.
+- Contacts, giving details and class times are in `src/lib/siteContent.ts`.
 
-From `package.json`:
+To use a local copy of the function, run it with Deno on port 8787 and start
+Vite with `CONTENT_FUNCTION_ORIGIN=http://127.0.0.1:8787`.
 
-- `npm run dev` — run Vite dev server
-- `npm run build` — type-check and build
-- `npm run lint` — run ESLint
-- `npm run preview` — preview built app
+## Project structure
 
-## Routes
+- `src/pages` — one file per page; all but the home page load on demand
+- `src/components/ui` — design system from the Figma file
+- `src/components` — layout, navigation, rich text, media embeds
+- `src/lib` — content client, dates, text helpers, built-in content
+- `supabase/migrations` — every database change
+- `supabase/functions` — Edge Functions
+- `supabase/tests` — database access tests
+- `vercel.json` — routing, caching and security headers
 
-Defined in `src/App.tsx`:
+Colours, fonts and spacing are defined once, in `src/index.css`.
 
-- `/` → Home
-- `/about` → Meet the Visionary
-- `/events` → Events listing
-- `/events/:eventId` → Event detail page
-- `/roadmap` → GAM Roadmap (Connect • Grow • Serve • Expand)
-- `/care` → GAM Care (community outreach; Contentful content embedded)
-- `/giving` → Giving (why & how to give; payment details)
-- `/professional-help` → Professional care contact details
-- `/announcements` → Announcements
-- `/privacy-policy`, `/terms` → Legal pages
+## Database access
 
-## Contentful Content Types Used
-
-The app fetches content from these Contentful types:
-
-- `gamHero`
-- `declarations`
-- `gaMcare`
-- `membership`
-- `visionary`
-
-If Contentful data is missing/unavailable, UI fallbacks are rendered where configured.
-
-## Development Notes
-
-- Router is initialized in `src/main.tsx`.
-- Navbar is rendered globally above route content.
-- Styling is Tailwind-first with some component-level custom class values.
-- Strict TypeScript and ESLint rules are enabled.
-
-## License
+Row-level security is on for every table. Staff roles live in
+`public.staff_roles` and are checked by `private.has_role()`, which also requires
+two-step sign-in. The audit log can be added to but never edited.
 
 Private project. All rights reserved by Grace Arena Ministries.

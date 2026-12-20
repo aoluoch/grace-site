@@ -1,20 +1,5 @@
 /** Typed, built-in content blocks that are not managed in Contentful. */
 
-/* ------------------------- Core values ---------------------------- */
-
-export interface CoreValuesContent {
-  heading: string;
-  intro: string;
-  values: string[];
-}
-
-export const CORE_VALUES: CoreValuesContent = {
-  heading: "Our Core Values",
-  intro:
-    "At Grace Arena Ministries, we are one big family — connected by",
-  values: ["Love", "Word", "Prayer", "Service", "Excellence", "Discipleship"],
-};
-
 /* ------------------------- Giving details ------------------------- */
 
 export interface GivingEntry {
@@ -98,3 +83,30 @@ export const CONTACT: ContactContent = {
     },
   ],
 };
+
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
+
+/** Professional care team, reached by phone or at the Information Desk. */
+export const CARE_PHONES = ["0714124065", "0796374792"];
+
+export const YOUTUBE_CHANNEL = "https://www.youtube.com/@prophetdavidowusu4328";
+
+/* ------------------------- Gatherings ----------------------------- */
+
+export const GATHERINGS = {
+  sunday: "8:00–10:00 AM, 10:30 AM–12:30 PM and 2:00–5:00 PM EAT.",
+  kesha: "Fridays, except the last Friday of the month · 9:00 PM–dawn EAT",
+  newBelievers: "Sundays · 12:15–1:15 PM EAT · Youth Church, Bungoma Road",
+  discipleship: "Thursdays · 8:00–9:00 PM EAT · Online on Zoom",
+};
+
+/* ------------------------- Featured sermon ------------------------ */
+
+export const FEATURED_SERMON = {
+  title: "GAM Kenya | Prophetic Kesha",
+  speaker: "Apostle David Owusu",
+  videoId: "zqJ-93mQwKo",
+};
+
+export const youtubeEmbed = (id: string) =>
+  `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`;

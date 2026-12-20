@@ -3,10 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.tsx";
-import Navbar from "./components/Navbar.tsx";
 
-// Prevent browser from auto-restoring scroll positions on navigation,
-// which interferes with hash-based section scrolling.
+// Layout decides the scroll position when the page changes.
 if ("scrollRestoration" in window.history) {
   window.history.scrollRestoration = "manual";
 }
@@ -14,7 +12,6 @@ if ("scrollRestoration" in window.history) {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <Navbar />
       <App />
     </BrowserRouter>
   </StrictMode>,

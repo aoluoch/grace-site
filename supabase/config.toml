@@ -1,0 +1,6 @@
+# Supabase project: GAM
+project_id = "avzelvtxavhuhoudpxjk"
+
+# Public, read-only website content. It checks its own input and holds no user data.
+[functions.content]
+verify_jwt = false

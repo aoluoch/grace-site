@@ -1,13 +1,78 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
 
-:root {
-  --color-navy: #202163;
-  --color-gold: #B38E34;
-  --color-white: #FFFFFF;
+/* Design tokens from the Grace Arena Figma file (section 03). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", ui-serif, Georgia, serif;
+
+  --color-navy: #14243c;
+  --color-dark: #101c2e;
+  --color-gold: #c5a059;
+  --color-soft-gold: #f1e7d2;
+  --color-ivory: #faf8f3;
+  --color-mist: #eff2f6;
+  --color-pale: #dce5f1;
+  --color-wine: #701f36;
+  --color-muted: #536174;
+  --color-line: #dddad2;
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+
+  --tracking-display: -0.026em;
+  --tracking-label: 0.13em;
 }
 
-body {
-  font-family: "Poppins", sans-serif;
-  background-color: var(--color-white);
-  color: var(--color-navy);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Page gutters: 20 / 32 / 64px, capped at the 1440px design width. */
+@utility container-page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-inline: 4rem;
+  }
+}
+
+@utility label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }

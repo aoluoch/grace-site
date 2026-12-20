@@ -1,31 +1,73 @@
-import { useEffect } from "react";
-import EventComponent from "../components/EventComponent";
-import Footer from "../components/Footer";
+import { Calendar } from "lucide-react";
+import { useState } from "react";
+import { ContentError } from "../components/ContentError";
+import { EventCard, EventCardSkeletons } from "../components/EventCard";
+import { SelectField, TextField } from "../components/ui/Field";
+import { Notice } from "../components/ui/Notice";
+import { CardGrid } from "../components/ui/Card";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Section } from "../components/ui/Section";
+import { usePageMeta } from "../hooks/usePageMeta";
+import { useContent } from "../lib/content";
+import { isPastEventDate, parseDate, sortEvents } from "../lib/events";
 
-function Events() {
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+type Range = "all" | "upcoming" | "past";
+
+export default function Events() {
+  usePageMeta("Events", "Upcoming and past gatherings at Grace Arena Ministries.");
+  const { status, items } = useContent("events");
+  const [query, setQuery] = useState("");
+  const [range, setRange] = useState<Range>("all");
+
+  const search = query.trim().toLowerCase();
+  const events = sortEvents(items).filter((event) => {
+    const past = isPastEventDate(parseDate(event.date));
+    return (
+      (range === "all" || (range === "past") === past) &&
+      `${event.title} ${event.summary}`.toLowerCase().includes(search)
+    );
+  });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#efefef]">
-      <header className="bg-[#1f2167] py-10 sm:py-12">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-white sm:text-4xl">Events</h1>
-          <p className="mt-2 text-[1.05rem] text-[#c6c8e8]">
-            Discover what's coming up and revisit past gatherings. Open any
-            event to see the full poster and details.
-          </p>
+    <>
+      <PageHeader
+        eyebrow="Events"
+        title="Gather with Grace Arena."
+        intro="Discover upcoming gatherings and revisit past events."
+      />
+      <Section>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField
+            label="Search events"
+            type="search"
+            placeholder="Search by name"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <SelectField
+            label="Date range"
+            value={range}
+            onChange={(event) => setRange(event.target.value as Range)}
+          >
+            <option value="all">All events</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+          </SelectField>
         </div>
-      </header>
-
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <EventComponent />
-      </main>
-
-      <Footer />
-    </div>
+        {status === "error" && <ContentError what="events" />}
+        {status === "ready" && events.length === 0 && (
+          <Notice icon={Calendar} title="No events match.">
+            Try a different name or date range.
+          </Notice>
+        )}
+        <CardGrid>
+          {status === "loading" ? (
+            <EventCardSkeletons />
+          ) : (
+            events.map((event) => <EventCard key={event.id} event={event} />)
+          )}
+        </CardGrid>
+      </Section>
+    </>
   );
 }
-
-export default Events;

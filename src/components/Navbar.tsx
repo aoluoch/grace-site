@@ -1,220 +1,127 @@
-import { Menu, X, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import Gimage from "../assets/fav.png";
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+  ArrowRight,
+  Book,
+  Calendar,
+  Heart,
+  Home,
+  type LucideIcon,
+  Menu,
+  Play,
+  Search,
+  ShoppingBag,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { YOUTUBE_CHANNEL } from "../lib/siteContent";
+import { Logo } from "./Logo";
+import { ButtonLink } from "./ui/Button";
 
-type NavLink = { name: string; to: string; external?: boolean };
-
-const primaryLinks: NavLink[] = [
-  { name: "Events", to: "/events" },
+const links: { label: string; to: string; icon: LucideIcon }[] = [
+  { label: "Home", to: "/", icon: Home },
+  { label: "About Us", to: "/about", icon: Book },
+  { label: "Ministries", to: "/ministries", icon: Heart },
+  { label: "Watch & Listen", to: "/sermons", icon: Play },
+  { label: "Events", to: "/events", icon: Calendar },
+  { label: "Prayer Centre", to: "/prayer", icon: Heart },
+  { label: "GAM Shop", to: "/shop", icon: ShoppingBag },
 ];
 
-const ministryLinks: NavLink[] = [
-  { name: "Meet The Visionary", to: "/about" },
-  { name: "GAM Roadmap", to: "/roadmap" },
-  { name: "GAM Care", to: "/care" },
-  { name: "Professional Help", to: "/professional-help" },
-  { name: "Announcements", to: "/announcements" },
-];
+const iconButton =
+  "flex size-11 items-center justify-center rounded-[5px] transition-colors hover:bg-mist";
 
-const linkClass =
-  "cursor-pointer text-[#202163] hover:text-[#B38E34] transition-colors text-sm font-medium";
-
-const actionClass =
-  "cursor-pointer bg-[#B38E34] hover:bg-[#202163] text-[#FFFFFF] px-5 py-2 rounded-md font-medium text-sm transition-colors";
-
-function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isMinistryOpen, setIsMinistryOpen] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const ministryRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMenuOpen]);
-
-  // Close the Ministry dropdown when clicking outside.
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (
-        ministryRef.current &&
-        !ministryRef.current.contains(e.target as Node)
-      ) {
-        setIsMinistryOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
-
-  const closeMenu = () => setIsMenuOpen(false);
-
-  const goHome = () => {
-    setIsMenuOpen(false);
-    if (location.pathname === "/") {
-      window.history.replaceState(null, "", "/");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    navigate("/");
-  };
-
+function MobileMenu() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   return (
-    <nav
-      data-site-navbar="true"
-      className="sticky top-0 z-50 bg-[#FFFFFF] border-b border-[#202163]"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 gap-4">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0" onClick={goHome}>
-            <img
-              src={Gimage}
-              alt="Grace Arena Ministries Logo"
-              className="h-10 w-auto object-contain"
-            />
-            <span className="hidden sm:block text-base font-semibold text-[#202163] lg:text-lg">
-              Grace Arena Ministries
-            </span>
-          </Link>
-
-          {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-5 xl:gap-6">
-            <button type="button" onClick={goHome} className={linkClass}>
-              Home
-            </button>
-
-            {/* Ministry dropdown */}
-            <div ref={ministryRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setIsMinistryOpen((v) => !v)}
-                aria-expanded={isMinistryOpen}
-                aria-haspopup="true"
-                className={`flex items-center gap-1 ${linkClass}`}
-              >
-                Ministry
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform ${isMinistryOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {isMinistryOpen && (
-                <div className="absolute left-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-lg border border-[#e5e5ee] bg-white py-1 shadow-lg">
-                  {ministryLinks.map((link) => (
-                    <Link
-                      key={link.name}
-                      to={link.to}
-                      onClick={() => setIsMinistryOpen(false)}
-                      className="block px-4 py-2.5 text-sm font-medium text-[#202163] transition-colors hover:bg-[#202163]/5 hover:text-[#B38E34]"
-                    >
-                      {link.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {primaryLinks.map((link) => (
-              <Link key={link.name} to={link.to} className={linkClass}>
-                {link.name}
-              </Link>
-            ))}
-
-            <a
-              href="https://gracearena.me/"
-              target="_blank"
-              rel="noreferrer"
-              className={linkClass}
-            >
-              Shop
-            </a>
-
-            <Link to="/giving" className={actionClass}>
-              Giving
-            </Link>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger className={`${iconButton} lg:hidden`} aria-label="Open menu">
+        <Menu size={20} aria-hidden="true" />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-50 overflow-y-auto bg-ivory px-5 py-4 text-navy"
+        >
+          <div className="flex items-center justify-between">
+            <Dialog.Title className="label-caps text-muted">Grace Arena / Menu</Dialog.Title>
+            <Dialog.Close className={iconButton} aria-label="Close menu">
+              <X size={20} aria-hidden="true" />
+            </Dialog.Close>
           </div>
-
-          {/* Mobile toggle */}
-          <button
-            type="button"
-            className="lg:hidden text-[#202163]"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      {isMenuOpen && (
-        <div className="lg:hidden bg-[#FFFFFF] border-t border-[#202163] max-h-[calc(100vh-4rem)] overflow-y-auto">
-          <div className="px-4 py-4 space-y-1">
-            <button
-              type="button"
-              onClick={goHome}
-              className="block w-full text-left py-2.5 text-sm font-medium text-[#202163] hover:text-[#B38E34]"
-            >
-              Home
-            </button>
-
-            <p className="pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-[#9a9ab0]">
-              Ministry
-            </p>
-            {ministryLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.to}
-                onClick={closeMenu}
-                className="block py-2.5 pl-3 text-sm font-medium text-[#202163] hover:text-[#B38E34]"
-              >
-                {link.name}
-              </Link>
-            ))}
-
-            <p className="pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-[#9a9ab0]">
-              Explore
-            </p>
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.to}
-                onClick={closeMenu}
-                className="block py-2.5 pl-3 text-sm font-medium text-[#202163] hover:text-[#B38E34]"
-              >
-                {link.name}
-              </Link>
-            ))}
-            <a
-              href="https://gracearena.me/"
-              target="_blank"
-              rel="noreferrer"
-              onClick={closeMenu}
-              className="block py-2.5 pl-3 text-sm font-medium text-[#202163] hover:text-[#B38E34]"
-            >
-              Shop
-            </a>
-
-            <div className="flex items-center gap-3 pt-4">
-              <Link
-                to="/giving"
-                onClick={closeMenu}
-                className={`flex-1 text-center ${actionClass}`}
-              >
-                Giving
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
+          <nav aria-label="Main" className="mt-2 flex flex-col">
+            {[...links, { label: "Give", to: "/giving", icon: Heart }].map(
+              ({ label, to, icon: Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={close}
+                  className="flex min-h-14 items-center gap-3 border-b border-line text-base font-semibold"
+                >
+                  <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
+                  <span className="flex-1">{label}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ),
+            )}
+          </nav>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
-export default Navbar;
+export function Navbar() {
+  return (
+    <>
+      <div className="bg-navy text-xs leading-[17px] text-white">
+        <div className="container-page flex items-center justify-between gap-4 py-2">
+          <p className="font-medium">
+            <span className="sm:hidden">Welcome to Grace Arena Kenya</span>
+            <span className="hidden sm:inline">GRACE ARENA KENYA / Bungoma Road, Nairobi</span>
+          </p>
+          <a
+            href={`${YOUTUBE_CHANNEL}/live`}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 font-semibold underline-offset-4 hover:underline"
+          >
+            Watch live <span aria-hidden="true">↗</span>
+            <span className="sr-only"> on YouTube (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="container-page flex items-center justify-between gap-4 py-2.5">
+          <Logo />
+          <nav aria-label="Main" className="hidden items-center gap-3.5 lg:flex xl:gap-[23px]">
+            {links.map(({ label, to }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `py-3 text-[13px] leading-[19px] font-semibold whitespace-nowrap underline-offset-8 hover:underline ${
+                    isActive ? "underline decoration-gold decoration-2" : ""
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-0.5">
+            <Link to="/search" className={iconButton} aria-label="Search">
+              <Search size={20} aria-hidden="true" />
+            </Link>
+            <div className="hidden lg:block">
+              <ButtonLink to="/giving">Give</ButtonLink>
+            </div>
+            <MobileMenu />
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
