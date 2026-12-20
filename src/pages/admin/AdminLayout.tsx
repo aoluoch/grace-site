@@ -17,6 +17,8 @@ import { TwoStep } from "./TwoStep";
 
 const PRAYER: Role[] = ["prayer_team"];
 const CONTENT: Role[] = ["content_manager"];
+const SHOP: Role[] = ["store_manager"];
+const FINANCE: Role[] = ["finance"];
 
 const groups: { title: string; links: { label: string; to: string; roles: Role[] | null }[] }[] = [
   {
@@ -28,6 +30,8 @@ const groups: { title: string; links: { label: string; to: string; roles: Role[]
       { label: "Appointments", to: "/admin/appointments", roles: PRAYER },
       { label: "Media", to: "/admin/media", roles: CONTENT },
       { label: "Events", to: "/admin/events", roles: CONTENT },
+      { label: "GAM Shop", to: "/admin/shop", roles: SHOP },
+      { label: "Finance", to: "/admin/finance", roles: FINANCE },
     ],
   },
   {

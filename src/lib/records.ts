@@ -99,6 +99,9 @@ const MESSAGES: Record<string, string> = {
   no_such_account: "No confirmed account uses that email address.",
   cannot_remove_self: "You cannot remove your own administrator role.",
   event_full: "There are not enough places left for this event.",
+  cannot_review: "Only people who bought this item can review it, once.",
+  not_paid: "This order has not been paid, so it cannot move forward.",
+  stock_below_zero: "Stock cannot go below zero.",
   registration_closed: "Registration for this event is closed.",
 };
 

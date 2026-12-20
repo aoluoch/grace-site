@@ -84,6 +84,14 @@ function PrivacyPolicy() {
                 visits, event registration and newsletter sign-up.
               </li>
               <li>
+                <span className="font-medium text-navy">Shop orders.</span>{" "}
+                Your name, email, phone number, delivery address, any delivery notes, what you bought and the payment’s status. If you save an address, a wishlist or a review, we keep those too. An approved review is shown with your first name.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Online gifts.</span>{" "}
+                Your name, email, the fund, the amount and the payment’s status. A gift can suggest religious belief, so only the finance team can see it.
+              </li>
+              <li>
                 <span className="font-medium text-navy">
                   Messages and calls.
                 </span>{" "}
@@ -121,10 +129,11 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
-              Giving instructions on this website are payment details you use
-              with the listed channels. Those channels receive what you submit
-              to them under their own privacy notices. We do not collect card
-              numbers on this website.
+              Online payments are made on Paystack’s own page. We receive a
+              reference, the amount, the method and whether it succeeded. We
+              never receive your card number or M-Pesa PIN. The other payment
+              details on the giving page are used directly with those channels,
+              under their own privacy notices.
             </p>
           </section>
 
@@ -151,7 +160,8 @@ function PrivacyPolicy() {
               </li>
               <li>
                 Steps you ask us to take, such as booking an appointment,
-                registering you for an event or responding to a request.
+                registering you for an event, delivering an order, taking a gift
+                or responding to a request.
               </li>
               <li>
                 The legitimate activities of Grace Arena Ministries as a
@@ -166,7 +176,7 @@ function PrivacyPolicy() {
             </ul>
             <p className="text-base leading-[26px] text-muted">
               We use the data to run your account, respond to you, manage
-              appointments and events, send the updates you asked for, and
+              appointments and events, deliver orders, keep payment records, send the updates you asked for, and
               protect the website from misuse. We publish a testimony only if
               you agreed to publication and the ministry approved it, and
               without your name if you asked for that. We do not make decisions
@@ -182,7 +192,9 @@ function PrivacyPolicy() {
               Access inside the ministry is limited by role. The prayer team can
               open prayer and counselling requests and appointments. Staff who
               manage content and events can open testimonies, membership
-              applications, planned visits and event registrations. Staff must
+              applications, planned visits and event registrations. The shop team can
+              open orders. Only the finance team can see gifts and payment
+              records. Staff must
               use two-step sign-in, and each time a private record is opened it
               is recorded.
             </p>
@@ -192,8 +204,8 @@ function PrivacyPolicy() {
             <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
               <li>
                 <span className="font-medium text-navy">Supabase,</span> which
-                stores accounts, form submissions, appointments and event
-                registrations in the European Union (Ireland).
+                stores accounts, form submissions, appointments, event
+                registrations, orders and gift records in the European Union (Ireland).
               </li>
               <li>
                 <span className="font-medium text-navy">Vercel,</span> our
@@ -223,7 +235,15 @@ function PrivacyPolicy() {
                 does not send it any data.
               </li>
               <li>
-                Payment channels named on the giving page, if you choose to give
+                <span className="font-medium text-navy">Paystack,</span>{" "}
+                which takes online payments. It receives your email address, the amount and the payment details you enter on its page.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Delivery companies,</span>{" "}
+                which receive the name, phone number and address needed to deliver your order.
+              </li>
+              <li>
+                Other payment channels named on the giving page, if you choose to give
                 through them.
               </li>
               <li>
@@ -251,7 +271,8 @@ function PrivacyPolicy() {
               your browser stores what is needed to keep you signed in until you
               sign out. For staff, it also stores the time of their last
               activity, so we can sign them out after 30 minutes without
-              activity. Embedded media may set cookies under the provider’s own
+              activity. Your browser also keeps your shopping cart, and a code
+              for each payment you start so that only you can see its result. Embedded media may set cookies under the provider’s own
               policies once you choose to load it.
             </p>
           </section>
@@ -263,7 +284,9 @@ function PrivacyPolicy() {
             <p className="text-base leading-[26px] text-muted">
               We keep personal data only for as long as the purpose requires, in
               line with section 39 of the Act. Account data stays while your
-              account is open. A message or request, including one sent through
+              account is open. Order, gift and payment records are kept for as
+              long as tax and accounting law requires, even if you close your
+              account. A message or request, including one sent through
               an earlier version of this website, is kept while we are
               responding and for a limited period afterwards so we can follow up
               and keep a ministry record. We then delete it or remove the

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { useCart } from "../lib/cart";
 import { YOUTUBE_CHANNEL } from "../lib/siteContent";
 import { Logo } from "./Logo";
 import { ButtonLink } from "./ui/Button";
@@ -31,6 +32,24 @@ const links: { label: string; to: string; icon: LucideIcon }[] = [
 
 const iconButton =
   "flex size-11 items-center justify-center rounded-[5px] transition-colors hover:bg-mist";
+
+function CartLink() {
+  const count = useCart().reduce((sum, { quantity }) => sum + quantity, 0);
+  return (
+    <Link
+      to="/cart"
+      className={`relative ${iconButton}`}
+      aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"}
+    >
+      <ShoppingBag size={20} aria-hidden="true" />
+      {count > 0 && (
+        <span aria-hidden="true" className="absolute top-1 right-0.5 min-w-[18px] rounded-full bg-wine px-1 text-center text-[11px] leading-[18px] font-bold text-white">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -116,9 +135,13 @@ export function Navbar() {
             <Link to="/search" className={iconButton} aria-label="Search">
               <Search size={20} aria-hidden="true" />
             </Link>
-            <Link to="/account" className={iconButton} aria-label="My account">
-              <User size={20} aria-hidden="true" />
-            </Link>
+            {/* On phones the account link is in the menu, to leave room for the cart. */}
+            <div className="hidden sm:block">
+              <Link to="/account" className={iconButton} aria-label="My account">
+                <User size={20} aria-hidden="true" />
+              </Link>
+            </div>
+            <CartLink />
             <div className="hidden lg:block">
               <ButtonLink to="/giving">Give</ButtonLink>
             </div>

@@ -75,7 +75,8 @@ function Terms() {
             <p className="text-base leading-[26px] text-muted">
               We provide ministry information and online features such as prayer
               and counselling requests, appointments, testimonies, membership
-              applications, event registration, saved media and newsletters. We
+              applications, event registration, saved media, newsletters, the
+              GAM Shop and online giving. We
               may add, change, or discontinue a feature. Availability can be
               interrupted for maintenance or circumstances outside our control.
             </p>
@@ -172,8 +173,9 @@ function Terms() {
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">8. Giving</h2>
             <p className="text-base leading-[26px] text-muted">
-              Giving is voluntary. Gifts are made through the payment channels
-              listed on the giving page, under those channels’ own terms. A gift
+              Giving is voluntary. Online gifts are one-time payments taken by
+              Paystack. You can also give through the other channels listed on
+              the giving page, under those channels’ own terms. A gift
               is generally not refundable, except where Kenyan law requires a
               refund or the gift was taken in clear error. Contact us if you
               believe a gift was made in error.
@@ -182,7 +184,45 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              9. Intellectual property
+              9. Shop orders
+            </h2>
+            <ul className="list-disc space-y-1 pl-6 text-base leading-[26px] text-muted">
+              <li>
+                Prices are in Kenyan shillings. Delivery, VAT and the total are
+                shown before you pay.
+              </li>
+              <li>
+                Items are held for 30 minutes after you go to payment. Your
+                order is accepted once Paystack confirms that you paid the full
+                amount.
+              </li>
+              <li>
+                If an item is no longer available after you have paid, we will
+                contact you to offer a replacement or a refund.
+              </li>
+              <li>
+                Delivery and returns follow our{" "}
+                <Link
+                  to="/shop/policies"
+                  className="font-medium text-navy underline
+                    underline-offset-4"
+                >
+                  delivery and returns policy
+                </Link>
+                . This does not limit your rights under the Consumer Protection
+                Act, 2012.
+              </li>
+              <li>
+                Only people who bought an item can review it. We check reviews
+                before they appear, and may decline one that is abusive,
+                unlawful or not about the item.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="font-serif text-[26px] leading-tight">
+              10. Intellectual property
             </h2>
             <p className="text-base leading-[26px] text-muted">
               Text, graphics, logos, sermons, and other media on this website
@@ -195,7 +235,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              10. Other services
+              11. Other services
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We use service providers to host the website and its data, and we
@@ -206,7 +246,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              11. Ministry content
+              12. Ministry content
             </h2>
             <p className="text-base leading-[26px] text-muted">
               Sermons, prayer, and other ministry content are offered for
@@ -218,7 +258,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              12. Liability
+              13. Liability
             </h2>
             <p className="text-base leading-[26px] text-muted">
               To the extent Kenyan law allows, Grace Arena Ministries is not
@@ -232,7 +272,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              13. Suspension and closing an account
+              14. Suspension and closing an account
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We may suspend or close an account that breaks these Terms or
@@ -245,7 +285,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              14. Changes
+              15. Changes
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We may update these Terms by posting the new version on this page
@@ -257,7 +297,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              15. Complaints and disputes
+              16. Complaints and disputes
             </h2>
             <p className="text-base leading-[26px] text-muted">
               Please contact us first so we can try to resolve a concern.
@@ -280,7 +320,7 @@ function Terms() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-[26px] leading-tight">
-              16. Contact
+              17. Contact
             </h2>
             <p className="text-base leading-[26px] text-muted">
               Grace Arena Ministries, Bungoma Road, off Baricho Road, Nairobi,

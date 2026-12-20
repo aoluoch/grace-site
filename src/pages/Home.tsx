@@ -319,17 +319,17 @@ export default function Home() {
       <Section
         eyebrow="The GAM Shop"
         title="Take the message with you."
-        intro="Books, apparel and accessories from Grace Arena. The new shop opens soon."
+        intro="Explore books, apparel and accessories from Grace Arena."
       >
         <CardGrid>
-          <Card icon={Book} title="Books">
-            Teaching and devotional resources.
+          <Card icon={Book} title="Books" action={{ label: "Explore books", to: "/shop/catalogue?category=books" }}>
+            Explore teaching and devotional resources.
           </Card>
-          <Card icon={ShoppingBag} title="Apparel">
-            Clothing from Grace Arena.
+          <Card icon={ShoppingBag} title="Apparel" action={{ label: "Explore apparel", to: "/shop/catalogue?category=apparel" }}>
+            Browse clothing and find your size.
           </Card>
-          <Card icon={Heart} title="Accessories">
-            Items for everyday use.
+          <Card icon={Heart} title="Accessories" action={{ label: "Explore accessories", to: "/shop/catalogue?category=accessories" }}>
+            Explore items for everyday use.
           </Card>
         </CardGrid>
       </Section>
@@ -341,8 +341,8 @@ export default function Home() {
         intro="Support worship, discipleship and outreach through the ministry’s giving and partnership options."
       >
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to="/giving#how-to-give" variant="gold">
-            See ways to give
+          <ButtonLink to="/giving" variant="gold">
+            Give
           </ButtonLink>
           <ButtonLink to="/giving" variant="outline-light">
             Become a partner

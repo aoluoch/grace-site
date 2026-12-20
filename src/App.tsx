@@ -6,10 +6,13 @@ import Home from "./pages/Home";
 // Every other page loads on demand, which keeps the first visit small.
 const About = lazy(() => import("./pages/About"));
 const AccountLayout = lazy(() => import("./pages/account/AccountLayout"));
+const Addresses = lazy(() => import("./pages/account/Addresses"));
 const Appointments = lazy(() => import("./pages/account/Appointments"));
+const GivingHistory = lazy(() => import("./pages/account/GivingHistory"));
 const MyEvents = lazy(() => import("./pages/account/MyEvents"));
 const MyMembership = lazy(() => import("./pages/account/MyMembership"));
 const Notifications = lazy(() => import("./pages/account/Notifications"));
+const Orders = lazy(() => import("./pages/account/Orders"));
 const AccountOverview = lazy(() => import("./pages/account/Overview"));
 const PrayerRequests = lazy(() => import("./pages/account/PrayerRequests"));
 const Profile = lazy(() => import("./pages/account/Profile"));
@@ -22,10 +25,20 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminMedia = lazy(() => import("./pages/admin/AdminMedia"));
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
 const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
+const Finance = lazy(() => import("./pages/admin/Finance"));
 const MediaEditor = lazy(() => import("./pages/admin/MediaEditor"));
 const RequestDetail = lazy(() => import("./pages/admin/RequestDetail"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
 const Roles = lazy(() => import("./pages/admin/Roles"));
+const AdminOrder = lazy(() => import("./pages/admin/shop/AdminOrder"));
+const AdminOrders = lazy(() => import("./pages/admin/shop/AdminOrders"));
+const AdminReviews = lazy(() => import("./pages/admin/shop/AdminReviews"));
+const ImportProducts = lazy(() => import("./pages/admin/shop/ImportProducts"));
+const ProductEditor = lazy(() => import("./pages/admin/shop/ProductEditor"));
+const AdminProducts = lazy(() => import("./pages/admin/shop/Products"));
+const ShopHome = lazy(() => import("./pages/admin/shop/ShopHome"));
+const Stock = lazy(() => import("./pages/admin/shop/Stock"));
+const StoreSettings = lazy(() => import("./pages/admin/shop/StoreSettings"));
 const Announcements = lazy(() => import("./pages/Announcements"));
 const ApostleDavid = lazy(() => import("./pages/ApostleDavid"));
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
@@ -43,6 +56,7 @@ const MembershipApplication = lazy(() => import("./pages/forms/MembershipApplica
 const PlanVisit = lazy(() => import("./pages/forms/PlanVisit"));
 const RequestPrayer = lazy(() => import("./pages/forms/RequestPrayer"));
 const ShareTestimony = lazy(() => import("./pages/forms/ShareTestimony"));
+const GiveOnline = lazy(() => import("./pages/GiveOnline"));
 const Giving = lazy(() => import("./pages/Giving"));
 const Leadership = lazy(() => import("./pages/Leadership"));
 const Locations = lazy(() => import("./pages/Locations"));
@@ -59,7 +73,14 @@ const Prayer = lazy(() => import("./pages/Prayer"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Roadmap = lazy(() => import("./pages/Roadmap"));
 const Search = lazy(() => import("./pages/Search"));
-const Shop = lazy(() => import("./pages/Shop"));
+const Cart = lazy(() => import("./pages/shop/Cart"));
+const Catalogue = lazy(() => import("./pages/shop/Catalogue"));
+const Checkout = lazy(() => import("./pages/shop/Checkout"));
+const Payment = lazy(() => import("./pages/shop/Payment"));
+const Policies = lazy(() => import("./pages/shop/Policies"));
+const ProductPage = lazy(() => import("./pages/shop/ProductPage"));
+const Shop = lazy(() => import("./pages/shop/Shop"));
+const Wishlist = lazy(() => import("./pages/shop/Wishlist"));
 const SpiritualGuidance = lazy(() => import("./pages/SpiritualGuidance"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Testimonies = lazy(() => import("./pages/Testimonies"));
@@ -86,6 +107,14 @@ export default function App() {
         <Route path="counselling" element={<Counselling />} />
         <Route path="giving" element={<Giving />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="shop/catalogue" element={<Catalogue />} />
+        <Route path="shop/product/:slug" element={<ProductPage />} />
+        <Route path="shop/policies" element={<Policies />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path="payment" element={<Payment />} />
+        <Route path="wishlist" element={<Wishlist />} />
+        <Route path="giving/online" element={<GiveOnline />} />
         <Route path="search" element={<Search />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
         <Route path="terms" element={<Terms />} />
@@ -114,6 +143,9 @@ export default function App() {
           <Route path="events" element={<MyEvents />} />
           <Route path="membership" element={<MyMembership />} />
           <Route path="saved" element={<SavedMedia />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="giving" element={<GivingHistory />} />
+          <Route path="addresses" element={<Addresses />} />
           <Route path="profile" element={<Profile />} />
           <Route path="notifications" element={<Notifications />} />
         </Route>
@@ -129,6 +161,16 @@ export default function App() {
         <Route path="media/:id" element={<MediaEditor />} />
         <Route path="events" element={<AdminEvents />} />
         <Route path="events/:eventId" element={<AdminEventDetail />} />
+        <Route path="shop" element={<ShopHome />} />
+        <Route path="shop/products" element={<AdminProducts />} />
+        <Route path="shop/products/:id" element={<ProductEditor />} />
+        <Route path="shop/stock" element={<Stock />} />
+        <Route path="shop/orders" element={<AdminOrders />} />
+        <Route path="shop/orders/:id" element={<AdminOrder />} />
+        <Route path="shop/reviews" element={<AdminReviews />} />
+        <Route path="shop/import" element={<ImportProducts />} />
+        <Route path="shop/settings" element={<StoreSettings />} />
+        <Route path="finance" element={<Finance />} />
         <Route path="roles" element={<Roles />} />
         <Route path="audit" element={<AuditLog />} />
         <Route path="*" element={<NotFound />} />

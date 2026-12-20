@@ -25,12 +25,12 @@ export const ROLES: Record<Role, { label: string; can: string; cannot: string }>
   },
   store_manager: {
     label: "Store manager",
-    can: "Products, stock and orders (arrives with the shop)",
+    can: "Products, stock, orders, reviews and store settings",
     cannot: "No prayer or counselling access",
   },
   finance: {
     label: "Finance",
-    can: "Giving and sales reports (arrives with the shop)",
+    can: "Payments, giving and sales exports",
     cannot: "No prayer or counselling access",
   },
 };

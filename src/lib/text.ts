@@ -44,3 +44,13 @@ export function safeHref(uri: unknown): string | undefined {
   if (typeof uri !== "string") return undefined;
   return /^(https?:\/\/|mailto:|tel:)/i.test(uri.trim()) ? uri.trim() : undefined;
 }
+
+/** "Café — Night!" becomes "cafe-night". */
+export const slugify = (title: string) =>
+  title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 90)
+    .replace(/^-+|-+$/g, "") || "item";

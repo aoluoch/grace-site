@@ -1,0 +1,78 @@
+-- Money and access tests for the shop and giving.
+-- Run the whole file in one go. It always ends with an error that lists the
+-- results, which rolls everything back, so no test data is kept.
+begin;
+create temp table results (n serial, test text, pass boolean) on commit drop;
+grant all on results to anon, authenticated, service_role; grant all on sequence results_n_seq to anon, authenticated, service_role;
+create temp table ref (k text primary key, v text) on commit drop; grant all on ref to anon, authenticated, service_role;
+create function pg_temp.fails(q text, expected text default null) returns boolean language plpgsql as $$
+begin execute q; return false;
+exception when others then return expected is null or sqlerrm like '%'||expected||'%' or sqlstate = expected; end $$;
+grant execute on function pg_temp.fails(text,text) to anon, authenticated, service_role;
+create function pg_temp.act_as(u text, lvl text default 'aal1') returns void language sql as $$
+ select set_config('request.jwt.claims', json_build_object('sub','00000000-0000-4000-8000-00000000000'||u,'role','authenticated','aal',lvl)::text, true) $$;
+grant execute on function pg_temp.act_as(text,text) to authenticated, service_role, anon;
+insert into auth.users(id,email,raw_user_meta_data,email_confirmed_at) select ('00000000-0000-4000-8000-00000000000'||c)::uuid, c||'@example.test', json_build_object('full_name','User '||c)::jsonb, now() from unnest(array['a','b','c','d','e']) c;
+insert into public.staff_roles(user_id,role) values ('00000000-0000-4000-8000-00000000000c','store_manager'),('00000000-0000-4000-8000-00000000000d','finance'),('00000000-0000-4000-8000-00000000000e','prayer_team');
+insert into public.products(id,slug,name,category,price,published) values ('00000000-0000-4000-8000-000000000101','book','Book','books',1500,true),('00000000-0000-4000-8000-000000000102','draft','Draft','books',10,false);
+insert into public.product_variants(id,product_id,sku,size,stock,price_change) values ('00000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-000000000101','B1',null,5,0),('00000000-0000-4000-8000-000000000202','00000000-0000-4000-8000-000000000101','B2','XL',1,100),('00000000-0000-4000-8000-000000000203','00000000-0000-4000-8000-000000000102','D1',null,5,0);
+create function pg_temp.ord(v text, q int, m text default 'standard', u uuid default null) returns text language sql as $$
+ select public.create_order(u, jsonb_build_array(jsonb_build_object('variant_id','00000000-0000-4000-8000-000000000'||v,'quantity',q,'price',1,'unit_price',1)), m, '{"name":"Ann","email":"a@x"}', 'hash')->>'reference' $$;
+grant execute on function pg_temp.ord(text,int,text,uuid) to service_role, authenticated, anon;
+set local role service_role;
+insert into results(test,pass) values ('a closed shop takes no orders',pg_temp.fails($$select pg_temp.ord('201',1)$$,'shop_closed')),('closed giving takes no gifts',pg_temp.fails($$select public.create_gift(null,'tithes_offerings',100,false,'A','a@x','h')$$,'giving_closed'));
+reset role; update public.store_settings set shop_open=true, giving_open=true; set local role service_role;
+insert into ref select 'o1', pg_temp.ord('201',2,'standard','00000000-0000-4000-8000-00000000000a');
+reset role;
+insert into results(test,pass) select 'server sets price, delivery and VAT, ignoring the browser', subtotal=3000 and delivery=300 and total=3300 and vat=414 from public.orders where number=(select v from ref where k='o1');
+insert into results(test,pass) select 'stock is held', stock=3 from public.product_variants where sku='B1';
+set local role service_role;
+insert into results(test,pass) values ('unpublished product refused',pg_temp.fails($$select pg_temp.ord('203',1)$$,'item_unavailable')),('unknown product refused',pg_temp.fails($$select pg_temp.ord('999',1)$$,'item_unavailable')),('zero quantity refused',pg_temp.fails($$select pg_temp.ord('201',0)$$,'bad_quantity')),('negative quantity refused',pg_temp.fails($$select pg_temp.ord('201',-3)$$,'bad_quantity')),('more than stock refused',pg_temp.fails($$select pg_temp.ord('201',4)$$,'not_enough_stock')),('made-up delivery refused',pg_temp.fails($$select pg_temp.ord('201',1,'free')$$,'bad_delivery_method'));
+insert into ref select 'last', pg_temp.ord('202',1);
+insert into results(test,pass) values ('the last item cannot be sold twice',pg_temp.fails($$select pg_temp.ord('202',1)$$,'not_enough_stock'));
+insert into results(test,pass) select 'underpayment is not accepted as paid', public.settle_payment((select v from ref where k='last'),'success',100,'KES','1','card',true,now())='review';
+insert into results(test,pass) select 'wrong currency is not accepted as paid', public.settle_payment(public.create_gift(null,'tithes_offerings',100,false,'A','a@x','h'),'success',10000,'NGN','1','card',true,now())='review';
+insert into results(test,pass) select 'exact payment is accepted', public.settle_payment((select v from ref where k='o1'),'success',330000,'KES','9','mobile_money',true,now())='paid';
+insert into results(test,pass) select 'a repeated confirmation changes nothing', public.settle_payment((select v from ref where k='o1'),'success',330000,'KES','9','mobile_money',true,now())='paid' and public.settle_payment((select v from ref where k='o1'),'failed',0,'KES','9','x',true,now())='paid';
+insert into results(test,pass) select 'unknown reference is ignored', public.settle_payment('NOPE','success',1,'KES','1','x',true,now())='unknown';
+insert into results(test,pass) select 'payment view needs the right token', public.payment_view((select v from ref where k='o1'),'wrong') is null and public.payment_view((select v from ref where k='o1'),'hash')->>'status'='paid';
+insert into ref select 'late', pg_temp.ord('201',3); insert into ref select 'g', public.create_gift('00000000-0000-4000-8000-00000000000a','missions_outreach',500,true,'Ann','a@x','h');
+reset role;
+insert into results(test,pass) select 'stock after paid and held orders', stock=0 from public.product_variants where sku='B1';
+insert into results(test,pass) select 'customer told once', count(*)=1 from public.notifications where title like 'Payment received%';
+update public.orders set held_until=now()-interval '1 minute' where number=(select v from ref where k='late');
+insert into results(test,pass) select 'expired checkout returns stock once', private.release_expired_orders()=1 and private.release_expired_orders()=0;
+insert into results(test,pass) select 'stock is back', stock=3 from public.product_variants where sku='B1';
+update public.product_variants set stock=1 where sku='B1';
+set local role service_role;
+insert into results(test,pass) select 'late payment is still recorded', public.settle_payment((select v from ref where k='late'),'success',480000,'KES','3','card',true,now())='paid';
+select public.settle_payment((select v from ref where k='g'),'success',50000,'KES','4','card',true,now());
+reset role;
+insert into results(test,pass) select 'late payment without stock is flagged, never negative', o.needs_attention and v.stock=1 from public.orders o, public.product_variants v where o.number=(select v from ref where k='late') and v.sku='B1';
+set local role anon;
+insert into results(test,pass) values ('visitor cannot create orders directly',pg_temp.fails($$select pg_temp.ord('201',1)$$,'42501')),('visitor cannot mark anything paid',pg_temp.fails($$select public.settle_payment('x','success',1,'KES','1','x',true,now())$$,'42501')),('visitor cannot read orders',pg_temp.fails('select * from public.orders','42501')),('visitor cannot read gifts',pg_temp.fails('select id from public.gifts','42501')),('visitor cannot change prices',pg_temp.fails('update public.products set price=1','42501')),('visitor cannot see who wrote a review',pg_temp.fails('select user_id from public.reviews','42501'));
+insert into results(test,pass) select 'visitor sees published products only', (select count(*) from public.products)=1 and (select count(*) from public.product_variants)=2;
+set local role authenticated;
+select pg_temp.act_as('a');
+insert into results(test,pass) select 'member sees only own orders', count(*)=1 from public.orders;
+insert into results(test,pass) select 'member sees own gifts', count(*)=1 from public.my_gifts();
+insert into results(test,pass) values ('member cannot mark own order paid',pg_temp.fails($$update public.orders set payment_status='paid'$$,'42501')),('member cannot settle payments',pg_temp.fails($$select public.settle_payment('x','success',1,'KES','1','x',true,now())$$,'42501')),('member cannot open the shop',(select count(*)=0 from (select 1 where false) z) and pg_temp.fails($$insert into public.store_settings(id) values (true)$$,'42501')),('member cannot adjust stock',pg_temp.fails($$select public.adjust_stock('00000000-0000-4000-8000-000000000201',5,'x')$$,'not_allowed'));
+insert into results(test,pass) select 'buyer can review once', not pg_temp.fails($$select public.submit_review('00000000-0000-4000-8000-000000000101',5,'Great')$$) and pg_temp.fails($$select public.submit_review('00000000-0000-4000-8000-000000000101',5,'Again')$$,'cannot_review');
+insert into results(test,pass) select 'new review is hidden until approved', count(*)=0 from public.reviews;
+select pg_temp.act_as('b');
+insert into results(test,pass) values ('non-buyer cannot review',pg_temp.fails($$select public.submit_review('00000000-0000-4000-8000-000000000101',1,'Bad')$$,'cannot_review'));
+insert into results(test,pass) select 'another member sees no orders, items or payments', (select count(*) from public.orders)+(select count(*) from public.order_items)+(select count(*) from public.payments)=0;
+select pg_temp.act_as('e','aal2');
+insert into results(test,pass) select 'prayer team sees no orders or gifts', (select count(*) from public.orders)+(select count(*) from public.gifts)=0 and (select count(*) from public.finance_export('gifts','2020-01-01','2100-01-01'))=0;
+select pg_temp.act_as('c','aal2');
+insert into results(test,pass) select 'store manager sees orders but no gifts', (select count(*) from public.orders)=3 and (select count(*) from public.gifts)=0 and (select count(*) from public.payments)=0;
+insert into results(test,pass) values ('store manager cannot mark paid',pg_temp.fails($$update public.orders set payment_status='paid'$$,'42501')),('unpaid order cannot be shipped',pg_temp.fails(format($$select public.update_order(%L,'shipped',null,null,false)$$,(select id from public.orders where payment_status='review')),'not_paid')),('stock cannot go below zero',pg_temp.fails($$select public.adjust_stock('00000000-0000-4000-8000-000000000201',-99,'count')$$,'stock_below_zero')),('stock cannot be edited without a record',pg_temp.fails($$update public.product_variants set stock=99$$,'42501'));
+select public.update_order((select id from public.orders where payment_status='paid' and not needs_attention),'shipped','TRK1','Sent',false);
+select pg_temp.act_as('d','aal2');
+insert into results(test,pass) select 'finance export hides anonymous givers', count(*)=1 and bool_and(name='Anonymous' and email is null) from public.finance_export('gifts','2020-01-01','2100-01-01') where reference=(select v from ref where k='g');
+insert into results(test,pass) select 'finance cannot open delivery details', public.open_order((select id from public.orders limit 1)) is null;
+reset role;
+insert into results(test,pass) select 'exports are logged', count(*)>=1 from public.audit_log where action='export' and allowed;
+insert into results(test,pass) select 'refused exports are logged', count(*)>=1 from public.audit_log where action='export' and not allowed;
+insert into results(test,pass) select 'cleanup job is scheduled', count(*)=1 from cron.job where jobname='release-expired-orders' and active;
+do $$ declare r text; begin select count(*) filter (where pass)||' of '||count(*)||' passed'||coalesce(E'\nFAILED:\n'||string_agg(test,E'\n') filter (where not coalesce(pass,false)),'') into r from results; raise exception 'ROLLED BACK. %', r; end $$;

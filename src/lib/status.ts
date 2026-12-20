@@ -10,6 +10,17 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
   confirmed: { label: "Confirmed", tone: "green" },
   attended: { label: "Attended", tone: "green" },
   cancelled: { label: "Cancelled", tone: "mist" },
+  pending: { label: "Awaiting payment", tone: "gold" },
+  paid: { label: "Paid", tone: "green" },
+  failed: { label: "Not paid", tone: "mist" },
+  expired: { label: "Expired", tone: "mist" },
+  review: { label: "Needs checking", tone: "wine" },
+  refunded: { label: "Refunded", tone: "mist" },
+  processing: { label: "Processing", tone: "gold" },
+  shipped: { label: "Shipped", tone: "mist" },
+  delivered: { label: "Delivered", tone: "green" },
+  approved: { label: "Approved", tone: "green" },
+  rejected: { label: "Hidden", tone: "mist" },
   missed: { label: "Missed", tone: "wine" },
 };
 

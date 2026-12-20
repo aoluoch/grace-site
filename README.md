@@ -28,7 +28,9 @@ Secrets are set in Supabase → GAM → Edge Functions → Secrets:
 | --- | --- |
 | `CONTENTFUL_SPACE_ID` | `content` |
 | `CONTENTFUL_CDA_TOKEN` | `content` |
-| `TURNSTILE_SECRET_KEY` | `submit` (required before launch) |
+| `TURNSTILE_SECRET_KEY` | `submit`, `pay` (required before launch) |
+| `PAYSTACK_SECRET_KEY` | `pay` (start with a test key) |
+| `PAYSTACK_WEBHOOK_SECRET` | `pay`, to check that webhooks come from Paystack |
 
 Values the browser needs, such as the Supabase publishable key and the Turnstile
 site key, are in `src/lib/config.ts`. They are public by design.
@@ -60,6 +62,19 @@ Vite with `CONTENT_FUNCTION_ORIGIN=http://127.0.0.1:8787`.
 insert into public.staff_roles (user_id, role)
 select id, 'super_admin' from auth.users where email = 'person@example.org';
 ```
+
+## Shop and giving
+
+- The browser sends only item ids and quantities to the `pay` Edge Function. The
+  database works out prices, delivery, VAT and the total.
+- Customers pay on Paystack's page. An order or gift becomes paid only after the
+  server confirms the amount with Paystack. Nobody, including staff, can mark one
+  as paid by hand.
+- The Paystack webhook address is
+  `https://avzelvtxavhuhoudpxjk.supabase.co/functions/v1/pay/webhook`.
+- Stock is held for 30 minutes at checkout. A database job releases it after that.
+- Orders and online giving are closed until a store manager opens them in
+  `/admin/shop/settings`. Products can be imported from CSV at `/admin/shop/import`.
 
 ## Project structure
 

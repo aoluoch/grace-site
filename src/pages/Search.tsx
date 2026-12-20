@@ -6,7 +6,9 @@ import { Notice } from "../components/ui/Notice";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useLoad } from "../hooks/useLoad";
 import { useContent } from "../lib/content";
+import { publishedProducts } from "../lib/shop";
 import { displayTitle, plainText } from "../lib/text";
 
 interface Result {
@@ -50,6 +52,8 @@ export default function Search() {
   const events = useContent("events");
   const announcements = useContent("announcements");
 
+  const products = useLoad("products", publishedProducts, { keep: true });
+
   const results: Result[] = [
     ...pages,
     ...events.items.map((item) => ({
@@ -65,6 +69,13 @@ export default function Search() {
       body: item.category ?? "",
       terms: plainText(item.body),
     })),
+    ...(products.data ?? []).map((item) => ({
+      title: item.name,
+      kind: "Shop",
+      to: `/shop/product/${item.slug}`,
+      body: item.author ?? "",
+      terms: `${item.category} ${item.description ?? ""}`,
+    })),
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = words.length
@@ -79,7 +90,7 @@ export default function Search() {
       <PageHeader
         eyebrow="Search Grace Arena"
         title="What are you looking for?"
-        intro="Search ministry pages, events and announcements."
+        intro="Search ministry pages, events, announcements and the shop."
       />
       <Section>
         <TextField

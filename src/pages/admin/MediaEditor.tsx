@@ -11,6 +11,7 @@ import { MEDIA_COLUMNS } from "../../lib/media";
 import { type MediaRow, mediaUrl, rows } from "../../lib/records";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
+import { slugify } from "../../lib/text";
 import { youtubeId } from "../../lib/youtube";
 import { MEDIA_KIND } from "./mediaKinds";
 
@@ -19,15 +20,6 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
 };
-
-const slugify = (title: string) =>
-  title
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 90) || "media";
 
 function Editor({ item }: { item: MediaRow | null }) {
   const navigate = useNavigate();

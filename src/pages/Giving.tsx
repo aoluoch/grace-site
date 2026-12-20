@@ -2,19 +2,24 @@ import { Heart } from "lucide-react";
 import { Card, CardGrid } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
+import { useLoad } from "../hooks/useLoad";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { storeSettings } from "../lib/shop";
 import { GIVING, type GivingEntry } from "../lib/siteContent";
 
 const reasons = [
   {
+    fund: "tithes_offerings",
     title: "Tithes & offerings",
     body: "Honouring God with the firstfruits of our increase and sustaining the work and worship of the local church.",
   },
   {
+    fund: "seed_partnership",
     title: "Seed & partnership",
     body: "Sowing in faith into the vision of the house and partnering with the ministry entrusted to Apostle David Owusu.",
   },
   {
+    fund: "missions_outreach",
     title: "Missions & outreach",
     body: "Taking the gospel to the unreached and funding GAM Care and outreach that transforms communities.",
   },
@@ -38,6 +43,7 @@ function Entries({ entries }: { entries: GivingEntry[] }) {
 
 export default function Giving() {
   usePageMeta("Giving", "Ways to give to Grace Arena Ministries.");
+  const online = useLoad("store", storeSettings, { keep: true }).data?.giving_open ?? false;
   return (
     <>
       <PageHeader
@@ -47,12 +53,16 @@ export default function Giving() {
       />
       <Section>
         <CardGrid>
-          {reasons.map(({ title, body }) => (
+          {reasons.map(({ fund, title, body }) => (
             <Card
               key={title}
               icon={Heart}
               title={title}
-              action={{ label: "See ways to give", to: "#how-to-give" }}
+              action={
+                online
+                  ? { label: "Choose amount", to: `/giving/online?fund=${fund}` }
+                  : { label: "See ways to give", to: "#how-to-give" }
+              }
             >
               {body}
             </Card>
@@ -62,7 +72,7 @@ export default function Giving() {
       <Section
         id="how-to-give"
         tone="ivory"
-        eyebrow="How to give"
+        eyebrow={online ? "Other ways to give" : "How to give"}
         title="Choose the option that suits you."
         intro="Thank you for your generosity."
       >

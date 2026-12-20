@@ -9,3 +9,8 @@ verify_jwt = false
 # the member from the Authorization header when there is one.
 [functions.submit]
 verify_jwt = false
+
+# Checkout, giving and Paystack's webhook. Customers may be signed out, and the
+# webhook proves itself with a signature, so the function checks callers itself.
+[functions.pay]
+verify_jwt = false

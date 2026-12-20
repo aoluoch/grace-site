@@ -16,6 +16,15 @@ const groups = [
     ],
   },
   {
+    title: "Shop & giving",
+    links: [
+      { label: "Orders", to: "/account/orders" },
+      { label: "Wishlist", to: "/wishlist" },
+      { label: "Addresses", to: "/account/addresses" },
+      { label: "Giving history", to: "/account/giving" },
+    ],
+  },
+  {
     title: "Preferences",
     links: [
       { label: "Profile & security", to: "/account/profile" },
