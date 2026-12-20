@@ -1,14 +1,7 @@
-import {
-  useSiteContent,
-  SITE_KEYS,
-  DEFAULT_GIVING,
-} from "../lib/siteContent";
+import { GIVING } from "../lib/siteContent";
 
 function Payment() {
-  const { title, blocks: paymentBlocks, sideEntries } = useSiteContent(
-    SITE_KEYS.giving,
-    DEFAULT_GIVING,
-  );
+  const { title, blocks: paymentBlocks, sideEntries } = GIVING;
 
   return (
     <section id="payment" className="bg-[#efefef] py-10 sm:py-12 lg:py-16">

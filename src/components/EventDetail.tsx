@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Footer from "./Footer";
-import EventRegistrationForm from "./forms/EventRegistrationForm";
 import { createClient } from "contentful";
-import { isPastEventDate } from "../lib/events";
 import { getContentfulEnv } from "../lib/utils";
 import type {
   Asset,
@@ -133,12 +131,8 @@ const EventDetail = () => {
       : undefined;
     const descriptionDoc = entry.fields.description as Document | undefined;
     const dateIso = getFirstLocaleString(entry.fields.date);
-    const parsedDate = dateIso ? new Date(dateIso) : null;
-    const dateValue =
-      parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null;
     const date = formatEventDate(dateIso);
-    const isPast = isPastEventDate(dateValue);
-    return { title, summary, imageUrl, descriptionDoc, date, isPast };
+    return { title, summary, imageUrl, descriptionDoc, date };
   }, [entry, assetsMap]);
 
   const handleShare = async () => {
@@ -376,27 +370,6 @@ const EventDetail = () => {
                         richTextOptions,
                       )}
                     </div>
-                  )}
-
-                  {eventId && (
-                    <section className="mt-10 border-t border-gray-100 pt-8">
-                      <div className="mb-5 h-[3px] w-14 bg-[#B38E34]" />
-                      <h2 className="text-2xl font-semibold text-[#202163]">
-                        {view.isPast
-                          ? "Registration closed"
-                          : "Register for this event"}
-                      </h2>
-                      <p className="mb-6 mt-1 text-sm text-gray-500">
-                        {view.isPast
-                          ? "This gathering is listed as a past event, so registration is closed."
-                          : "Reserve your place and receive a confirmation reference."}
-                      </p>
-                      <EventRegistrationForm
-                        eventId={eventId}
-                        eventTitle={view.title}
-                        disabled={view.isPast}
-                      />
-                    </section>
                   )}
                 </div>
               </div>

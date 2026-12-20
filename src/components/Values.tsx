@@ -1,13 +1,7 @@
 import { Fragment } from "react";
-import {
-	useSiteContent,
-	SITE_KEYS,
-	DEFAULT_CORE_VALUES,
-} from "../lib/siteContent";
+import { CORE_VALUES as content } from "../lib/siteContent";
 
 function Values() {
-	const content = useSiteContent(SITE_KEYS.values, DEFAULT_CORE_VALUES);
-
 	return (
 		<section className="relative overflow-hidden bg-[#f5f5f5] py-20 sm:py-24 lg:py-28">
 			<div className="absolute inset-x-0 top-0 z-0">

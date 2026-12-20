@@ -15,7 +15,7 @@ function Terms() {
             Terms and Conditions
           </h1>
           <p className="mt-2 text-[1.02rem] text-[#c6c8e8] sm:text-[1.08rem]">
-            Effective date: 2 November 2026
+            Effective date: 20 December 2026
           </p>
         </div>
       </header>
@@ -29,13 +29,12 @@ function Terms() {
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 These Terms and Conditions govern your use of the Grace Arena
-                Ministries website, including accounts, forms, event
-                registration, the member area, and the professional care
-                request. By using the website or creating an account, you agree
-                to these Terms and to our{" "}
+                Ministries website. By using the website, you agree to these
+                Terms and to our{" "}
                 <Link
                   to="/privacy-policy"
-                  className="font-medium text-[#202163] underline underline-offset-4"
+                  className="font-medium text-[#202163] underline
+                  underline-offset-4"
                 >
                   Privacy Policy
                 </Link>
@@ -55,21 +54,18 @@ function Terms() {
               </h2>
               <ul className="list-disc space-y-1 pl-6 text-[1rem] leading-7 text-[#3f3f59]">
                 <li>
-                  Accounts and forms are for people aged 18 and over. Under the
-                  Data Protection Act, a person under 18 is a child, and we do
-                  not knowingly collect a child’s personal data unless a parent
-                  or guardian consents.
+                  Anyone may read this website. Under the Data Protection Act, a
+                  person under 18 is a child, and we do not knowingly collect a
+                  child’s personal data unless a parent or guardian consents.
                 </li>
                 <li>
-                  If you send information about another person, including a
+                  If you send us information about another person, including a
                   child, you confirm that you have authority to do so and, where
                   the law requires it, that person’s consent or a parent or
                   guardian’s consent.
                 </li>
                 <li>
-                  You agree to give accurate information and to keep your
-                  password confidential. Tell us promptly if you believe someone
-                  else has used your account.
+                  You agree to give accurate information when you contact us.
                 </li>
               </ul>
             </section>
@@ -79,12 +75,12 @@ function Terms() {
                 3. The services
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                We provide ministry information and online features such as
-                prayer requests, appointments, professional help requests, event
-                registration, testimonies, newsletters, giving information, and
-                a member area. We may add, change, or discontinue a feature.
-                Availability can be interrupted for maintenance or circumstances
-                outside our control.
+                We provide ministry information, including events,
+                announcements, outreach, giving information, and contact details
+                for the ministry and its professional care team. We may add,
+                change, or discontinue a feature. Availability can be
+                interrupted for maintenance or circumstances outside our
+                control.
               </p>
             </section>
 
@@ -94,20 +90,20 @@ function Terms() {
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 Grace Arena Ministries is the data controller for personal data
-                you submit here. The Privacy Policy states what we collect, why
+                you send us. The Privacy Policy states what we collect, why
                 we collect it, the fact that supply is voluntary, who receives
                 it, and your rights under sections 26, 34, 35, 36, 38, and 40 of
                 the Data Protection Act.
               </p>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                Sending a form or creating an account is your consent to use
-                that information for the purpose of the form. Prayer, testimony,
+                When you contact us, you consent to our using that information
+                to respond to you. Prayer, testimony,
                 and professional help requests may include sensitive personal
                 data, such as religious belief or information about health or
                 family circumstances. By sending that request you consent to our
-                handling it for that purpose, and to its storage by our backend
-                provider in the European Union, as described in the Privacy
-                Policy. You may withdraw consent by contacting us. Withdrawal
+                handling it for that purpose, including by service providers
+                outside Kenya, as described in the Privacy Policy. You may
+                withdraw consent by contacting us. Withdrawal
                 does not affect processing that was already lawful.
               </p>
             </section>
@@ -121,33 +117,35 @@ function Terms() {
               </p>
               <ul className="list-disc space-y-1 pl-6 text-[1rem] leading-7 text-[#3f3f59]">
                 <li>
-                  Break Kenyan law, or submit unlawful, abusive, harassing, or
+                  Break Kenyan law, or send us unlawful, abusive, harassing, or
                   misleading content.
                 </li>
                 <li>
-                  Submit another person’s personal data without authority, or
+                  Send us another person’s personal data without authority, or
                   use personal data from this website for your own commercial
                   purpose.
                 </li>
                 <li>
-                  Attempt to access an account, record, or system you are not
+                  Attempt to access a record or system you are not
                   allowed to use, or interfere with the website.
                 </li>
-                <li>Upload malicious code.</li>
+                <li>Introduce malicious code.</li>
               </ul>
             </section>
 
             <section className="space-y-2">
               <h2 className="text-2xl font-semibold text-[#202163]">
-                6. Submissions
+                6. Messages you send us
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                You are responsible for what you submit. A testimony may be
+                You are responsible for what you send us. This section also
+                covers submissions made through earlier versions of this
+                website. A testimony may be
                 shared for ministry purposes when you have agreed to that use.
                 Prayer requests, personal messages, and professional help
                 requests are kept for the ministry team that needs them to
                 respond. They are not published on the website. You can ask us
-                to correct or delete a submission as described in the Privacy
+                to correct or delete what you sent as described in the Privacy
                 Policy.
               </p>
             </section>
@@ -157,13 +155,14 @@ function Terms() {
                 7. Professional care
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                A professional help request lets the care team contact you about
-                the kind of help you asked for. It is a confidential ministry
-                service. It is not an emergency service and it is not a
+                You can reach the professional care team using the phone numbers
+                on this website, or speak with them after service. Professional
+                care is a confidential ministry service. It is not an emergency
+                service and it is not a
                 substitute for medical care, crisis services, or advice from a
                 qualified professional. If you or someone else is in immediate
                 danger, contact local emergency services. Health-related details
-                you choose to send are treated as sensitive personal data and
+                you choose to share are treated as sensitive personal data and
                 are limited to the care team and authorized ministry
                 administrators.
               </p>
@@ -235,11 +234,12 @@ function Terms() {
 
             <section className="space-y-2">
               <h2 className="text-2xl font-semibold text-[#202163]">
-                13. Suspension and closing an account
+                13. Misuse and earlier accounts
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                We may suspend or close an account that breaks these Terms or
-                misuses the website. You may ask us to close your account. We
+                We may restrict access to the website for anyone who breaks
+                these Terms or misuses it. If you created an account on an
+                earlier version of this website, you may ask us to delete it. We
                 will delete or return personal data we no longer need, subject
                 to any record the law requires us to keep.
               </p>
@@ -270,7 +270,8 @@ function Terms() {
                 section 56 of the Data Protection Act, through{" "}
                 <a
                   href="https://www.odpc.go.ke"
-                  className="font-medium text-[#202163] underline underline-offset-4"
+                  className="font-medium text-[#202163] underline
+                  underline-offset-4"
                   target="_blank"
                   rel="noreferrer"
                 >

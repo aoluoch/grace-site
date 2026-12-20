@@ -1,18 +1,4 @@
-import { useEffect, useState } from "react";
-import { getSiteContent } from "./api";
-
-/**
- * Typed registry of the admin-managed, non-Contentful content blocks and their
- * built-in defaults. Components render the defaults immediately (so there is no
- * flash / empty state) and transparently override them with the published
- * Appwrite values when available.
- */
-
-export const SITE_KEYS = {
-  values: "core_values",
-  giving: "giving_details",
-  contact: "contact_info",
-} as const;
+/** Typed, built-in content blocks that are not managed in Contentful. */
 
 /* ------------------------- Core values ---------------------------- */
 
@@ -22,7 +8,7 @@ export interface CoreValuesContent {
   values: string[];
 }
 
-export const DEFAULT_CORE_VALUES: CoreValuesContent = {
+export const CORE_VALUES: CoreValuesContent = {
   heading: "Our Core Values",
   intro:
     "At Grace Arena Ministries, we are one big family — connected by",
@@ -47,7 +33,7 @@ export interface GivingContent {
   sideEntries: GivingEntry[];
 }
 
-export const DEFAULT_GIVING: GivingContent = {
+export const GIVING: GivingContent = {
   title: "DOM PAYMENT DETAILS",
   blocks: [
     {
@@ -94,7 +80,7 @@ export interface ContactContent {
   socials: SocialLink[];
 }
 
-export const DEFAULT_CONTACT: ContactContent = {
+export const CONTACT: ContactContent = {
   phone: "0759 212574",
   email: "gracearenakenya@gmail.com",
   address: "Bungoma Road, off Baricho Road, Nairobi, Kenya",
@@ -112,28 +98,3 @@ export const DEFAULT_CONTACT: ContactContent = {
     },
   ],
 };
-
-/**
- * Returns `fallback` immediately, then replaces it with the published Appwrite
- * value for `key` once it loads. Never throws — on any error the fallback is
- * kept, so the public site is always safe.
- */
-export function useSiteContent<T>(key: string, fallback: T): T {
-  const [content, setContent] = useState<T>(fallback);
-
-  useEffect(() => {
-    let active = true;
-    getSiteContent<T>(key)
-      .then((data) => {
-        if (active && data) setContent(data);
-      })
-      .catch(() => {
-        /* keep fallback */
-      });
-    return () => {
-      active = false;
-    };
-  }, [key]);
-
-  return content;
-}

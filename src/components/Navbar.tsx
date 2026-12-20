@@ -1,15 +1,12 @@
-import { Menu, X, UserCircle, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Gimage from "../assets/fav.png";
-import { useAuth } from "../context/AuthContext";
 
 type NavLink = { name: string; to: string; external?: boolean };
 
 const primaryLinks: NavLink[] = [
   { name: "Events", to: "/events" },
-  { name: "Sermons", to: "/sermons" },
-  { name: "Connect", to: "/connect" },
 ];
 
 const ministryLinks: NavLink[] = [
@@ -31,17 +28,6 @@ function Navbar() {
   const [isMinistryOpen, setIsMinistryOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isAdmin, isTherapist } = useAuth();
-  const accountTo = !user
-    ? "/login"
-    : isTherapist && !isAdmin
-      ? "/therapy"
-      : "/dashboard";
-  const accountLabel = user
-    ? isTherapist && !isAdmin
-      ? "Care desk"
-      : "Account"
-    : "Sign in";
   const ministryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -152,14 +138,6 @@ function Navbar() {
             <Link to="/giving" className={actionClass}>
               Giving
             </Link>
-
-            <Link
-              to={accountTo}
-              className={`inline-flex items-center gap-1.5 ${actionClass}`}
-            >
-              <UserCircle size={18} />
-              {accountLabel}
-            </Link>
           </div>
 
           {/* Mobile toggle */}
@@ -230,14 +208,6 @@ function Navbar() {
                 className={`flex-1 text-center ${actionClass}`}
               >
                 Giving
-              </Link>
-              <Link
-                to={accountTo}
-                onClick={closeMenu}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 text-center ${actionClass}`}
-              >
-                <UserCircle size={18} />
-                {accountLabel}
               </Link>
             </div>
           </div>

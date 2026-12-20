@@ -1,8 +1,6 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { MapPin, Phone } from "lucide-react";
 import Footer from "../components/Footer";
-import ProfessionalHelpForm from "../components/forms/ProfessionalHelpForm";
 import Gimage from "../assets/fav.png";
 import { CARE_PHONES } from "../lib/professionalHelp";
 
@@ -23,15 +21,13 @@ function ProfessionalHelp() {
           </h1>
           <p className="mt-3 max-w-2xl text-[1.1rem] leading-relaxed text-[#c6c8e8]">
             Grace Arena&rsquo;s professional care team is here for confidential
-            support. Call, speak with us after service, or send a request and
-            we will follow up.
+            support. Call us, or speak with us after service.
           </p>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-8 lg:grid-cols-5">
-          <section className="rounded-2xl border border-[#dfdfdf] bg-white p-6 shadow-sm sm:p-8 lg:col-span-2">
+          <section className="mx-auto max-w-xl rounded-2xl border border-[#dfdfdf] bg-white p-6 shadow-sm sm:p-8">
             <img
               src={Gimage}
               alt="Grace Arena Ministries"
@@ -65,33 +61,7 @@ function ProfessionalHelp() {
                 Speak privately with our team after service
               </p>
             </div>
-
-            <p className="mt-8 text-sm text-[#676767]">
-              Care team member?{" "}
-              <Link
-                to="/login"
-                state={{ from: "/therapy" }}
-                className="font-semibold text-[#202163] hover:text-[#B38E34]"
-              >
-                Sign in to your desk
-              </Link>
-            </p>
           </section>
-
-          <section className="rounded-2xl border border-[#dfdfdf] bg-white p-6 shadow-sm sm:p-8 lg:col-span-3">
-            <div className="mb-6 h-[3px] w-14 bg-[#B38E34]" />
-            <h2 className="text-2xl font-semibold text-[#202163]">
-              Request professional help
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#676767]">
-              Tell us how to reach you and the kind of help you need. Only the
-              professional care team and ministry office can see this request.
-            </p>
-            <div className="mt-6">
-              <ProfessionalHelpForm />
-            </div>
-          </section>
-        </div>
       </main>
 
       <Footer />

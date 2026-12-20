@@ -1,10 +1,6 @@
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
-import {
-  useSiteContent,
-  SITE_KEYS,
-  DEFAULT_CONTACT,
-} from "../lib/siteContent";
+import { CONTACT as contact } from "../lib/siteContent";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   Facebook: (
@@ -31,7 +27,6 @@ const SOCIAL_ICONS: Record<string, React.ReactNode> = {
 
 function Footer() {
   const year = new Date().getFullYear();
-  const contact = useSiteContent(SITE_KEYS.contact, DEFAULT_CONTACT);
 
   return (
     <footer className="bg-[#1f232c] py-10 text-[#e8e8e8] sm:py-12">

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { CONTACT } from "../lib/siteContent";
 import Footer from "../components/Footer";
 import CareContent from "../components/Care";
 import {
@@ -103,12 +104,12 @@ function Care() {
               sustain GAM Care’s ongoing work in the community.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link
-                to="/connect#subscribe"
+              <a
+                href={`mailto:${CONTACT.email}`}
                 className="inline-flex items-center gap-2 rounded-md bg-[#B38E34] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#202163]"
               >
                 Get involved <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
               <Link
                 to="/giving"
                 className="inline-flex items-center gap-2 rounded-md border border-white/40 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"

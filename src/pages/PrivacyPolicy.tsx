@@ -15,7 +15,7 @@ function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <p className="mt-2 text-[1.02rem] text-[#c6c8e8] sm:text-[1.08rem]">
-            Effective date: 2 November 2026
+            Effective date: 20 December 2026
           </p>
         </div>
       </header>
@@ -29,7 +29,8 @@ function PrivacyPolicy() {
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 Grace Arena Ministries is the data controller for personal data
-                collected through this website. Our address is Bungoma Road, off
+                collected through this website or when you contact us. Our
+                address is Bungoma Road, off
                 Baricho Road, Nairobi, Kenya. You can reach us at{" "}
                 <span className="font-medium text-[#202163]">
                   gracearenakenya@gmail.com
@@ -39,12 +40,13 @@ function PrivacyPolicy() {
               </p>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 This notice explains how we collect and use personal data under
-                the Data Protection Act, 2019 (Kenya) and its regulations. It is
-                given before you submit information, as required by section 29
-                of the Act. Please read it with our{" "}
+                the Data Protection Act, 2019 (Kenya) and its regulations.
+                Section 29 of the Act requires us to give you this information.
+                Please read it with our{" "}
                 <Link
                   to="/terms"
-                  className="font-medium text-[#202163] underline underline-offset-4"
+                  className="font-medium text-[#202163] underline
+                  underline-offset-4"
                 >
                   Terms and Conditions
                 </Link>
@@ -72,45 +74,37 @@ function PrivacyPolicy() {
                 3. Personal data we collect
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                We collect personal data directly from you when you use the
-                website. Depending on what you do, this may include:
+                This website does not have user accounts or online forms, so you
+                can read it without giving us your name or contact details. We
+                may still handle the following:
               </p>
               <ul className="list-disc space-y-1 pl-6 text-[1rem] leading-7 text-[#3f3f59]">
                 <li>
-                  <span className="font-medium text-[#202163]">
-                    Account data.
-                  </span>{" "}
-                  Your name, email address, and a password that is stored only
-                  as a secure hash. We do not store the password in plain text.
+                  <span className="font-medium text-[#202163]">Messages and calls.</span>{" "}
+                  If you email or call us using the details on this website, we
+                  receive your email address or phone number and whatever you
+                  choose to tell us.
                 </li>
                 <li>
-                  <span className="font-medium text-[#202163]">
-                    Form data.
-                  </span>{" "}
-                  Name, email, phone number, and the message or details you
-                  choose to send through prayer requests, appointments,
-                  professional help requests, event registration, testimonies,
-                  contact messages, newsletter sign-up, or your member profile
-                  (such as organization or city).
+                  <span className="font-medium text-[#202163]">Sensitive personal data.</span>{" "}
+                  A prayer need, testimony, or request for professional help can
+                  reveal religious belief, or information about health, family,
+                  or marital circumstances. This can be sensitive personal data
+                  under section 2 of the Act. Please share only what you want us
+                  to know.
                 </li>
                 <li>
-                  <span className="font-medium text-[#202163]">
-                    Sensitive personal data.
-                  </span>{" "}
-                  Prayer requests, testimonies, and ministry participation can
-                  reveal conscience or religious belief. A professional help or
-                  counseling request, and anything you write about health,
-                  family, or marital circumstances, can be sensitive personal
-                  data under section 2 of the Act. Please share only what you
-                  want us to know.
+                  <span className="font-medium text-[#202163]">Technical data.</span>{" "}
+                  Our website host, and the providers of fonts and embedded
+                  media, may receive technical information such as your IP
+                  address and browser type when a page loads.
                 </li>
                 <li>
-                  <span className="font-medium text-[#202163]">
-                    Session data.
-                  </span>{" "}
-                  A sign-in cookie and a record of your last activity on this
-                  browser, used only to keep you signed in and to sign you out
-                  after 15 minutes without activity.
+                  <span className="font-medium text-[#202163]">Earlier accounts and submissions.</span>{" "}
+                  Earlier versions of this website offered member accounts and
+                  online forms. We may still hold the account details, such as
+                  name and email address, and the submissions people sent us
+                  through them.
                 </li>
               </ul>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
@@ -126,24 +120,23 @@ function PrivacyPolicy() {
                 4. Why we use it, and whether you must provide it
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                Collection through our forms and account pages is voluntary. If
-                you do not provide the details a form asks for, we cannot create
-                the account, register you, or respond to that request. We do
-                not collect this data because a law forces you to give it to us.
+                Contacting us is voluntary. If you do not give us a way to reach
+                you, we may not be able to respond. We do not collect this data
+                because a law forces you to give it to us.
               </p>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 We rely on the grounds in sections 30 and 45 of the Act:
               </p>
               <ul className="list-disc space-y-1 pl-6 text-[1rem] leading-7 text-[#3f3f59]">
                 <li>
-                  Your consent, shown when you create an account or send a form,
-                  including consent to handle sensitive personal data you choose
-                  to include.
+                  Your consent, given when you choose to contact us, including
+                  consent to handle sensitive personal data you choose to
+                  include. For earlier accounts and submissions, this is the
+                  consent you gave at that time.
                 </li>
                 <li>
-                  Steps you ask us to take before or during a request, such as
-                  an event registration, appointment, or professional help
-                  request.
+                  Steps you ask us to take, such as responding to an enquiry or
+                  a request for professional help.
                 </li>
                 <li>
                   The legitimate activities of Grace Arena Ministries as a
@@ -158,12 +151,10 @@ function PrivacyPolicy() {
                 </li>
               </ul>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                We use the data to run your account, respond to prayer,
-                appointment, professional help, and contact requests, manage
-                event registration, publish a testimony only when you have
-                allowed that use, send updates you asked for, and protect the
-                website from misuse. We do not make decisions about you by
-                automated processing alone.
+                We use the data to respond to you, follow up on requests you
+                have made, publish a testimony only when you have allowed that
+                use, and protect the website from misuse. We do not make
+                decisions about you by automated processing alone.
               </p>
             </section>
 
@@ -172,25 +163,33 @@ function PrivacyPolicy() {
                 5. Who receives it, including transfers outside Kenya
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                Access inside the ministry is limited. You can see your own
-                member records. Authorized administrators can see submissions so
-                they can respond. The professional care team can see
-                professional help requests so they can contact you. They cannot
-                edit or delete those requests.
+                Access inside the ministry is limited to the people who need the
+                information to respond to you, such as authorized administrators
+                and, for professional help requests, the professional care team.
               </p>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                We also use processors who act on our instructions:
+                We also use service providers:
               </p>
               <ul className="list-disc space-y-1 pl-6 text-[1rem] leading-7 text-[#3f3f59]">
                 <li>
-                  <span className="font-medium text-[#202163]">Appwrite</span>,
-                  which hosts accounts and form submissions in the European
-                  Union (Frankfurt, Germany).
+                  <span className="font-medium text-[#202163]">Email and phone providers,</span>{" "}
+                  which carry the messages and calls you send us. Our email
+                  address is provided by Google.
                 </li>
                 <li>
-                  <span className="font-medium text-[#202163]">Contentful</span>
-                  , which hosts published website content. It does not receive
-                  your account or form submissions.
+                  <span className="font-medium text-[#202163]">Our website host,</span>{" "}
+                  which delivers these pages to your browser.
+                </li>
+                <li>
+                  <span className="font-medium text-[#202163]">Contentful,</span>{" "}
+                  which hosts published website content. It does not receive
+                  your messages to us.
+                </li>
+                <li>
+                  <span className="font-medium text-[#202163]">Appwrite,</span>{" "}
+                  which stores the accounts and form submissions from earlier
+                  versions of this website in the European Union (Frankfurt,
+                  Germany). This website no longer sends it any data.
                 </li>
                 <li>
                   Payment channels named on the giving page, if you choose to
@@ -202,29 +201,27 @@ function PrivacyPolicy() {
                 </li>
               </ul>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                Storing account and form data in the European Union is a
-                transfer outside Kenya under sections 48 and 49 of the Act. The
-                provider is contractually required to protect the data and to
-                use it only to provide the service. Where the data is sensitive,
-                we rely on your consent when you submit it, together with those
-                safeguards. Pages may also load fonts or embedded media from
-                providers such as Google, YouTube, Instagram, or TikTok. Those
-                providers may receive technical information such as your IP
-                address under their own policies.
+                Some of these providers store or handle data outside Kenya,
+                which is a transfer under sections 48 and 49 of the Act. Where
+                the data is sensitive, we rely on your consent when you send it,
+                together with the safeguards those providers apply. Pages also
+                load fonts or embedded media from providers such as Google,
+                YouTube, Instagram, or TikTok. Those providers may receive
+                technical information such as your IP address under their own
+                policies.
               </p>
             </section>
 
             <section className="space-y-2">
               <h2 className="text-2xl font-semibold text-[#202163]">
-                6. Cookies and sign-in
+                6. Cookies
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
-                A session cookie keeps you signed in. It is essential for the
-                member area, the ministry control center, and the care desk. We
-                also store the time of your last activity in this browser so we
-                can sign you out after 15 minutes of inactivity. You can block
-                cookies in your browser, but you will not be able to stay signed
-                in.
+                This website does not have a sign-in and does not set its own
+                cookies. Embedded media from providers such as YouTube,
+                Instagram, or TikTok may set cookies under their own policies.
+                You can block cookies in your browser and still read this
+                website, although some embedded media may not play.
               </p>
             </section>
 
@@ -234,13 +231,15 @@ function PrivacyPolicy() {
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 We keep personal data only for as long as the purpose requires,
-                in line with section 39 of the Act. Account data stays while
-                your account is open. A request is kept while we are responding
+                in line with section 39 of the Act. A message or request,
+                including one sent through an earlier version of this website,
+                is kept while we are responding
                 and for a limited period afterwards so we can follow up and keep
                 a ministry record. We then delete it or remove the details that
                 identify you, unless a longer period is required for a legal
                 claim, a legal duty, or a record you have asked us to keep. You
-                may ask us to delete data that is no longer needed.
+                may ask us to delete data that is no longer needed, including an
+                account you created on an earlier version of this website.
               </p>
             </section>
 
@@ -250,10 +249,10 @@ function PrivacyPolicy() {
               </h2>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
                 We use technical and organisational measures under sections 41
-                and 42 of the Act. Passwords are hashed. Form records are
-                restricted by access controls. An idle sign-in ends after 15
-                minutes. Our processors are required to protect the data and to
-                follow our instructions. No online service can promise absolute
+                and 42 of the Act. Access to messages, and to accounts and
+                submissions from earlier versions of this website, is restricted
+                to the people who need it. No online service can promise
+                absolute
                 security.
               </p>
               <p className="text-[1rem] leading-7 text-[#3f3f59]">
@@ -309,7 +308,8 @@ function PrivacyPolicy() {
                 Commissioner under section 56 of the Act, through{" "}
                 <a
                   href="https://www.odpc.go.ke"
-                  className="font-medium text-[#202163] underline underline-offset-4"
+                  className="font-medium text-[#202163] underline
+                  underline-offset-4"
                   target="_blank"
                   rel="noreferrer"
                 >
