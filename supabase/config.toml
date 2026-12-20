@@ -14,3 +14,6 @@ verify_jwt = false
 # webhook proves itself with a signature, so the function checks callers itself.
 [functions.pay]
 verify_jwt = false
+
+[functions.messages]
+verify_jwt = false

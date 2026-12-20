@@ -10,12 +10,15 @@ export function ConfirmButton({
   children,
   confirmLabel,
   onConfirm,
+  primary = false,
 }: {
   label: string;
   title: string;
   children: ReactNode;
   confirmLabel: string;
   onConfirm: () => Promise<string | null>;
+  /** Shows the trigger as the page's main button. */
+  primary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -38,9 +41,13 @@ export function ConfirmButton({
       }}
     >
       <Dialog.Trigger asChild>
-        <button type="button" className="min-h-11 self-start text-[13px] font-semibold underline-offset-4 hover:underline">
-          {label}
-        </button>
+        {primary ? (
+          <Button>{label}</Button>
+        ) : (
+          <button type="button" className="min-h-11 self-start text-[13px] font-semibold underline-offset-4 hover:underline">
+            {label}
+          </button>
+        )}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-dark/60" />

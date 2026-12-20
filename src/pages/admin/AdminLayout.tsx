@@ -19,6 +19,7 @@ const PRAYER: Role[] = ["prayer_team"];
 const CONTENT: Role[] = ["content_manager"];
 const SHOP: Role[] = ["store_manager"];
 const FINANCE: Role[] = ["finance"];
+const COMMS: Role[] = ["communications"];
 
 const groups: { title: string; links: { label: string; to: string; roles: Role[] | null }[] }[] = [
   {
@@ -32,6 +33,7 @@ const groups: { title: string; links: { label: string; to: string; roles: Role[]
       { label: "Events", to: "/admin/events", roles: CONTENT },
       { label: "GAM Shop", to: "/admin/shop", roles: SHOP },
       { label: "Finance", to: "/admin/finance", roles: FINANCE },
+      { label: "Communications", to: "/admin/communications", roles: COMMS },
     ],
   },
   {

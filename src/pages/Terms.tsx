@@ -75,10 +75,16 @@ function Terms() {
             <p className="text-base leading-[26px] text-muted">
               We provide ministry information and online features such as prayer
               and counselling requests, appointments, testimonies, membership
-              applications, event registration, saved media, newsletters, the
+              applications, event registration, saved media, newsletters and announcements, the
               GAM Shop and online giving. We
               may add, change, or discontinue a feature. Availability can be
               interrupted for maintenance or circumstances outside our control.
+            </p>
+            <p className="text-base leading-[26px] text-muted">
+              Announcements by email or SMS are sent only if you agreed to
+              them, and you can stop them at any time with the link in each
+              message or in your profile. Messages about your own orders,
+              bookings and requests are not announcements.
             </p>
             <p className="text-base leading-[26px] text-muted">
               Please cancel an appointment or event registration you cannot

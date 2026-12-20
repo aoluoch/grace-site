@@ -129,6 +129,15 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
+              If you agreed to receive announcements, we send them by email or
+              SMS only on the channel you chose. Each message has a link that
+              stops them without signing in. Staff who send announcements see
+              how many people will receive them, never the list of addresses.
+              We keep a record of who received each announcement for 180 days,
+              then delete the addresses and keep only the totals. Orders,
+              bookings and prayer requests never sign you up.
+            </p>
+            <p className="text-base leading-[26px] text-muted">
               Online payments are made on Paystack’s own page. We receive a
               reference, the amount, the method and whether it succeeded. We
               never receive your card number or M-Pesa PIN. The other payment
@@ -194,7 +203,8 @@ function PrivacyPolicy() {
               manage content and events can open testimonies, membership
               applications, planned visits and event registrations. The shop team can
               open orders. Only the finance team can see gifts and payment
-              records. Staff must
+              records. The communications team can send announcements but
+              cannot see who receives them. Staff must
               use two-step sign-in, and each time a private record is opened it
               is recorded.
             </p>
@@ -237,6 +247,14 @@ function PrivacyPolicy() {
               <li>
                 <span className="font-medium text-navy">Paystack,</span>{" "}
                 which takes online payments. It receives your email address, the amount and the payment details you enter on its page.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Resend,</span>{" "}
+                which delivers announcement emails. It receives your email address and the message.
+              </li>
+              <li>
+                <span className="font-medium text-navy">Africa’s Talking,</span>{" "}
+                which delivers announcement SMS in Kenya. It receives your phone number and the message.
               </li>
               <li>
                 <span className="font-medium text-navy">Delivery companies,</span>{" "}

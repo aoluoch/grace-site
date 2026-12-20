@@ -88,6 +88,7 @@ export default function AdminOverview() {
       <div className="flex flex-wrap gap-2">
         {can(["prayer_team"]) && <ButtonLink to="/admin/appointments" variant="outline">Manage appointments</ButtonLink>}
         {can(["store_manager"]) && <ButtonLink to="/admin/shop" variant="outline">Open the shop</ButtonLink>}
+        {can(["communications"]) && <ButtonLink to="/admin/communications/new" variant="outline">New campaign</ButtonLink>}
         {can(["finance"]) && <ButtonLink to="/admin/finance" variant="outline">Open finance</ButtonLink>}
         {can(["content_manager"]) && <ButtonLink to="/admin/media/new" variant="outline">Add media</ButtonLink>}
       </div>

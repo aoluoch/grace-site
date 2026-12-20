@@ -102,6 +102,9 @@ const MESSAGES: Record<string, string> = {
   cannot_review: "Only people who bought this item can review it, once.",
   not_paid: "This order has not been paid, so it cannot move forward.",
   stock_below_zero: "Stock cannot go below zero.",
+  invalid_time: "Choose a time from now up to 90 days ahead.",
+  no_recipients: "Nobody in this audience has agreed to receive this kind of message yet.",
+  audience_changed: "The number of recipients has changed. Please check it again.",
   registration_closed: "Registration for this event is closed.",
 };
 

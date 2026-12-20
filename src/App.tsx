@@ -25,6 +25,8 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminMedia = lazy(() => import("./pages/admin/AdminMedia"));
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
 const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
+const CampaignEditor = lazy(() => import("./pages/admin/comms/CampaignEditor"));
+const Campaigns = lazy(() => import("./pages/admin/comms/Campaigns"));
 const Finance = lazy(() => import("./pages/admin/Finance"));
 const MediaEditor = lazy(() => import("./pages/admin/MediaEditor"));
 const RequestDetail = lazy(() => import("./pages/admin/RequestDetail"));
@@ -84,6 +86,7 @@ const Wishlist = lazy(() => import("./pages/shop/Wishlist"));
 const SpiritualGuidance = lazy(() => import("./pages/SpiritualGuidance"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Testimonies = lazy(() => import("./pages/Testimonies"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 
 export default function App() {
   return (
@@ -113,6 +116,7 @@ export default function App() {
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="payment" element={<Payment />} />
+        <Route path="u/:token" element={<Unsubscribe />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="giving/online" element={<GiveOnline />} />
         <Route path="search" element={<Search />} />
@@ -171,6 +175,8 @@ export default function App() {
         <Route path="shop/import" element={<ImportProducts />} />
         <Route path="shop/settings" element={<StoreSettings />} />
         <Route path="finance" element={<Finance />} />
+        <Route path="communications" element={<Campaigns />} />
+        <Route path="communications/:id" element={<CampaignEditor />} />
         <Route path="roles" element={<Roles />} />
         <Route path="audit" element={<AuditLog />} />
         <Route path="*" element={<NotFound />} />

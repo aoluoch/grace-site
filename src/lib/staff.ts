@@ -5,7 +5,8 @@ export type Role =
   | "prayer_team"
   | "store_manager"
   | "finance"
-  | "content_manager";
+  | "content_manager"
+  | "communications";
 
 export const ROLES: Record<Role, { label: string; can: string; cannot: string }> = {
   super_admin: {
@@ -22,6 +23,11 @@ export const ROLES: Record<Role, { label: string; can: string; cannot: string }>
     label: "Content manager",
     can: "Media, events, visits, membership and testimonies",
     cannot: "No prayer, counselling or appointment access",
+  },
+  communications: {
+    label: "Communications",
+    can: "Email and SMS campaigns to people who opted in",
+    cannot: "Cannot see the list of addresses, or prayer and care records",
   },
   store_manager: {
     label: "Store manager",

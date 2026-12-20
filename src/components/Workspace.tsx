@@ -9,7 +9,7 @@ export function WorkspaceHeading({
   serif = false,
 }: {
   title: string;
-  intro: string;
+  intro?: string;
   action?: ReactNode;
   serif?: boolean;
 }) {
@@ -25,7 +25,7 @@ export function WorkspaceHeading({
         >
           {title}
         </h1>
-        <p className="text-sm leading-5 text-muted">{intro}</p>
+        {intro && <p className="text-sm leading-5 text-muted">{intro}</p>}
       </div>
       {action}
     </div>

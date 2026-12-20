@@ -21,6 +21,10 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
   delivered: { label: "Delivered", tone: "green" },
   approved: { label: "Approved", tone: "green" },
   rejected: { label: "Hidden", tone: "mist" },
+  draft: { label: "Draft", tone: "gold" },
+  scheduled: { label: "Scheduled", tone: "mist" },
+  sending: { label: "Sending", tone: "gold" },
+  sent: { label: "Sent", tone: "green" },
   missed: { label: "Missed", tone: "wine" },
 };
 
