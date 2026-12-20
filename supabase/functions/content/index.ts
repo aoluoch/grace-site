@@ -37,10 +37,16 @@ const reply = (status: number, body: unknown, cacheControl = "no-store") =>
     },
   });
 
+/** Also accepts the old VITE_ name, until the secrets are renamed in Supabase. */
+function secret(name: string): string {
+  const value = (Deno.env.get(name) ?? Deno.env.get(`VITE_${name}`))?.trim();
+  if (!value) throw new Error(`Missing secret: ${name}`);
+  return value;
+}
+
 async function fetchItems(key: ContentKey): Promise<Items> {
-  const space = Deno.env.get("CONTENTFUL_SPACE_ID");
-  const token = Deno.env.get("CONTENTFUL_CDA_TOKEN");
-  if (!space || !token) throw new Error("Contentful secrets are not set");
+  const space = secret("CONTENTFUL_SPACE_ID");
+  const token = secret("CONTENTFUL_CDA_TOKEN");
 
   const type: { id: string; order?: string } = CONTENT_TYPES[key];
   const url = new URL(
