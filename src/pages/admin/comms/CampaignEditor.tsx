@@ -1,7 +1,6 @@
-import { ArrowRight, Check, CircleAlert, Lock, MessageSquare } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, Lock } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { SMS_LIMIT, smsParts, smsText } from "../../../../supabase/functions/messages/compose.ts";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { FormProblem } from "../../../components/Form";
 import { Loaded, Panel, WorkspaceHeading } from "../../../components/Workspace";
@@ -13,15 +12,14 @@ import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../../lib/events";
 import {
-  type Audience, AUDIENCES, type Campaign, CAMPAIGN_COLUMNS, type Channel, CHANNELS, fromNairobi, messages, nairobiNow,
+  type Audience, AUDIENCES, type Campaign, CAMPAIGN_COLUMNS, fromNairobi, messages, nairobiNow,
 } from "../../../lib/messages";
 import { call, rows } from "../../../lib/records";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
 import { toast } from "../../../lib/toast";
 
-const STEPS = ["Channel & audience", "Compose", "Preview", "Schedule"];
-const SAMPLE_TOKEN = "AbCdEfGh123456";
+const STEPS = ["Audience", "Compose", "Preview", "Schedule"];
 const FAILED = "We couldn’t save that. Please try again.";
 const people = (count: number) => `${count.toLocaleString("en-KE")} ${count === 1 ? "person" : "people"}`;
 const at = (iso: string) => `${shortDate(new Date(iso))}, ${eventTime(new Date(iso))}`;
@@ -55,9 +53,9 @@ function Layout({ title, step, aside, children }: { title: string; step: number;
 }
 
 /** How many people would receive it now. Counted by the database, never guessed. */
-function useEstimate(channel: Channel, audience: Audience) {
-  return useLoad(`estimate:${channel}:${audience}`, async () => {
-    const { data, error } = await call<number>("campaign_estimate", { p_channel: channel, p_audience: audience });
+function useEstimate(audience: Audience) {
+  return useLoad(`estimate:${audience}`, async () => {
+    const { data, error } = await call<number>("campaign_estimate", { p_channel: "email", p_audience: audience });
     if (error !== null) throw new Error(error);
     return data;
   });
@@ -65,20 +63,19 @@ function useEstimate(channel: Channel, audience: Audience) {
 
 function AudienceStep({ campaign }: { campaign: Campaign | null }) {
   const navigate = useNavigate();
-  const [channel, setChannel] = useState<Channel>(campaign?.channel ?? "email");
   const [audience, setAudience] = useState<Audience>(campaign?.audience ?? "everyone");
   const [problem, setProblem] = useState<string | null>(null);
-  const estimate = useEstimate(channel, audience);
+  const estimate = useEstimate(audience);
 
   const next = async () => {
     if (campaign) {
-      const { error } = await supabase.from("campaigns").update({ channel, audience }).eq("id", campaign.id);
+      const { error } = await supabase.from("campaigns").update({ audience }).eq("id", campaign.id);
       if (error) return setProblem(FAILED);
       return navigate(`/admin/communications/${campaign.id}?step=1`);
     }
     const { data, error } = await supabase
       .from("campaigns")
-      .insert({ name: `${CHANNELS[channel]} campaign, ${shortDate(new Date())}`, channel, audience })
+      .insert({ name: `Email campaign, ${shortDate(new Date())}`, audience })
       .select("id")
       .single();
     if (error) return setProblem(FAILED);
@@ -89,11 +86,9 @@ function AudienceStep({ campaign }: { campaign: Campaign | null }) {
     <Layout
       title="Audience"
       step={0}
-      aside={<Notice icon={Lock} title="Privacy by design">Counts include only people who agreed to this channel and have not unsubscribed. You never see their addresses.</Notice>}
+      aside={<Notice icon={Lock} title="Privacy by design">Counts include only people who agreed to receive ministry emails and have not unsubscribed. You never see their addresses.</Notice>}
     >
-      <SelectField label="Channel" value={channel} onChange={(e) => setChannel(e.target.value as Channel)}>
-        <Options values={CHANNELS} />
-      </SelectField>
+      <TextField label="Sent by" value="Email" readOnly />
       <SelectField label="Audience" value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
         <Options values={AUDIENCES} />
       </SelectField>
@@ -110,21 +105,10 @@ function AudienceStep({ campaign }: { campaign: Campaign | null }) {
   );
 }
 
-function SmsCounter({ body }: { body: string }) {
-  const { characters, parts, unicode } = smsParts(smsText(body, SAMPLE_TOKEN));
-  return (
-    <p className={`text-[13px] ${body.length > SMS_LIMIT ? "text-danger" : "text-muted"}`} aria-live="polite">
-      {body.length} of {SMS_LIMIT} characters. With the opt-out link: {characters} characters, {parts} SMS per person
-      {unicode && " (a special character such as ’ or an emoji makes each SMS shorter)"}.
-    </p>
-  );
-}
-
 function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => void }) {
   const navigate = useNavigate();
   const [body, setBody] = useState(campaign.body);
   const [problem, setProblem] = useState<string | null>(null);
-  const sms = campaign.channel === "sms";
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -132,10 +116,9 @@ function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => v
     const name = String(values.name).trim();
     const subject = String(values.subject ?? "").trim();
     if (!name) return setProblem("Give the campaign a name, for your list.");
-    if (!sms && !subject) return setProblem("Add a subject line.");
+    if (!subject) return setProblem("Add a subject line.");
     if (!body.trim()) return setProblem("Write the message.");
-    if (sms && body.length > SMS_LIMIT) return setProblem(`Keep an SMS under ${SMS_LIMIT} characters.`);
-    const { error } = await supabase.from("campaigns").update({ name, subject: sms ? null : subject, body }).eq("id", campaign.id);
+    const { error } = await supabase.from("campaigns").update({ name, subject, body }).eq("id", campaign.id);
     if (error) return setProblem(FAILED);
     reload();
     navigate(`/admin/communications/${campaign.id}?step=2`);
@@ -146,19 +129,14 @@ function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => v
       title="Compose"
       step={1}
       aside={
-        sms ? (
-          <Notice icon={MessageSquare} title="SMS">An opt-out link is added to the end of each message. Long messages are billed as several SMS.</Notice>
-        ) : (
-          <Notice icon={Lock} title="Plain text, safely">Write in plain text. Blank lines start new paragraphs and web addresses become links. The unsubscribe link is added for you.</Notice>
-        )
+        <Notice icon={Lock} title="Plain text, safely">Write in plain text. Blank lines start new paragraphs and web addresses become links. The unsubscribe link is added for you.</Notice>
       }
     >
       <form onSubmit={save} className="flex flex-col gap-4">
         <TextField label="Campaign name" name="name" maxLength={120} defaultValue={campaign.name} hint="Only staff see this." />
-        {!sms && <TextField label="Subject" name="subject" maxLength={150} defaultValue={campaign.subject ?? ""} />}
-        <TextArea label="Message" rows={sms ? 4 : 12} maxLength={sms ? SMS_LIMIT : 10000} value={body} onChange={(e) => setBody(e.target.value)} />
-        {sms && <SmsCounter body={body} />}
-        <TextField label="Footer" value={sms ? "Opt-out link included" : "Unsubscribe link and ministry address included"} readOnly />
+        <TextField label="Subject" name="subject" maxLength={150} defaultValue={campaign.subject ?? ""} />
+        <TextArea label="Message" rows={12} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <TextField label="Footer" value="Unsubscribe link and ministry address included" readOnly />
         <FormProblem message={problem} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" icon={ArrowRight}>Preview message</Button>
@@ -171,13 +149,6 @@ function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => v
 
 /** Shows the message the way recipients will read it. */
 function MessagePreview({ campaign }: { campaign: Campaign }) {
-  if (campaign.channel === "sms") {
-    return (
-      <div className="max-w-sm rounded-2xl rounded-bl-sm bg-mist px-4 py-3 text-sm leading-[21px] whitespace-pre-line [overflow-wrap:anywhere]">
-        {smsText(campaign.body, SAMPLE_TOKEN)}
-      </div>
-    );
-  }
   const linkify = (text: string) =>
     text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, index) =>
       index % 2 ? <span key={index} className="text-navy underline">{part}</span> : part,
@@ -199,7 +170,7 @@ function MessagePreview({ campaign }: { campaign: Campaign }) {
 }
 
 function PreviewStep({ campaign }: { campaign: Campaign }) {
-  const estimate = useEstimate(campaign.channel, campaign.audience);
+  const estimate = useEstimate(campaign.audience);
   const [test, setTest] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -217,13 +188,13 @@ function PreviewStep({ campaign }: { campaign: Campaign }) {
       step={2}
       aside={
         <Notice icon={Lock} title={estimate.data === null ? "Counting recipients…" : `${people(estimate.data)} right now`}>
-          {CHANNELS[campaign.channel]} · {AUDIENCES[campaign.audience]}. Unsubscribed contacts are left out.
+          Email · {AUDIENCES[campaign.audience]}. Unsubscribed contacts are left out.
         </Notice>
       }
     >
       {campaign.subject && <TextField label="Subject" value={campaign.subject} readOnly />}
       <div className="flex flex-col gap-2">
-        <p className="text-[13px] font-semibold">{campaign.channel === "sms" ? "SMS preview" : "Email preview"}</p>
+        <p className="text-[13px] font-semibold">Email preview</p>
         <MessagePreview campaign={campaign} />
       </div>
       <div aria-live="polite" className="empty:hidden">
@@ -243,11 +214,10 @@ function ScheduleStep({ campaign, reload }: { campaign: Campaign; reload: () => 
   const [mode, setMode] = useState<"now" | "later">("now");
   const [local, setLocal] = useState(nairobiNow(60));
   const [problem, setProblem] = useState<string | null>(null);
-  const estimate = useEstimate(campaign.channel, campaign.audience);
+  const estimate = useEstimate(campaign.audience);
   const count = estimate.data ?? 0;
   const sendAt = mode === "now" ? new Date() : fromNairobi(local);
   const ready = estimate.status === "ready" && count > 0 && (mode === "now" || !Number.isNaN(sendAt.getTime()));
-  const sms = campaign.channel === "sms" ? smsParts(smsText(campaign.body, SAMPLE_TOKEN)).parts : 0;
 
   const schedule = async () => {
     const { error } = await call("schedule_campaign", { p_id: campaign.id, p_send_at: sendAt.toISOString(), p_expected: count });
@@ -256,7 +226,7 @@ function ScheduleStep({ campaign, reload }: { campaign: Campaign; reload: () => 
       return error;
     }
     reload();
-    toast({ tone: "success", title: mode === "now" ? "Campaign is on its way" : "Campaign scheduled", body: `${people(count)} · ${CHANNELS[campaign.channel]}` });
+    toast({ tone: "success", title: mode === "now" ? "Campaign is on its way" : "Campaign scheduled", body: `${people(count)} · Email` });
     navigate(`/admin/communications/${campaign.id}?step=done`, { replace: true });
     return null;
   };
@@ -278,10 +248,10 @@ function ScheduleStep({ campaign, reload }: { campaign: Campaign; reload: () => 
       <TextField
         label="Audience confirmation"
         readOnly
-        value={estimate.status === "ready" ? `${people(count)} · ${CHANNELS[campaign.channel]}, opted in` : "Counting…"}
+        value={estimate.status === "ready" ? `${people(count)} · Email, opted in` : "Counting…"}
       />
       {estimate.status === "ready" && count === 0 && (
-        <Notice icon={CircleAlert} title="Nobody to send to yet">Nobody in this audience has agreed to receive {campaign.channel === "sms" ? "SMS" : "email"} from the ministry.</Notice>
+        <Notice icon={CircleAlert} title="Nobody to send to yet">Nobody in this audience has agreed to receive email from the ministry yet.</Notice>
       )}
       <FormProblem message={problem} />
       <div className="flex flex-wrap items-center gap-4">
@@ -297,8 +267,7 @@ function ScheduleStep({ campaign, reload }: { campaign: Campaign; reload: () => 
               return error;
             }}
           >
-            “{campaign.subject ?? campaign.name}” goes by {CHANNELS[campaign.channel]} to {AUDIENCES[campaign.audience].toLowerCase()}.
-            {sms > 0 && ` Each person receives ${sms} SMS, so about ${(sms * count).toLocaleString("en-KE")} SMS in all.`}
+            “{campaign.subject ?? campaign.name}” goes by email to {AUDIENCES[campaign.audience].toLowerCase()}.
             {" "}A message cannot be recalled once it is sent.
           </ConfirmButton>
         ) : null}
@@ -330,7 +299,7 @@ function Report({ campaign, reload, justScheduled }: { campaign: Campaign; reloa
         title={justScheduled ? (campaign.status === "scheduled" && new Date(campaign.send_at ?? 0).getTime() > openedAt + 60000 ? "Campaign scheduled" : "Campaign is on its way") : campaign.name}
         intro={
           campaign.status === "sent" && campaign.sent_at ? `Sent ${at(campaign.sent_at)}`
-            : campaign.send_at ? `${CHANNELS[campaign.channel]} to ${AUDIENCES[campaign.audience].toLowerCase()} · ${at(campaign.send_at)}`
+            : campaign.send_at ? `Email to ${AUDIENCES[campaign.audience].toLowerCase()} · ${at(campaign.send_at)}`
             : undefined
         }
         action={<StatusBadge status={campaign.status} />}

@@ -1,19 +1,17 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config";
 import { getMember } from "./member";
 
-export const CHANNELS = { email: "Email", sms: "SMS" };
 export const AUDIENCES = {
   everyone: "Everyone who opted in",
   subscribers: "Newsletter subscribers",
   members: "Members with an account",
 };
-export type Channel = keyof typeof CHANNELS;
 export type Audience = keyof typeof AUDIENCES;
 
 export interface Campaign {
   id: string;
   name: string;
-  channel: Channel;
+  channel: "email";
   audience: Audience;
   subject: string | null;
   body: string;

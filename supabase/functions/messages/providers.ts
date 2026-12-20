@@ -1,4 +1,4 @@
-/** Email through Resend, SMS through Africa's Talking. */
+/** Email through Resend. */
 
 export interface Outcome {
   ok: boolean;
@@ -41,36 +41,4 @@ export async function sendEmails(
     const id = result.data[index]?.id;
     return id ? { ok: true, provider_id: String(id) } : { ok: false, error: "No id returned" };
   });
-}
-
-// Africa's Talking codes meaning the message was accepted.
-const ACCEPTED = new Set([100, 101, 102]);
-
-export async function sendSms(
-  account: { username: string; key: string; sender?: string },
-  to: string,
-  message: string,
-): Promise<Outcome> {
-  const host = account.username === "sandbox" ? "api.sandbox.africastalking.com" : "api.africastalking.com";
-  const form = new URLSearchParams({ username: account.username, to, message });
-  if (account.sender) form.set("from", account.sender);
-  const response = await fetch(`https://${host}/version1/messaging`, {
-    method: "POST",
-    headers: {
-      apiKey: account.key,
-      Accept: "application/json",
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: form,
-    signal: AbortSignal.timeout(15000),
-  });
-  const result = await response.json().catch(() => null);
-  const recipient = result?.SMSMessageData?.Recipients?.[0];
-  if (response.ok && recipient && ACCEPTED.has(Number(recipient.statusCode))) {
-    return { ok: true, provider_id: String(recipient.messageId ?? "") };
-  }
-  return {
-    ok: false,
-    error: `SMS provider: ${response.status} ${String(recipient?.status ?? result?.SMSMessageData?.Message ?? "").slice(0, 160)}`.trim(),
-  };
 }

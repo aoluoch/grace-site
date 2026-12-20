@@ -159,11 +159,10 @@ export function validate(form: Form, input: Input): { errors: Errors; clean: Cle
     case "newsletter":
       read.text("name", 120);
       read.email();
+      // Consent must be given on purpose; nothing is ticked for the visitor.
       read.flag("email_opt_in");
-      read.flag("sms_opt_in");
-      read.phone(input.sms_opt_in !== true);
-      if (input.email_opt_in !== true && input.sms_opt_in !== true) {
-        read.errors.email_opt_in = "Choose email, SMS or both.";
+      if (input.email_opt_in !== true) {
+        read.errors.email_opt_in = "Tick the box to agree to receive email updates.";
       }
       break;
   }

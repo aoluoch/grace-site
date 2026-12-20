@@ -27,6 +27,7 @@ const groups: { title: string; links: { label: string; to: string; roles: Role[]
       { label: "Overview", to: "/admin", roles: null },
       { label: "Ministry CMS", to: "/admin/content", roles: CONTENT },
       { label: "Requests", to: "/admin/requests", roles: [...PRAYER, ...CONTENT] },
+      { label: "Professional help", to: "/admin/professional-help", roles: PRAYER },
       { label: "Appointments", to: "/admin/appointments", roles: PRAYER },
       { label: "Media", to: "/admin/media", roles: CONTENT },
       { label: "Events", to: "/admin/events", roles: CONTENT },

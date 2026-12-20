@@ -54,11 +54,11 @@ describe("form validation", () => {
     expect(validate("event", { ...event, event_id: "../x" }).errors).toHaveProperty("event_id");
   });
 
-  it("needs a channel, and a phone number for SMS", () => {
+  it("needs clear consent to email, and keeps no phone number", () => {
     const news = { name: "A", email: "a@example.com" };
     expect(validate("newsletter", news).errors).toHaveProperty("email_opt_in");
-    expect(validate("newsletter", { ...news, sms_opt_in: true }).errors).toHaveProperty("phone");
     expect(validate("newsletter", { ...news, email_opt_in: true }).errors).toEqual({});
+    expect(validate("newsletter", { ...news, email_opt_in: true, phone: "0712345678" }).clean).not.toHaveProperty("phone");
   });
 
   it("knows only its own forms", () => {

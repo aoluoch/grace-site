@@ -98,6 +98,7 @@ const MESSAGES: Record<string, string> = {
   no_consent: "The author has not agreed to publication.",
   no_such_account: "No confirmed account uses that email address.",
   cannot_remove_self: "You cannot remove your own administrator role.",
+  cannot_change_self: "You cannot change your own roles. Ask another super admin.",
   event_full: "There are not enough places left for this event.",
   cannot_review: "Only people who bought this item can review it, once.",
   not_paid: "This order has not been paid, so it cannot move forward.",

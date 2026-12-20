@@ -12,7 +12,7 @@ import { messages } from "../lib/messages";
 import { CONTACT } from "../lib/siteContent";
 
 interface Info {
-  channel: "email" | "sms";
+  channel: "email";
   address: string;
   done: boolean;
 }
@@ -37,7 +37,7 @@ export default function Unsubscribe() {
     setDone(!error);
   };
 
-  const what = info.data?.channel === "sms" ? "SMS" : "emails";
+  const what = "emails";
   const finished = done || info.data?.done;
   return (
     <>

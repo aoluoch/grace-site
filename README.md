@@ -33,8 +33,6 @@ Secrets are set in Supabase → GAM → Edge Functions → Secrets:
 | `PAYSTACK_WEBHOOK_SECRET` | `pay`, to check that webhooks come from Paystack |
 | `RESEND_API_KEY` | `messages`, for announcement emails |
 | `EMAIL_FROM` | `messages` (optional), e.g. `Grace Arena Ministries <updates@gracearenakenya.org>` |
-| `AT_USERNAME`, `AT_API_KEY` | `messages`, Africa's Talking for SMS (`sandbox` to test) |
-| `AT_SENDER_ID` | `messages` (optional), an approved SMS sender name |
 
 Values the browser needs, such as the Supabase publishable key and the Turnstile
 site key, are in `src/lib/config.ts`. They are public by design.
@@ -85,11 +83,11 @@ select id, 'super_admin' from auth.users where email = 'person@example.org';
 - Staff with the communications role write campaigns at `/admin/communications`.
   Scheduling needs the current recipient count, and nothing is sent without a
   confirmation step. Staff see counts, never addresses.
-- Recipients are people who opted in to that channel, as newsletter subscribers
+- Recipients are people who opted in to email, as newsletter subscribers
   or in their profile, minus anyone who unsubscribed or bounced.
 - A database job calls the `messages` Edge Function each minute while a campaign
   is due. It checks a secret kept in Supabase Vault, so nobody else can start it.
-- A channel whose secrets are missing waits, with a note on the campaign.
+- Without `RESEND_API_KEY`, due campaigns wait, with a note on the campaign.
 - Every message ends with a personal unsubscribe link (`/u/<token>`). Emails also
   support one-click unsubscribe in mail apps.
 - Addresses are removed from sent campaigns after 180 days. Totals stay.

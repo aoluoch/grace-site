@@ -25,7 +25,7 @@ export default function Prayer() {
           <Card icon={Calendar} title="Spiritual guidance" action={{ label: "Find an appointment", to: "/spiritual-guidance" }}>
             Book a personal appointment from available dates.
           </Card>
-          <Card icon={User} title="Counselling" action={{ label: "Explore counselling", to: "/counselling" }}>
+          <Card icon={User} title="Professional help" action={{ label: "About professional help", to: "/professional-help" }}>
             Tell us what support you are looking for and how to reach you.
           </Card>
         </CardGrid>

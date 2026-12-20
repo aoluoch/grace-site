@@ -9,7 +9,7 @@ import { Table } from "../../../components/ui/Table";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../../lib/events";
-import { AUDIENCES, type Campaign, CAMPAIGN_COLUMNS, CHANNELS } from "../../../lib/messages";
+import { AUDIENCES, type Campaign, CAMPAIGN_COLUMNS } from "../../../lib/messages";
 import { rows } from "../../../lib/records";
 import { supabase } from "../../../lib/supabase";
 
@@ -31,7 +31,7 @@ export default function Campaigns() {
     <>
       <WorkspaceHeading
         title="Communications"
-        intro="Create and send announcements by email and SMS to people who agreed to receive them."
+        intro="Create and send email announcements to people who agreed to receive them."
         action={<ButtonLink to="/admin/communications/new">New campaign</ButtonLink>}
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -50,7 +50,6 @@ export default function Campaigns() {
             empty="No campaigns yet."
             columns={[
               { label: "Campaign", cell: (row) => row.name },
-              { label: "Channel", cell: (row) => CHANNELS[row.channel] },
               { label: "Audience", cell: (row) => AUDIENCES[row.audience] },
               { label: "When", cell: when },
               { label: "Status", cell: (row) => <StatusBadge status={row.status} /> },
@@ -66,8 +65,8 @@ export default function Campaigns() {
           />
         )}
       </Loaded>
-      <Notice icon={Lock} title="Consent is checked for each channel">
-        Only people who agreed to that kind of message are included, and anyone who unsubscribed is left out. Orders, bookings and prayer requests never sign anyone up.
+      <Notice icon={Lock} title="Only people who opted in">
+        Only people who agreed to receive ministry emails are included, and anyone who unsubscribed is left out. Orders, bookings and prayer requests never sign anyone up.
       </Notice>
     </>
   );

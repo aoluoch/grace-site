@@ -13,6 +13,8 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import { call } from "../../lib/records";
 import { type Role, ROLES } from "../../lib/staff";
 import { readForm } from "../../lib/submit";
+import { useSession } from "../../lib/session";
+import { toast } from "../../lib/toast";
 
 interface Staff {
   user_id: string;
@@ -25,6 +27,7 @@ interface Staff {
 export default function Roles() {
   usePageMeta("Roles and permissions");
   const [problem, setProblem] = useState<string | null>(null);
+  const me = useSession().session?.user.id;
   const staff = useLoad("staff-list", async () => {
     const { data, error } = await call<Staff[]>("list_staff");
     if (error !== null) throw new Error(error);
@@ -40,6 +43,7 @@ export default function Roles() {
     if (!error) {
       form.reset();
       staff.reload();
+      toast({ tone: "success", title: "Role given", body: `${ROLES[values.role as Role].label} access starts the next time they open the staff workspace.` });
     }
   };
 
@@ -51,7 +55,8 @@ export default function Roles() {
         action={<ButtonLink to="/admin/audit" variant="outline">Review audit log</ButtonLink>}
       />
       <Notice icon={Lock} title="Enforced by the database">
-        Every change here is logged, and takes effect immediately.
+        Every change here is logged, and takes effect immediately. Nobody can change their own
+        roles, so a super admin can never remove themselves or lock everyone out.
       </Notice>
       <Panel title="Give someone a role">
         <form onSubmit={grant} className="flex flex-col gap-4">
@@ -73,7 +78,7 @@ export default function Roles() {
             rowKey={(row) => row.user_id}
             empty="No staff yet."
             columns={[
-              { label: "Name", cell: (row) => row.full_name || "—" },
+              { label: "Name", cell: (row) => <>{row.full_name || "—"}{row.user_id === me && <> <Badge tone="mist">You</Badge></>}</> },
               { label: "Email", cell: (row) => row.email },
               { label: "Two-step sign-in", cell: (row) => <Badge tone={row.two_step ? "green" : "gold"}>{row.two_step ? "On" : "Not set up"}</Badge> },
               {
@@ -81,20 +86,27 @@ export default function Roles() {
                 cell: (row) => (
                   <span className="flex flex-col">
                     {row.roles.map((role) => (
-                      <span key={role} className="flex flex-wrap items-center gap-3">
+                      <span key={role} className="flex min-h-11 flex-wrap items-center gap-3">
                         {ROLES[role].label}
+                        {row.user_id === me ? (
+                          <span className="text-xs text-muted">Only another super admin can change this</span>
+                        ) : (
                         <ConfirmButton
                           label="Remove"
                           title="Remove this role?"
                           confirmLabel="Remove role"
                           onConfirm={async () => {
                             const { error } = await call("set_staff_role", { p_email: row.email, p_role: role, p_grant: false });
-                            if (!error) staff.reload();
+                            if (!error) {
+                              staff.reload();
+                              toast({ tone: "success", title: "Role removed", body: `${row.full_name || row.email} no longer has ${ROLES[role].label} access.` });
+                            }
                             return error;
                           }}
                         >
                           {row.full_name || row.email} will lose {ROLES[role].label} access straight away.
                         </ConfirmButton>
+                        )}
                       </span>
                     ))}
                   </span>

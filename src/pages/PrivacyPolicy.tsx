@@ -129,8 +129,7 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
-              If you agreed to receive announcements, we send them by email or
-              SMS only on the channel you chose. Each message has a link that
+              If you agreed to receive announcements, we send them by email. Each message has a link that
               stops them without signing in. Staff who send announcements see
               how many people will receive them, never the list of addresses.
               We keep a record of who received each announcement for 180 days,
@@ -251,10 +250,6 @@ function PrivacyPolicy() {
               <li>
                 <span className="font-medium text-navy">Resend,</span>{" "}
                 which delivers announcement emails. It receives your email address and the message.
-              </li>
-              <li>
-                <span className="font-medium text-navy">Africa’s Talking,</span>{" "}
-                which delivers announcement SMS in Kenya. It receives your phone number and the message.
               </li>
               <li>
                 <span className="font-medium text-navy">Delivery companies,</span>{" "}

@@ -16,6 +16,7 @@ const groups = [
     title: "Connect",
     links: [
       { label: "Prayer Centre", to: "/prayer" },
+      { label: "Professional help", to: "/professional-help" },
       { label: "Watch & listen", to: "/sermons" },
       { label: "Membership", to: "/membership" },
     ],

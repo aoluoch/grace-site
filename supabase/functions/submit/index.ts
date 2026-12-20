@@ -105,9 +105,6 @@ async function save(form: Form, clean: Clean, user: string | null): Promise<Resp
     const { error } = await admin.rpc("subscribe", {
       p_email: clean.email,
       p_name: clean.name,
-      p_phone: clean.phone,
-      p_email_opt_in: clean.email_opt_in,
-      p_sms_opt_in: clean.sms_opt_in,
     });
     if (error) throw new Error(`subscribe: ${error.message}`);
     return reply(200, { ok: true });

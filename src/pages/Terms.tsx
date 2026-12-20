@@ -81,7 +81,7 @@ function Terms() {
               interrupted for maintenance or circumstances outside our control.
             </p>
             <p className="text-base leading-[26px] text-muted">
-              Announcements by email or SMS are sent only if you agreed to
+              Announcements by email are sent only if you agreed to
               them, and you can stop them at any time with the link in each
               message or in your profile. Messages about your own orders,
               bookings and requests are not announcements.

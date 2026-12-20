@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from "react";
+import { ImagePlus } from "lucide-react";
+import { type FormEvent, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { FormProblem } from "../../../components/Form";
@@ -14,8 +15,9 @@ import { CATEGORIES, imageSrc, type Product, productBy, variantLabel } from "../
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
 import { slugify } from "../../../lib/text";
+import { prepare, sizeLabel, uploadPhoto } from "../../../lib/productPhotos";
+import { toast } from "../../../lib/toast";
 
-const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const FAILED = "We couldn’t save that. Please check the details and try again.";
 
 function Details({ product }: { product: Product | null }) {
@@ -46,6 +48,7 @@ function Details({ product }: { product: Product | null }) {
       .select("id")
       .single();
     if (error) return setProblem(FAILED);
+    toast({ tone: "success", title: "Product saved as a draft", body: "Now add photos and options below, then publish it." });
     navigate(`/admin/shop/products/${data.id}`, { replace: true });
   };
 
@@ -78,65 +81,136 @@ function Details({ product }: { product: Product | null }) {
 
 function Photos({ product, reload }: { product: Product; reload: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [alt, setAlt] = useState(product.name);
+  const picker = useRef<HTMLInputElement>(null);
 
-  const add = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const file = data.get("photo");
-    const alt = String(data.get("alt")).trim();
-    if (!(file instanceof File) || file.size === 0) return setProblem("Choose a photo.");
-    if (!EXTENSIONS[file.type]) return setProblem("Use a JPG, PNG or WebP photo.");
-    if (file.size > 5 * 1024 * 1024) return setProblem("Use a photo smaller than 5 MB.");
-    if (!alt) return setProblem("Describe the photo, for people who can’t see it.");
-    setPending(true);
-    const path = `${product.id}/${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
-    const upload = await supabase.storage.from("products").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-    const { error } = upload.error
-      ? upload
-      : await supabase.from("product_images").insert({ product_id: product.id, path, alt, position: product.images.length });
-    setPending(false);
-    setProblem(error ? "The photo did not upload. Please try again." : null);
-    if (!error) {
-      form.reset();
+  const add = async (files: File[]) => {
+    if (files.length === 0) return;
+    if (!alt.trim()) return setProblem("Describe the photos first, for people who can’t see them.");
+    setProblem(null);
+    let before = 0;
+    let after = 0;
+    const failed: string[] = [];
+    for (const [index, file] of files.entries()) {
+      setProgress(`Compressing and saving ${index + 1} of ${files.length}…`);
+      try {
+        const result = await uploadPhoto(product.id, alt.trim(), await prepare(file));
+        before += file.size;
+        after += result.stored_bytes;
+      } catch (error) {
+        failed.push(`${file.name}: ${error instanceof Error ? error.message : "not saved"}`);
+      }
+    }
+    setProgress(null);
+    if (picker.current) picker.current.value = "";
+    const saved = files.length - failed.length;
+    if (saved > 0) {
+      toast({
+        tone: "success",
+        title: saved === 1 ? "Photo added" : `${saved} photos added`,
+        body: `Compressed from ${sizeLabel(before)} to ${sizeLabel(after)}, with no visible loss of quality.`,
+      });
       reload();
     }
+    if (failed.length) setProblem(failed.join(" "));
   };
 
   const makeFirst = async (id: string) => {
     const order = [id, ...product.images.map((image) => image.id).filter((other) => other !== id)];
     await Promise.all(order.map((image, position) => supabase.from("product_images").update({ position }).eq("id", image)));
+    toast({ tone: "success", title: "Main photo changed", body: "It now shows first in the shop." });
     reload();
+  };
+
+  const describe = async (id: string, text: string) => {
+    const value = text.trim();
+    if (!value) return;
+    const { error } = await supabase.from("product_images").update({ alt: value.slice(0, 200) }).eq("id", id);
+    toast(error ? { tone: "error", title: "Description not saved" } : { tone: "success", title: "Description saved" });
   };
 
   return (
     <Panel title="2. Photos">
+      <p className="text-sm leading-[21px] text-muted">
+        Add as many photos as you like. Each one is turned the right way up, cleared of camera and
+        location data, and compressed to WebP, so pages load fast and storage stays small.
+      </p>
       {product.images.length > 0 && (
-        <ul className="flex flex-wrap gap-4">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           {product.images.map((image, index) => (
-            <li key={image.id} className="flex w-36 flex-col gap-1">
-              <img src={imageSrc(image.path)} alt={image.alt} className="aspect-square w-full rounded-md border border-line bg-mist object-contain" />
-              {index === 0 ? <Badge>Main photo</Badge> : <Button variant="text" onClick={() => makeFirst(image.id)}>Make main</Button>}
-              <ConfirmButton label="Remove" title="Remove this photo?" confirmLabel="Remove photo" onConfirm={async () => {
-                const { error } = await supabase.from("product_images").delete().eq("id", image.id);
-                if (error) return FAILED;
-                await supabase.storage.from("products").remove([image.path]);
-                reload();
-                return null;
-              }}>This cannot be undone.</ConfirmButton>
+            <li key={image.id} className="flex flex-col gap-2 rounded-lg border border-line p-2.5">
+              <img src={imageSrc(image.path)} alt={image.alt} className="aspect-square w-full rounded-md bg-mist object-contain" />
+              <label className="sr-only" htmlFor={`alt-${image.id}`}>Description of photo {index + 1}</label>
+              <input
+                id={`alt-${image.id}`}
+                defaultValue={image.alt}
+                maxLength={200}
+                onBlur={(event) => event.target.value !== image.alt && describe(image.id, event.target.value)}
+                className="min-h-9 rounded-[5px] border border-line px-2 text-xs"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {index === 0 ? <Badge>Main photo</Badge> : <Button variant="text" onClick={() => makeFirst(image.id)}>Make main</Button>}
+                <ConfirmButton label="Remove" title="Remove this photo?" confirmLabel="Remove photo" onConfirm={async () => {
+                  const { error } = await supabase.from("product_images").delete().eq("id", image.id);
+                  if (error) return FAILED;
+                  await supabase.storage.from("products").remove([image.path]);
+                  toast({ tone: "success", title: "Photo removed" });
+                  reload();
+                  return null;
+                }}>It is deleted from storage too. This cannot be undone.</ConfirmButton>
+              </div>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={add} className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Add a photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG or WebP, up to 5 MB." />
-          <TextField label="Describe the photo" name="alt" maxLength={200} hint="Read aloud to people who can’t see it." />
-        </div>
-        <FormProblem message={problem} />
-        <div><Button type="submit" variant="outline" disabled={pending}>{pending ? "Uploading…" : "Add photo"}</Button></div>
-      </form>
+      <TextField label="Describe the photos" value={alt} maxLength={200} onChange={(e) => setAlt(e.target.value)} hint="Read aloud to people who can’t see them. You can change each one afterwards." />
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          void add([...event.dataTransfer.files]);
+        }}
+        className={`flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-5 py-8 text-center ${dragging ? "border-navy bg-ivory" : "border-line bg-white"}`}
+      >
+        <ImagePlus size={32} aria-hidden="true" className="text-muted" />
+        <p className="text-sm font-semibold">Drag photos here, or choose them</p>
+        <p className="text-xs text-muted">JPG, PNG or WebP. Large phone photos are fine.</p>
+        <input
+          ref={picker}
+          id="product-photos"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(event) => void add([...(event.target.files ?? [])])}
+          disabled={progress !== null}
+        />
+        <label htmlFor="product-photos" className={`inline-flex min-h-11 items-center rounded-[5px] bg-navy px-[18px] text-[13px] font-semibold text-white hover:bg-dark ${progress ? "pointer-events-none opacity-50" : ""}`}>
+          {progress ?? "Choose photos"}
+        </label>
+      </div>
+      <div aria-live="polite" className="sr-only">{progress}</div>
+      <FormProblem message={problem} />
+    </Panel>
+  );
+}
+
+/** Shown before the product exists, so it is clear where photos go. */
+function PhotosLater() {
+  return (
+    <Panel title="2. Photos">
+      <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line px-5 py-8 text-center">
+        <ImagePlus size={32} aria-hidden="true" className="text-muted" />
+        <p className="text-sm font-semibold">Save the details above first</p>
+        <p className="text-xs text-muted">Then you can add photos here. They are compressed automatically.</p>
+      </div>
     </Panel>
   );
 }
@@ -219,6 +293,7 @@ export default function ProductEditor() {
         <>
           <WorkspaceHeading title={data ? data.name : "Add product"} intro={data ? "Add photos and options, then publish." : "Start with the details. Photos and stock come next."} action={<ButtonLink to="/admin/shop/products" variant="outline">All products</ButtonLink>} />
           <Details key={`${data?.id}:${data?.variants.length}`} product={data} />
+          {!data && <PhotosLater />}
           {data && (
             <>
               <Photos product={data} reload={product.reload} />

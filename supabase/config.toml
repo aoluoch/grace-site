@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.messages]
 verify_jwt = false
+
+[functions.images]
+verify_jwt = false

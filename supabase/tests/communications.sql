@@ -1,4 +1,4 @@
--- Access and consent tests for email and SMS campaigns.
+-- Access and consent tests for email campaigns.
 -- Run the whole file in one go. It always ends with an error that lists the
 -- results, which rolls everything back, so no test data is kept.
 begin;
@@ -14,25 +14,22 @@ create function pg_temp.act_as(u text, lvl text default 'aal2') returns void lan
 grant execute on function pg_temp.act_as(text,text) to authenticated, service_role, anon;
 
 -- Real people are left out of the counts (all of this is rolled back).
-update public.profiles set email_opt_in = false, sms_opt_in = false;
-update private.subscribers set email_opt_in = false, sms_opt_in = false;
+update public.profiles set email_opt_in = false;
+update private.subscribers set email_opt_in = false;
 
 -- a: communications staff, b: content manager, c: member opted in to both, d: member not opted in
 insert into auth.users(id,email,email_confirmed_at) select ('00000000-0000-4000-8000-00000000000'||c)::uuid, c||'@example.test', now() from unnest(array['a','b','c','d']) c;
 insert into public.staff_roles(user_id,role) values ('00000000-0000-4000-8000-00000000000a','communications'),('00000000-0000-4000-8000-00000000000b','content_manager');
-update public.profiles set email_opt_in = true, sms_opt_in = true, phone = '0712 345 678' where id = '00000000-0000-4000-8000-00000000000c';
-update public.profiles set phone = '0799 000 000' where id = '00000000-0000-4000-8000-00000000000d';
-update public.profiles set phone = '0700 111 222' where id = '00000000-0000-4000-8000-00000000000a';
-insert into private.subscribers(email,phone,email_opt_in,sms_opt_in) values
-  ('c@example.test','+254712345678',true,true),     -- same person as member c: counted once
-  ('news@example.test',null,true,false),
-  ('textonly@example.test','0101 234 567',false,true),
-  ('bad@example.test','12',false,true),             -- unusable phone: skipped
-  ('no@example.test','0722 000 000',false,false);
+update public.profiles set email_opt_in = true where id = '00000000-0000-4000-8000-00000000000c';
+insert into results(test,pass) select 'members can turn on email updates in their profile', email_opt_in from public.profiles where id = '00000000-0000-4000-8000-00000000000c';
+insert into private.subscribers(email,email_opt_in) values
+  ('c@example.test',true),       -- same person as member c: counted once
+  ('news@example.test',true),
+  ('no@example.test',false);
 
 insert into results(test,pass) values
-  ('Kenyan numbers are put in international form', private.sms_number('0712 345 678')='+254712345678' and private.sms_number('254712345678')='+254712345678' and private.sms_number('+44 7700 900123')='+447700900123'),
-  ('unusable numbers are skipped', private.sms_number('12') is null and private.sms_number('') is null and private.sms_number('0812345678') is null);
+  ('SMS can no longer be stored', not exists (select 1 from information_schema.columns where column_name in ('sms_opt_in') and table_schema in ('public','private'))
+    and not exists (select 1 from information_schema.columns where table_schema='private' and table_name='subscribers' and column_name='phone'));
 
 -- Visitors and other staff
 set local role anon;
@@ -55,11 +52,10 @@ insert into results(test,pass) values
   ('email reaches each opted-in address once', public.campaign_estimate('email','everyone')=2),
   ('subscribers only', public.campaign_estimate('email','subscribers')=2),
   ('members only', public.campaign_estimate('email','members')=1),
-  ('SMS reaches each usable opted-in number once', public.campaign_estimate('sms','everyone')=2);
+  ('SMS audiences are empty', public.campaign_estimate('sms','everyone')=0);
 with x as (insert into public.campaigns(name,channel,subject,body) values ('Update','email','Hello','Body text') returning id)
   insert into ref select 'e', id::text from x;
-with x as (insert into public.campaigns(name,channel,body) values ('Text','sms','Service tonight') returning id)
-  insert into ref select 's', id::text from x;
+insert into results(test,pass) values ('an SMS campaign cannot be created', pg_temp.fails($$insert into public.campaigns(name,channel,body) values ('Text','sms','Service tonight')$$));
 insert into results(test,pass) values
   ('a new campaign cannot start as scheduled', pg_temp.fails($$insert into public.campaigns(name,channel,body,status) values ('x','email','y','scheduled')$$)),
   ('staff cannot set counts themselves', pg_temp.fails($$update public.campaigns set sent = 99 where id = (select v::uuid from ref where k='e')$$)),
@@ -78,13 +74,13 @@ with u as (delete from public.campaigns where id=(select v::uuid from ref where 
 select public.cancel_campaign((select v::uuid from ref where k='e'));
 insert into results(test,pass) select 'unscheduling returns it to draft', status='draft' and recipients is null from public.campaigns where id=(select v::uuid from ref where k='e');
 select public.schedule_campaign((select v::uuid from ref where k='e'), now(), 2);
-insert into results(test,pass) select 'a test send goes only to the sender', (public.campaign_test((select v::uuid from ref where k='s'))->>'address')='+254700111222';
+insert into results(test,pass) select 'a test send goes only to the sender', (public.campaign_test((select v::uuid from ref where k='e'))->>'address')='a@example.test';
 insert into results(test,pass) values ('staff cannot run the sender', pg_temp.fails($$select public.claim_campaign(array['email'])$$));
 
 -- The messages function
 reset role; set local role service_role;
 insert into results(test,pass) values ('the sender cannot read campaigns directly', pg_temp.fails('select * from public.campaigns'));
-insert into ref select 'claim', public.claim_campaign(array['email','sms'])->>'id';
+insert into ref select 'claim', public.claim_campaign(array['email'])->>'id';
 create temp table batch on commit drop as select * from public.next_recipients((select v::uuid from ref where k='e'), 100);
 reset role;
 insert into results(test,pass) select 'the claimed campaign is the due one', (select v from ref where k='claim')=(select v from ref where k='e');
@@ -109,7 +105,6 @@ reset role;
 insert into results(test,pass) select 'it turns off the member and subscriber email consent',
   not (select email_opt_in from public.profiles where id='00000000-0000-4000-8000-00000000000c')
   and not (select email_opt_in from private.subscribers where email='c@example.test');
-insert into results(test,pass) select 'it leaves SMS consent alone', (select sms_opt_in from public.profiles where id='00000000-0000-4000-8000-00000000000c');
 insert into results(test,pass) select 'the campaign counts it once', unsubscribed=1 from public.campaigns where id=(select v::uuid from ref where k='e');
 update private.subscribers set email_opt_in = true where email='c@example.test';
 set local role authenticated; select pg_temp.act_as('a');
@@ -121,6 +116,9 @@ set local role authenticated; select pg_temp.act_as('a');
 insert into results(test,pass) values ('a bounced address stays excluded', public.campaign_estimate('email','subscribers')=1);
 reset role;
 
+-- Product photos only through the images function
+insert into results(test,pass) select 'product photos must be WebP and small', allowed_mime_types = array['image/webp'] and file_size_limit = 3145728 from storage.buckets where id='products';
+insert into results(test,pass) select 'staff cannot upload originals directly', not exists (select 1 from pg_policies where schemaname='storage' and tablename='objects' and cmd='INSERT' and qual is null and with_check like '%products%');
 insert into results(test,pass) select 'scheduling and tests are logged', count(*)>=3 from public.audit_log where resource_type='campaign';
 insert into results(test,pass) select 'the sending timer is scheduled', count(*)=1 from cron.job where jobname='send-campaigns' and active;
 insert into results(test,pass) select 'the timer secret checks out', private.check_cron_secret((select decrypted_secret from vault.decrypted_secrets where name='messages_cron_secret')) and not private.check_cron_secret('guess') and not private.check_cron_secret(null);

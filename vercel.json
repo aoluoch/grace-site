@@ -5,7 +5,6 @@
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/connect", "destination": "/prayer", "permanent": true },
-    { "source": "/professional-help", "destination": "/counselling", "permanent": true },
     { "source": "/dashboard", "destination": "/account", "permanent": true }
   ],
   "rewrites": [

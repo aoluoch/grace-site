@@ -4,12 +4,11 @@
  * POST /messages/unsubscribe?t=TOKEN                                     one-click, from mail apps
  * POST /messages/run                                                     the database timer only
  *
- * Secrets: RESEND_API_KEY, EMAIL_FROM (optional), AT_USERNAME, AT_API_KEY,
- * AT_SENDER_ID (optional). A channel without its secrets is not used.
+ * Secrets: RESEND_API_KEY, EMAIL_FROM (optional). Without the key, campaigns wait.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
-import { emailHtml, emailText, smsText, unsubscribePage } from "./compose.ts";
-import { type Email, type Outcome, sendEmails, sendSms } from "./providers.ts";
+import { emailHtml, emailText, unsubscribePage } from "./compose.ts";
+import { type Email, type Outcome, sendEmails } from "./providers.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const secretKey: string =
@@ -37,11 +36,6 @@ const reply = (status: number, body: unknown) => new Response(JSON.stringify(bod
 const problem = (status: number, message: string) => reply(status, { error: message });
 
 const resendKey = () => Deno.env.get("RESEND_API_KEY")?.trim();
-function smsAccount() {
-  const username = Deno.env.get("AT_USERNAME")?.trim();
-  const key = Deno.env.get("AT_API_KEY")?.trim();
-  return username && key ? { username, key, sender: Deno.env.get("AT_SENDER_ID")?.trim() || undefined } : null;
-}
 
 const oneClick = (token: string) => `${URL_BASE}/functions/v1/messages/unsubscribe?t=${token}`;
 
@@ -62,27 +56,11 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
   return data as T;
 }
 
-/** Runs several sends at once, a few at a time. */
-async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(size, items.length) }, async () => {
-      while (next < items.length) {
-        const index = next++;
-        results[index] = await work(items[index]);
-      }
-    }),
-  );
-  return results;
-}
-
 /** Sends what is due, for up to 45 seconds. The timer calls again each minute. */
 async function run(): Promise<Response> {
   const started = Date.now();
   const key = resendKey();
-  const account = smsAccount();
-  const channels = [...(key ? ["email"] : []), ...(account ? ["sms"] : [])];
+  const channels = key ? ["email"] : [];
   let sent = 0;
 
   while (Date.now() - started < RUN_FOR_MS) {
@@ -93,7 +71,7 @@ async function run(): Promise<Response> {
     if (!campaign) break;
     const batch = await rpc<{ id: number; address: string; token: string }[]>("next_recipients", {
       p_campaign: campaign.id,
-      p_limit: campaign.channel === "email" ? 100 : 25,
+      p_limit: 100,
     });
     // Another run already holds the rest. It closes the campaign when done.
     if (batch.length === 0) {
@@ -101,25 +79,16 @@ async function run(): Promise<Response> {
       break;
     }
 
-    let outcomes: Outcome[] = [];
-    if (campaign.channel === "email") {
-      outcomes = await sendEmails(
-        key!,
-        FROM,
-        REPLY_TO,
-        batch.map((person) => email(person.address, campaign.subject, campaign.body, person.token)),
-        `${campaign.id}:${batch[0].id}`,
-      ).catch((error) => batch.map(() => ({
-        ok: false,
-        error: error instanceof Error ? error.message : "Email failed",
-      })));
-    } else {
-      outcomes = await pool(batch, 5, (person) =>
-        sendSms(account!, person.address, smsText(campaign.body, person.token)).catch((error) => ({
-          ok: false,
-          error: error instanceof Error ? error.message : "SMS failed",
-        })));
-    }
+    const outcomes: Outcome[] = await sendEmails(
+      key!,
+      FROM,
+      REPLY_TO,
+      batch.map((person) => email(person.address, campaign.subject, campaign.body, person.token)),
+      `${campaign.id}:${batch[0].id}`,
+    ).catch((error) => batch.map(() => ({
+      ok: false,
+      error: error instanceof Error ? error.message : "Email failed",
+    })));
     const failure = outcomes.find((outcome) => !outcome.ok)?.error ?? null;
     await rpc("record_results", {
       p_campaign: campaign.id,
@@ -127,7 +96,7 @@ async function run(): Promise<Response> {
       p_error: failure,
     });
     sent += outcomes.filter((outcome) => outcome.ok).length;
-    // Stay well inside the providers' rate limits.
+    // Stays well inside Resend's rate limit.
     await new Promise((resolve) => setTimeout(resolve, 600));
   }
   return reply(200, { sent });
@@ -152,26 +121,15 @@ async function test(req: Request, campaign: unknown): Promise<Response> {
 
   const { data, error } = await caller.rpc("campaign_test", { p_id: campaign });
   if (error) return problem(403, "Your role cannot send this campaign.");
-  const { channel, subject, body, address } = data as Record<string, string | null>;
-  if (!address) {
-    return problem(422, channel === "sms"
-      ? "Add your phone number to your profile to receive a test SMS."
-      : "Your account has no email address.");
-  }
-  if (!body?.trim() || (channel === "email" && !subject?.trim())) return problem(422, "Write the message first.");
+  const { subject, body, address } = data as Record<string, string | null>;
+  if (!address) return problem(422, "Your account has no email address.");
+  if (!body?.trim() || !subject?.trim()) return problem(422, "Write the subject and message first.");
 
-  let outcome: Outcome;
-  if (channel === "email") {
-    const key = resendKey();
-    if (!key) return problem(503, "Email sending is not set up yet.");
-    [outcome] = await sendEmails(key, FROM, REPLY_TO, [email(address, `[Test] ${subject}`, body, "test")],
-      crypto.randomUUID());
-  } else {
-    const account = smsAccount();
-    if (!account) return problem(503, "SMS sending is not set up yet.");
-    outcome = await sendSms(account, address, smsText(body, "test"));
-  }
-  return outcome.ok ? reply(200, { sent_to: channel === "email" ? "your email" : "your phone" })
+  const key = resendKey();
+  if (!key) return problem(503, "Email sending is not set up yet. Add the Resend API key first.");
+  const [outcome] = await sendEmails(key, FROM, REPLY_TO, [email(address, `[Test] ${subject}`, body, "test")],
+    crypto.randomUUID());
+  return outcome.ok ? reply(200, { sent_to: "your email" })
     : problem(502, "The provider did not accept the message. Please try again later.");
 }
 

@@ -19,7 +19,6 @@ interface ProfileRow {
   phone: string | null;
   preferred_location: string | null;
   email_opt_in: boolean;
-  sms_opt_in: boolean;
 }
 
 export default function Profile() {
@@ -30,7 +29,7 @@ export default function Profile() {
     rows<ProfileRow>(
       supabase
         .from("profiles")
-        .select("full_name, phone, preferred_location, email_opt_in, sms_opt_in")
+        .select("full_name, phone, preferred_location, email_opt_in")
         .eq("id", user)
         .single(),
     ),
@@ -45,7 +44,6 @@ export default function Profile() {
     const name = String(values.full_name).trim();
     const phone = String(values.phone).trim();
     if (!name) return setProblem("Enter your name.");
-    if (values.sms_opt_in && !phone) return setProblem("Add a phone number to receive SMS updates.");
     const { error } = await supabase
       .from("profiles")
       .update({
@@ -53,14 +51,13 @@ export default function Profile() {
         phone: phone || null,
         preferred_location: values.preferred_location || null,
         email_opt_in: values.email_opt_in,
-        sms_opt_in: values.sms_opt_in,
       })
       .eq("id", user);
     // Keeps greetings and filled-in forms in step with the profile.
     if (!error) await supabase.auth.updateUser({ data: { full_name: name } });
     setProblem(error ? "We couldn’t save that. Please try again." : null);
     setSaved(!error);
-    if (!error) toast({ tone: "success", title: "Profile saved", body: "Your details and communication choices are up to date." });
+    if (!error) toast({ tone: "success", title: "Profile saved", body: "Your details and email choices are up to date." });
   };
 
   return (
@@ -82,8 +79,7 @@ export default function Profile() {
             </Panel>
             <Panel title="Communication preferences">
               <div>
-                <Checkbox label="Email announcements" name="email_opt_in" defaultChecked={data.email_opt_in} />
-                <Checkbox label="SMS announcements" name="sms_opt_in" defaultChecked={data.sms_opt_in} />
+                <Checkbox label="Send me ministry announcements by email" name="email_opt_in" defaultChecked={data.email_opt_in} />
               </div>
             </Panel>
             <FormProblem message={problem} />

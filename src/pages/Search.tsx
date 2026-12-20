@@ -22,7 +22,8 @@ interface Result {
 
 const pages: Result[] = [
   { title: "Prayer Centre", kind: "Page", to: "/prayer", body: "Ask for prayer or find support.", terms: "pray declarations testimony guidance" },
-  { title: "Counselling and professional help", kind: "Page", to: "/counselling", body: "Reach the professional care team.", terms: "counseling marriage grief support" },
+  { title: "Professional help", kind: "Page", to: "/professional-help", body: "Confidential counselling from the professional care team.", terms: "counseling counselling marriage grief anxiety youth support therapy" },
+  { title: "Request counselling", kind: "Page", to: "/counselling", body: "Ask the care team to contact you.", terms: "counseling appointment care team" },
   { title: "Services and locations", kind: "Page", to: "/locations", body: "Service times and how to find us.", terms: "sunday kesha visit times address" },
   { title: "Contact", kind: "Page", to: "/contact", body: "Call, email or visit.", terms: "phone directions map" },
   { title: "About Grace Arena", kind: "Page", to: "/about", body: "A ministry rooted in prayer.", terms: "beliefs story values" },

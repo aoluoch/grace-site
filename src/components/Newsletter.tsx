@@ -12,12 +12,12 @@ export function Newsletter() {
       tone="ivory"
       eyebrow="Stay in touch"
       title="Grace Arena in your inbox."
-      intro="Choose which ministry updates you’d like to receive."
+      intro="News, events and announcements from the ministry, by email."
     >
       <div aria-live="polite" className="empty:hidden">
         {sent && (
           <Notice icon={Check} title="You’re on the list">
-            Thank you. You can ask us to stop at any time.
+            Thank you. Every email has a link to unsubscribe at any time.
           </Notice>
         )}
       </div>
@@ -25,15 +25,11 @@ export function Newsletter() {
         <PublicForm form="newsletter" submitLabel="Subscribe" onSent={() => setSent(true)}>
           {(field) => (
             <>
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 <TextField label="Name" autoComplete="name" placeholder="Enter name" {...field("name")} />
                 <TextField label="Email" type="email" autoComplete="email" placeholder="Enter email" {...field("email")} />
-                <TextField label="Phone (for SMS)" type="tel" autoComplete="tel" placeholder="Enter phone (optional)" {...field("phone")} />
               </div>
-              <div className="flex flex-wrap gap-x-6">
-                <Checkbox label="Email updates" {...field("email_opt_in")} />
-                <Checkbox label="SMS updates (optional)" {...field("sms_opt_in")} />
-              </div>
+              <Checkbox label="I agree to receive ministry updates by email. I can unsubscribe at any time." {...field("email_opt_in")} />
             </>
           )}
         </PublicForm>

@@ -11,7 +11,7 @@ export default function Counselling() {
   return (
     <FormPage
       form="counselling"
-      eyebrow="Care & support"
+      eyebrow="Professional help"
       title="Request counselling"
       intro="Choose the kind of support you need and tell us when you are available."
       submitLabel="Request appointment"
@@ -36,7 +36,7 @@ export default function Counselling() {
         eyebrow: "Care & support",
         title: "Request received",
         body: "The care team will contact you to arrange a time. Only authorized staff can see your request.",
-        action: { label: "Return to Prayer Centre", to: "/prayer" },
+        action: { label: "Back to professional help", to: "/professional-help" },
       }}
     >
       {(field, member) => (

@@ -4,6 +4,7 @@ import {
   Book,
   Calendar,
   Heart,
+  HeartHandshake,
   Home,
   type LucideIcon,
   Menu,
@@ -27,6 +28,7 @@ const links: { label: string; to: string; icon: LucideIcon }[] = [
   { label: "Watch & Listen", to: "/sermons", icon: Play },
   { label: "Events", to: "/events", icon: Calendar },
   { label: "Prayer Centre", to: "/prayer", icon: Heart },
+  { label: "Professional Help", to: "/professional-help", icon: HeartHandshake },
   { label: "GAM Shop", to: "/shop", icon: ShoppingBag },
 ];
 
@@ -56,7 +58,7 @@ function MobileMenu() {
   const close = () => setOpen(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className={`${iconButton} lg:hidden`} aria-label="Open menu">
+      <Dialog.Trigger className={`${iconButton} xl:hidden`} aria-label="Open menu">
         <Menu size={20} aria-hidden="true" />
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -132,7 +134,7 @@ export function Navbar() {
       <header ref={header} className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex items-center justify-between gap-4 py-2.5">
           <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-3.5 lg:flex xl:gap-[23px]">
+          <nav aria-label="Main" className="hidden items-center gap-4 xl:flex 2xl:gap-[23px]">
             {links.map(({ label, to }) => (
               <NavLink
                 key={to}

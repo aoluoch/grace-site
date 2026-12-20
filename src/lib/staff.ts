@@ -26,7 +26,7 @@ export const ROLES: Record<Role, { label: string; can: string; cannot: string }>
   },
   communications: {
     label: "Communications",
-    can: "Email and SMS campaigns to people who opted in",
+    can: "Email announcements to people who opted in",
     cannot: "Cannot see the list of addresses, or prayer and care records",
   },
   store_manager: {

@@ -31,6 +31,7 @@ const CampaignEditor = lazy(() => import("./pages/admin/comms/CampaignEditor"));
 const Campaigns = lazy(() => import("./pages/admin/comms/Campaigns"));
 const Finance = lazy(() => import("./pages/admin/Finance"));
 const MediaEditor = lazy(() => import("./pages/admin/MediaEditor"));
+const ProfessionalHelpAdmin = lazy(() => import("./pages/admin/ProfessionalHelpAdmin"));
 const RequestDetail = lazy(() => import("./pages/admin/RequestDetail"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
 const Roles = lazy(() => import("./pages/admin/Roles"));
@@ -75,6 +76,7 @@ const Ministries = lazy(() => import("./pages/Ministries"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Prayer = lazy(() => import("./pages/Prayer"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const ProfessionalHelp = lazy(() => import("./pages/ProfessionalHelp"));
 const Roadmap = lazy(() => import("./pages/Roadmap"));
 const Search = lazy(() => import("./pages/Search"));
 const Cart = lazy(() => import("./pages/shop/Cart"));
@@ -113,6 +115,7 @@ export default function App() {
         <Route path="sermons" element={<Sermons />} />
         <Route path="prayer" element={<Prayer />} />
         <Route path="counselling" element={<Counselling />} />
+        <Route path="professional-help" element={<ProfessionalHelp />} />
         <Route path="giving" element={<Giving />} />
         <Route path="shop" element={<Shop />} />
         <Route path="shop/catalogue" element={<Catalogue />} />
@@ -165,6 +168,7 @@ export default function App() {
         <Route path="content" element={<AdminContent />} />
         <Route path="requests" element={<Requests />} />
         <Route path="requests/:id" element={<RequestDetail />} />
+        <Route path="professional-help" element={<ProfessionalHelpAdmin />} />
         <Route path="appointments" element={<AdminAppointments />} />
         <Route path="media" element={<AdminMedia />} />
         <Route path="media/:id" element={<MediaEditor />} />

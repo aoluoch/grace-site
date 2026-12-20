@@ -30,7 +30,7 @@ export default function Care() {
           </Card>
           <Card
             title="Professional Help"
-            action={{ label: "Reach the care team", to: "/counselling" }}
+            action={{ label: "About professional help", to: "/professional-help" }}
           >
             Confidential support from the professional care team.
           </Card>
