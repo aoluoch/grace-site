@@ -30,6 +30,7 @@ function useWarmContent() {
 
 export function Layout() {
   const { pathname } = useLocation();
+  const account = pathname === "/account" || pathname.startsWith("/account/");
   useWarmContent();
   return (
     <div className="flex min-h-screen flex-col">
@@ -40,7 +41,7 @@ export function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main id="main" tabIndex={-1} className={`flex flex-1 flex-col outline-none ${account ? "bg-mist" : ""}`}>
         {/* The current page stays on screen until the next one is ready. */}
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<div className="min-h-[60vh] bg-ivory" aria-busy="true" />}>
@@ -49,7 +50,8 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Footer />
+      {/* The account area works like an app: its menu stays put and has no footer. */}
+      {!account && <Footer />}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { call, rows } from "../../../lib/records";
 import { type Variant, variantLabel } from "../../../lib/shop";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
+import { toast } from "../../../lib/toast";
 
 type Row = Variant & { product: { name: string } };
 interface Movement {
@@ -40,6 +41,7 @@ function Adjust({ row, onDone, onClose }: { row: Row; onDone: () => void; onClos
     if (!error) {
       form.reset();
       onDone();
+      toast({ tone: "success", title: "Stock updated", body: `${title(row)}: ${change > 0 ? "+" : ""}${change}` });
     }
   };
   return (

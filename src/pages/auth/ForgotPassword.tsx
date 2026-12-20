@@ -9,6 +9,7 @@ import { TextField } from "../../components/ui/Field";
 import { checkEmail, useAuthForm } from "../../hooks/useAuthForm";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { supabase } from "../../lib/supabase";
+import { toast } from "../../lib/toast";
 
 export default function ForgotPassword() {
   usePageMeta("Reset your password");
@@ -20,7 +21,10 @@ export default function ForgotPassword() {
         captchaToken,
         redirectTo: `${window.location.origin}/reset-password`,
       }),
-    () => setSent(true),
+    () => {
+      setSent(true);
+      toast({ tone: "success", title: "Check your email", body: "If an account uses that address, a reset link is on its way. It works once, for 1 hour." });
+    },
   );
 
   if (sent) {
@@ -28,7 +32,7 @@ export default function ForgotPassword() {
       <SuccessCard
         eyebrow="Account security"
         title="Check your inbox"
-        body="If an account uses that address, an email will arrive with the next step."
+        body="If an account uses that address, an email will arrive with a reset link. The link works once, for 1 hour. Check your spam folder if it doesn’t arrive within a few minutes."
         action={{ label: "Return to sign in", to: "/login" }}
       />
     );

@@ -9,9 +9,10 @@ import { Notice } from "../../components/ui/Notice";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { rows } from "../../lib/records";
-import { useSession } from "../../lib/session";
+import { signOut, useSession } from "../../lib/session";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
+import { toast } from "../../lib/toast";
 
 interface ProfileRow {
   full_name: string;
@@ -59,6 +60,7 @@ export default function Profile() {
     if (!error) await supabase.auth.updateUser({ data: { full_name: name } });
     setProblem(error ? "We couldn’t save that. Please try again." : null);
     setSaved(!error);
+    if (!error) toast({ tone: "success", title: "Profile saved", body: "Your details and communication choices are up to date." });
   };
 
   return (
@@ -96,7 +98,7 @@ export default function Profile() {
         <p className="text-sm text-muted">We’ll email you a link to choose a new password.</p>
         <div className="flex flex-wrap gap-2">
           <ButtonLink to="/forgot-password" variant="outline">Change password</ButtonLink>
-          <Button variant="outline" onClick={() => supabase.auth.signOut({ scope: "global" })}>
+          <Button variant="outline" onClick={() => signOut({ everywhere: true })}>
             Sign out on all devices
           </Button>
         </div>

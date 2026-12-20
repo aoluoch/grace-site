@@ -18,6 +18,7 @@ import {
 import { call, rows } from "../../../lib/records";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
+import { toast } from "../../../lib/toast";
 
 const STEPS = ["Channel & audience", "Compose", "Preview", "Schedule"];
 const SAMPLE_TOKEN = "AbCdEfGh123456";
@@ -207,6 +208,7 @@ function PreviewStep({ campaign }: { campaign: Campaign }) {
     const { data, error } = await messages<{ sent_to: string }>({ action: "test", campaign: campaign.id }, true);
     setPending(false);
     setTest(data ? { ok: true, text: `A test was sent to ${data.sent_to}.` } : { ok: false, text: error ?? "" });
+    toast(data ? { tone: "success", title: "Test sent", body: `Check ${data.sent_to}.` } : { tone: "error", title: "Test not sent", body: error ?? undefined });
   };
 
   return (
@@ -254,6 +256,7 @@ function ScheduleStep({ campaign, reload }: { campaign: Campaign; reload: () => 
       return error;
     }
     reload();
+    toast({ tone: "success", title: mode === "now" ? "Campaign is on its way" : "Campaign scheduled", body: `${people(count)} · ${CHANNELS[campaign.channel]}` });
     navigate(`/admin/communications/${campaign.id}?step=done`, { replace: true });
     return null;
   };
@@ -364,7 +367,10 @@ function Report({ campaign, reload, justScheduled }: { campaign: Campaign; reloa
             confirmLabel="Unschedule"
             onConfirm={async () => {
               const { error } = await call("cancel_campaign", { p_id: campaign.id });
-              if (!error) reload();
+              if (!error) {
+                reload();
+                toast({ tone: "success", title: "Campaign unscheduled", body: "It is back in draft. Nothing was sent." });
+              }
               return error;
             }}
           >

@@ -13,13 +13,14 @@ const MESSAGES: Record<string, string> = {
   same_password: "Choose a password you haven’t used here before.",
   captcha_failed: "We could not confirm you are a person. Please try again.",
   session_not_found: "This link has expired. Please request a new one.",
+  reauthentication_needed: "For your security, open a new reset link and try again.",
 };
 
 /** Shared behaviour for the sign-in, sign-up and password forms. */
 export function useAuthForm(
   check: (values: Record<string, string>) => Errors,
   send: (values: Record<string, string>, token?: string) => Promise<{ error: AuthError | null }>,
-  onDone: (values: Record<string, string>) => void,
+  onDone: (values: Record<string, string>) => void | Promise<void>,
 ) {
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function useAuthForm(
       setAttempt((value) => value + 1);
       return;
     }
-    onDone(values);
+    await onDone(values);
   };
 
   return {

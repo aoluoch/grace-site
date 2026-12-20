@@ -15,6 +15,7 @@ import { kes } from "../../../lib/price";
 import { call } from "../../../lib/records";
 import { statusOf } from "../../../lib/status";
 import { readForm } from "../../../lib/submit";
+import { toast } from "../../../lib/toast";
 
 interface OrderData {
   order: OrderRow;
@@ -47,6 +48,7 @@ function Update({ data, reload }: { data: OrderData; reload: () => void }) {
     if (!error) {
       form.reset();
       reload();
+      toast({ tone: "success", title: "Order updated", body: "The customer is told when the delivery status changes." });
     }
   };
   return (

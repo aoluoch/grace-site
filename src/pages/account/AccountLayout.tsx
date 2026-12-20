@@ -1,6 +1,8 @@
 import { Suspense, useEffect } from "react";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
-import { useSession } from "../../lib/session";
+import { useLoad } from "../../hooks/useLoad";
+import { rows } from "../../lib/records";
+import { signOut, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 
 const groups = [
@@ -37,8 +39,12 @@ const item =
   "block rounded-[5px] px-2.5 py-2.5 text-[13px] leading-[19px] whitespace-nowrap";
 
 export default function AccountLayout() {
-  const { status } = useSession();
+  const { status, session } = useSession();
   const { pathname } = useLocation();
+  const user = session?.user.id ?? "";
+  const staff = (useLoad(`staff-roles:${user}`, async () =>
+    user ? (await rows<unknown[]>(supabase.from("staff_roles").select("role").eq("user_id", user))).length > 0 : false,
+  ).data ?? false);
 
   // Keeps the current page's tab in view on phones.
   useEffect(() => {
@@ -52,9 +58,10 @@ export default function AccountLayout() {
     return <Navigate to={`/login?next=${encodeURIComponent(pathname)}`} replace />;
   }
   return (
-    <div className="min-h-[60vh] bg-mist">
+    <div className="flex-1 bg-mist">
       <div className="mx-auto grid max-w-[90rem] lg:grid-cols-[224px_1fr] xl:px-16">
-        <aside className="min-w-0 bg-white px-4 py-5">
+        {/* Stays in place on larger screens while the page beside it scrolls. */}
+        <aside className="sticky top-[var(--header,61px)] z-30 min-w-0 self-start border-b border-line bg-white px-4 py-3 lg:z-auto lg:h-[calc(100dvh-var(--header,61px))] lg:overflow-y-auto lg:border-b-0 lg:py-5">
           <p className="label-caps hidden text-muted lg:block">My Grace Arena</p>
           <p className="hidden py-2 font-serif text-[23px] leading-[26px] lg:block">My account</p>
           <nav id="account-nav" aria-label="Account" className="flex gap-1 overflow-x-auto lg:flex-col">
@@ -75,7 +82,13 @@ export default function AccountLayout() {
                 ))}
               </div>
             ))}
-            <button type="button" onClick={() => supabase.auth.signOut({ scope: "local" })} className={`${item} text-left font-medium hover:bg-ivory`}>
+            {staff && (
+              <div className="flex gap-1 lg:flex-col">
+                <p className="label-caps mt-2 hidden text-muted lg:block">Staff</p>
+                <NavLink to="/admin" className={`${item} font-medium hover:bg-ivory`}>Staff workspace</NavLink>
+              </div>
+            )}
+            <button type="button" onClick={() => signOut()} className={`${item} text-left font-medium hover:bg-ivory lg:mt-2`}>
               Sign out
             </button>
           </nav>

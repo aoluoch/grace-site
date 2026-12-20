@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { SessionGuard } from "./components/SessionGuard";
+import { Toaster } from "./components/Toaster";
 import Home from "./pages/Home";
 
 // Every other page loads on demand, which keeps the first visit small.
@@ -90,6 +92,9 @@ const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 
 export default function App() {
   return (
+    <>
+    <SessionGuard />
+    <Toaster />
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
@@ -182,5 +187,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </>
   );
 }

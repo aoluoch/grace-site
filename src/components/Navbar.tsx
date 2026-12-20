@@ -13,7 +13,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../lib/cart";
 import { YOUTUBE_CHANNEL } from "../lib/siteContent";
@@ -92,7 +92,24 @@ function MobileMenu() {
   );
 }
 
+/** Lets sticky panels below the header know how tall it is. */
+function useHeaderHeight() {
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--header", `${element.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return header;
+}
+
 export function Navbar() {
+  const header = useHeaderHeight();
   return (
     <>
       <div className="bg-navy text-xs leading-[17px] text-white">
@@ -112,7 +129,7 @@ export function Navbar() {
           </a>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <header ref={header} className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex items-center justify-between gap-4 py-2.5">
           <Logo />
           <nav aria-label="Main" className="hidden items-center gap-3.5 lg:flex xl:gap-[23px]">

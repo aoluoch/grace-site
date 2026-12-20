@@ -10,6 +10,7 @@ import { usePageMeta } from "../../../hooks/usePageMeta";
 import { storeSettings } from "../../../lib/shop";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
+import { toast } from "../../../lib/toast";
 
 export default function StoreSettingsPage() {
   usePageMeta("Store settings");
@@ -34,6 +35,7 @@ export default function StoreSettingsPage() {
     }).eq("id", true);
     setProblem(error ? "We couldn’t save that. Please check the amounts." : null);
     setSaved(!error);
+    toast(error ? { tone: "error", title: "Settings not saved", body: "Please check the amounts and try again." } : { tone: "success", title: "Store settings saved", body: "New orders use these settings straight away." });
   };
 
   return (

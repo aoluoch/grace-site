@@ -108,6 +108,17 @@ select id, 'super_admin' from auth.users where email = 'person@example.org';
 
 Colours, fonts and spacing are defined once, in `src/index.css`.
 
+## Sessions and sign-in
+
+- Everyone signed in is signed out after exactly 30 minutes without activity,
+  across all open tabs. A warning appears 2 minutes before. Coming back to a tab
+  left open longer also signs the person out (`SessionGuard`).
+- Staff are taken to `/admin` after signing in and must enter a code from an
+  authenticator app before the workspace opens.
+- Password reset links last 1 hour. Set this in Supabase → Authentication →
+  Email → "Email OTP expiration" (3600 seconds). The reset form only opens in a
+  tab that arrived from the emailed link.
+
 ## Database access
 
 Row-level security is on for every table. Staff roles live in

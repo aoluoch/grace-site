@@ -5,6 +5,7 @@ import { useLoad } from "../hooks/useLoad";
 import { rows } from "../lib/records";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
+import { toast } from "../lib/toast";
 
 export function WishlistButton({ productId, name }: { productId: string; name: string }) {
   const navigate = useNavigate();
@@ -19,12 +20,22 @@ export function WishlistButton({ productId, name }: { productId: string; name: s
   );
 
   const toggle = async () => {
-    if (!user) return navigate(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!user) {
+      toast({ tone: "info", title: "Sign in to save items", body: "Your wishlist is kept with your account." });
+      return navigate(`/login?next=${encodeURIComponent(pathname)}`);
+    }
     setBusy(true);
     await (saved.data
       ? supabase.from("wishlist").delete().eq("product_id", productId)
       : supabase.from("wishlist").insert({ product_id: productId }));
     setBusy(false);
+    toast({
+      id: `wish-${productId}`,
+      tone: "success",
+      title: saved.data ? "Removed from your wishlist" : "Saved to your wishlist",
+      body: name,
+      action: saved.data ? undefined : { label: "View wishlist", onClick: () => navigate("/wishlist") },
+    });
     saved.reload();
   };
 

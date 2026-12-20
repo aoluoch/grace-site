@@ -12,6 +12,7 @@ import { rows } from "../../lib/records";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
 import type { Address } from "../shop/Checkout";
+import { toast } from "../../lib/toast";
 
 export default function Addresses() {
   usePageMeta("Saved addresses");
@@ -33,6 +34,7 @@ export default function Addresses() {
     if (!error) {
       setAdding(false);
       addresses.reload();
+      toast({ tone: "success", title: "Address saved", body: "You can choose it at checkout." });
     }
   };
 
@@ -74,7 +76,10 @@ export default function Addresses() {
                 cell: (row) => (
                   <ConfirmButton label="Delete" title={`Delete “${row.label}”?`} confirmLabel="Delete address" onConfirm={async () => {
                     const { error } = await supabase.from("addresses").delete().eq("id", row.id);
-                    if (!error) addresses.reload();
+                    if (!error) {
+                      addresses.reload();
+                      toast({ tone: "success", title: "Address deleted" });
+                    }
                     return error ? "We couldn’t delete that. Please try again." : null;
                   }}>
                     Orders you already placed are not affected.

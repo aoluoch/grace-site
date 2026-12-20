@@ -18,6 +18,7 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import { addToCart } from "../../lib/cart";
 import { kes } from "../../lib/price";
 import { CATEGORIES, imageSrc, type Product, productBy, publishedProducts } from "../../lib/shop";
+import { toast } from "../../lib/toast";
 
 const unique = (values: (string | null)[]) => [...new Set(values.filter((value) => value !== null))];
 
@@ -45,7 +46,16 @@ function Buy({ product }: { product: Product }) {
     if (!variant) return;
     addToCart(variant.id, amount);
     if (then === "cart") navigate("/cart");
-    else setAdded(true);
+    else {
+      setAdded(true);
+      toast({
+        id: "cart",
+        tone: "success",
+        title: "Added to your cart",
+        body: `${product.name}${variant.size || variant.colour ? ` (${[variant.colour, variant.size].filter(Boolean).join(" / ")})` : ""} × ${amount}`,
+        action: { label: "View cart", onClick: () => navigate("/cart") },
+      });
+    }
   };
 
   return (

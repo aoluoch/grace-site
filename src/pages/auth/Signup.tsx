@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { AuthPage } from "../../components/AuthPage";
 import { FormProblem } from "../../components/Form";
+import { toast } from "../../lib/toast";
 import { SuccessCard } from "../../components/SuccessCard";
 import { Turnstile } from "../../components/Turnstile";
 import { Button, ButtonLink } from "../../components/ui/Button";
@@ -33,7 +34,10 @@ export default function Signup() {
           emailRedirectTo: `${window.location.origin}/account`,
         },
       }),
-    () => setSent(true),
+    () => {
+      setSent(true);
+      toast({ tone: "success", title: "Account created", body: "Open the link we emailed you to confirm your address, then sign in." });
+    },
   );
 
   if (status === "in") return <Navigate to="/account" replace />;

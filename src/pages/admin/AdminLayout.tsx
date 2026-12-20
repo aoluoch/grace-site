@@ -6,11 +6,10 @@ import { Logo } from "../../components/Logo";
 import { SystemState } from "../../components/SystemState";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Button, ButtonLink } from "../../components/ui/Button";
-import { useIdleSignOut } from "../../hooks/useIdleSignOut";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { rows } from "../../lib/records";
-import { useSession } from "../../lib/session";
+import { signOut, useSession } from "../../lib/session";
 import { type Role, ROLES, RolesContext, useCan } from "../../lib/staff";
 import { supabase } from "../../lib/supabase";
 import { TwoStep } from "./TwoStep";
@@ -82,11 +81,11 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
 function Workspace({ roles }: { roles: Role[] }) {
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
-  useIdleSignOut();
   return (
     <RolesContext value={roles}>
       <div className="min-h-screen bg-mist lg:grid lg:grid-cols-[224px_1fr]">
-        <aside className="bg-navy px-4 py-4 text-white lg:py-[22px]">
+        {/* The menu stays in place while the work area scrolls. */}
+        <aside className="bg-navy px-4 py-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:py-[22px]">
           <div className="flex items-center justify-between border-muted lg:mb-4 lg:border-b lg:pb-3.5">
             <Logo dark />
             <button
@@ -104,13 +103,13 @@ function Workspace({ roles }: { roles: Role[] }) {
           </div>
         </aside>
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-4 bg-white px-5 py-2.5 lg:px-7">
+          <div className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-line bg-white px-5 py-2.5 lg:px-7">
             <p className="text-[15px] leading-[22px] font-semibold">Administration</p>
             <div className="flex items-center gap-4">
               <p className="hidden text-xs text-muted sm:block">
                 {roles.map((role) => ROLES[role].label).join(", ")}
               </p>
-              <Button variant="text" onClick={() => supabase.auth.signOut({ scope: "local" })}>
+              <Button variant="text" onClick={() => signOut()}>
                 Sign out
               </Button>
             </div>

@@ -10,6 +10,9 @@ import { checkEmail, useAuthForm } from "../../hooks/useAuthForm";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { safeNext, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
+import { toast } from "../../lib/toast";
+import { IDLE_FLAG } from "../../components/SessionGuard";
+import { useState } from "react";
 import { Clock } from "lucide-react";
 
 export default function Login() {
@@ -18,21 +21,50 @@ export default function Login() {
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
   const { status } = useSession();
+  // While a new sign-in decides where to go, the "already signed in" redirect waits.
+  const [routing, setRouting] = useState(false);
+  // Read once, so the note does not come back on the next visit.
+  const [idle] = useState(() => {
+    const flagged = sessionStorage.getItem(IDLE_FLAG) === "1";
+    sessionStorage.removeItem(IDLE_FLAG);
+    return flagged || params.get("reason") === "idle";
+  });
   const form = useAuthForm(
     ({ email, password }) => ({
       ...checkEmail(email),
       ...(password ? {} : { password: "Enter your password." }),
     }),
-    ({ email, password }, captchaToken) =>
-      supabase.auth.signInWithPassword({
+    async ({ email, password }, captchaToken) => {
+      setRouting(true);
+      const result = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
         options: { captchaToken },
-      }),
-    () => navigate(next, { replace: true }),
+      });
+      if (result.error) setRouting(false);
+      return result;
+    },
+    async () => {
+      const { data } = await supabase.auth.getUser();
+      const user = data.user;
+      const roles = user
+        ? await supabase.from("staff_roles").select("role").eq("user_id", user.id)
+        : null;
+      const staff = (roles?.data?.length ?? 0) > 0;
+      // Staff go straight to their workspace, unless they were heading somewhere specific.
+      const destination = staff && next === "/account" ? "/admin" : next;
+      const name = String(user?.user_metadata.full_name ?? "").split(" ")[0];
+      toast({
+        id: "signed-in",
+        tone: "success",
+        title: name ? `Welcome back, ${name}` : "You are signed in",
+        body: destination.startsWith("/admin") ? "Enter the code from your authenticator app to open the staff workspace." : undefined,
+      });
+      navigate(destination, { replace: true });
+    },
   );
 
-  if (status === "in") return <Navigate to={next} replace />;
+  if (status === "in" && !routing) return <Navigate to={next} replace />;
 
   const staff = next.startsWith("/admin");
   return (
@@ -45,9 +77,9 @@ export default function Login() {
           : "Sign in for prayer, events, appointments and account services."
       }
     >
-      {params.get("reason") === "idle" && (
+      {idle && (
         <Notice icon={Clock} title="You were signed out">
-          We do this after a period without activity, to protect private records.
+          We sign you out after 30 minutes without activity, to keep your account safe. Sign in again to continue where you left off.
         </Notice>
       )}
       <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
