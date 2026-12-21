@@ -1,5 +1,5 @@
-import { Check, ImagePlus } from "lucide-react";
-import { type FormEvent, useRef, useState } from "react";
+import { Check, ImagePlus, X } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { FormProblem } from "../../../components/Form";
@@ -22,8 +22,12 @@ import { prepare, sizeLabel, uploadPhoto } from "../../../lib/productPhotos";
 import { toast } from "../../../lib/toast";
 
 const FAILED = "We couldn’t save that. Please check the details and try again.";
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-function Details({ product }: { product: Product | null }) {
+/** Photos chosen before a new product was saved, waiting to be uploaded to it. */
+const queued = new Map<string, { files: File[]; alt: string }>();
+
+function Details({ product, photos = [] }: { product: Product | null; photos?: File[] }) {
   const navigate = useNavigate();
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -51,7 +55,12 @@ function Details({ product }: { product: Product | null }) {
       .select("id")
       .single();
     if (error) return setProblem(FAILED);
-    toast({ tone: "success", title: "Product saved as a draft", body: "Now add photos and options below, then publish it." });
+    if (photos.length) queued.set(data.id, { files: photos, alt: name });
+    toast({
+      tone: "success",
+      title: "Product saved as a draft",
+      body: photos.length ? "Your photos are being compressed and saved. Add options below, then publish it." : "Now add photos and options below, then publish it.",
+    });
     navigate(`/admin/shop/products/${data.id}`, { replace: true });
   };
 
@@ -82,16 +91,60 @@ function Details({ product }: { product: Product | null }) {
   );
 }
 
+/** A drop area that also opens the file picker when clicked or activated by keyboard. */
+function Dropzone({ onFiles, busy }: { onFiles: (files: File[]) => void; busy: string | null }) {
+  const [dragging, setDragging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const take = (files: File[]) => {
+    if (picker.current) picker.current.value = "";
+    if (files.length) onFiles(files);
+  };
+  return (
+    <div
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        if (!busy) take([...event.dataTransfer.files]);
+      }}
+      onClick={(event) => {
+        if (!busy && event.target === event.currentTarget) picker.current?.click();
+      }}
+      className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-5 py-8 text-center transition-colors ${dragging ? "border-navy bg-ivory" : "border-line bg-white hover:border-slate"}`}
+    >
+      <ImagePlus size={32} aria-hidden="true" className="pointer-events-none text-muted" />
+      <p className="pointer-events-none text-sm font-semibold">Drag photos here, or choose them</p>
+      <p className="pointer-events-none text-xs text-muted">JPG, PNG or WebP. Large phone photos are fine.</p>
+      <input
+        ref={picker}
+        id="product-photos"
+        type="file"
+        multiple
+        accept={PHOTO_TYPES.join(",")}
+        className="sr-only"
+        onChange={(event) => take([...(event.target.files ?? [])])}
+        disabled={busy !== null}
+      />
+      <label htmlFor="product-photos" className={`inline-flex min-h-11 items-center rounded-[5px] bg-navy px-[18px] text-[13px] font-semibold text-white hover:bg-dark ${busy ? "pointer-events-none opacity-50" : ""}`}>
+        {busy ?? "Choose photos"}
+      </label>
+      <div aria-live="polite" className="sr-only">{busy}</div>
+    </div>
+  );
+}
+
 function Photos({ product, reload }: { product: Product; reload: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [alt, setAlt] = useState(product.name);
-  const picker = useRef<HTMLInputElement>(null);
 
-  const add = async (files: File[]) => {
+  const add = async (files: File[], description = alt) => {
     if (files.length === 0) return;
-    if (!alt.trim()) return setProblem("Describe the photos first, for people who can’t see them.");
+    if (!description.trim()) return setProblem("Describe the photos first, for people who can’t see them.");
     setProblem(null);
     let before = 0;
     let after = 0;
@@ -99,7 +152,7 @@ function Photos({ product, reload }: { product: Product; reload: () => void }) {
     for (const [index, file] of files.entries()) {
       setProgress(`Compressing and saving ${index + 1} of ${files.length}…`);
       try {
-        const result = await uploadPhoto(product.id, alt.trim(), await prepare(file));
+        const result = await uploadPhoto(product.id, description.trim(), await prepare(file));
         before += file.size;
         after += result.stored_bytes;
       } catch (error) {
@@ -107,7 +160,6 @@ function Photos({ product, reload }: { product: Product; reload: () => void }) {
       }
     }
     setProgress(null);
-    if (picker.current) picker.current.value = "";
     const saved = files.length - failed.length;
     if (saved > 0) {
       toast({
@@ -119,6 +171,15 @@ function Photos({ product, reload }: { product: Product; reload: () => void }) {
     }
     if (failed.length) setProblem(failed.join(" "));
   };
+
+  // Upload photos that were chosen while the product was being created.
+  useEffect(() => {
+    const waiting = queued.get(product.id);
+    if (!waiting) return;
+    queued.delete(product.id);
+    queueMicrotask(() => void add(waiting.files, waiting.alt));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per product
+  }, [product.id]);
 
   const makeFirst = async (id: string) => {
     const order = [id, ...product.images.map((image) => image.id).filter((other) => other !== id)];
@@ -169,51 +230,49 @@ function Photos({ product, reload }: { product: Product; reload: () => void }) {
         </ul>
       )}
       <TextField label="Describe the photos" value={alt} maxLength={200} onChange={(e) => setAlt(e.target.value)} hint="Read aloud to people who can’t see them. You can change each one afterwards." />
-      <div
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          void add([...event.dataTransfer.files]);
-        }}
-        className={`flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-5 py-8 text-center ${dragging ? "border-navy bg-ivory" : "border-line bg-white"}`}
-      >
-        <ImagePlus size={32} aria-hidden="true" className="text-muted" />
-        <p className="text-sm font-semibold">Drag photos here, or choose them</p>
-        <p className="text-xs text-muted">JPG, PNG or WebP. Large phone photos are fine.</p>
-        <input
-          ref={picker}
-          id="product-photos"
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          onChange={(event) => void add([...(event.target.files ?? [])])}
-          disabled={progress !== null}
-        />
-        <label htmlFor="product-photos" className={`inline-flex min-h-11 items-center rounded-[5px] bg-navy px-[18px] text-[13px] font-semibold text-white hover:bg-dark ${progress ? "pointer-events-none opacity-50" : ""}`}>
-          {progress ?? "Choose photos"}
-        </label>
-      </div>
-      <div aria-live="polite" className="sr-only">{progress}</div>
+      <Dropzone onFiles={(files) => void add(files)} busy={progress} />
       <FormProblem message={problem} />
     </Panel>
   );
 }
 
-/** Shown before the product exists, so it is clear where photos go. */
-function PhotosLater() {
+/** Lets photos be chosen before the product exists; they upload once it is saved. */
+interface Chosen { file: File; url: string }
+
+function NewPhotos({ files, onChange }: { files: Chosen[]; onChange: (files: Chosen[]) => void }) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const add = (chosen: File[]) => {
+    const usable = chosen.filter((file) => PHOTO_TYPES.includes(file.type)).slice(0, Math.max(0, 20 - files.length));
+    setProblem(usable.length < chosen.length ? "Some files were skipped. Use up to 20 JPG, PNG or WebP photos." : null);
+    onChange([...files, ...usable.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  };
+  const remove = (index: number) => {
+    URL.revokeObjectURL(files[index].url);
+    onChange(files.filter((_, other) => other !== index));
+  };
   return (
     <Panel title="2. Photos">
-      <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line px-5 py-8 text-center">
-        <ImagePlus size={32} aria-hidden="true" className="text-muted" />
-        <p className="text-sm font-semibold">Save the details above first</p>
-        <p className="text-xs text-muted">Then you can add photos here. They are compressed automatically.</p>
-      </div>
+      <p className="text-sm leading-[21px] text-muted">
+        Choose photos now. They are compressed and saved when you press “Save and continue” above.
+        The first one becomes the main photo.
+      </p>
+      {files.length > 0 && (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+          {files.map(({ file, url }, index) => (
+            <li key={url} className="flex flex-col gap-2 rounded-lg border border-line p-2.5">
+              <img src={url} alt="" className="aspect-square w-full rounded-md bg-mist object-contain" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-xs text-muted">{index === 0 ? "Main photo" : `${sizeLabel(file.size)}`}</span>
+                <Button variant="text" onClick={() => remove(index)}>
+                  <X size={14} aria-hidden="true" /> Remove<span className="sr-only"> {file.name}</span>
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Dropzone onFiles={add} busy={null} />
+      <FormProblem message={problem} />
     </Panel>
   );
 }
@@ -461,18 +520,24 @@ function Variants({ product, reload }: { product: Product; reload: () => void })
   );
 }
 
+/** A fresh editor for each product, so photos picked for one never carry over to the next. */
 export default function ProductEditor() {
   const { id = "new" } = useParams();
+  return <Editor key={id} id={id} />;
+}
+
+function Editor({ id }: { id: string }) {
   const navigate = useNavigate();
   usePageMeta("Edit product");
   const product = useLoad(`admin-product:${id}`, async () => ({ data: id === "new" ? null : await productBy("id", id) }));
+  const [newPhotos, setNewPhotos] = useState<Chosen[]>([]);
   return (
     <Loaded state={product} what="this product">
       {({ data }) => (
         <>
-          <WorkspaceHeading title={data ? data.name : "Add product"} intro={data ? "Add photos and options, then publish." : "Start with the details. Photos and stock come next."} action={<ButtonLink to="/admin/shop/products" variant="outline">All products</ButtonLink>} />
-          <Details key={`${data?.id}:${data?.variants.length}`} product={data} />
-          {!data && <PhotosLater />}
+          <WorkspaceHeading title={data ? data.name : "Add product"} intro={data ? "Add photos and options, then publish." : "Add the details and photos, then save. Sizes, colours and stock come next."} action={<ButtonLink to="/admin/shop/products" variant="outline">All products</ButtonLink>} />
+          <Details key={`${data?.id}:${data?.variants.length}`} product={data} photos={newPhotos.map(({ file }) => file)} />
+          {!data && <NewPhotos files={newPhotos} onChange={setNewPhotos} />}
           {data && (
             <>
               <Photos product={data} reload={product.reload} />

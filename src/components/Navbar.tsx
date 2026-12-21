@@ -1,36 +1,15 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  ArrowRight,
-  Book,
-  Calendar,
-  Heart,
-  HeartHandshake,
-  Home,
-  type LucideIcon,
-  Menu,
-  Play,
-  Search,
-  ShoppingBag,
-  User,
-  X,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { ArrowRight, ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../lib/cart";
 import { YOUTUBE_CHANNEL } from "../lib/siteContent";
+import { HOME_LINK, inGroup, LEGAL_LINKS, SITE_MAP, type SiteGroup } from "../lib/siteMap";
 import { Logo } from "./Logo";
 import { ButtonLink } from "./ui/Button";
 
-const links: { label: string; to: string; icon: LucideIcon }[] = [
-  { label: "Home", to: "/", icon: Home },
-  { label: "About Us", to: "/about", icon: Book },
-  { label: "Ministries", to: "/ministries", icon: Heart },
-  { label: "Watch & Listen", to: "/sermons", icon: Play },
-  { label: "Events", to: "/events", icon: Calendar },
-  { label: "Prayer Centre", to: "/prayer", icon: Heart },
-  { label: "Professional Help", to: "/professional-help", icon: HeartHandshake },
-  { label: "GAM Shop", to: "/shop", icon: ShoppingBag },
-];
+/** The Give button has its own place in the header, so it is not repeated in the menu bar. */
+const MENU_GROUPS = SITE_MAP.filter(({ to }) => to !== "/giving");
 
 const iconButton =
   "flex size-11 items-center justify-center rounded-[5px] transition-colors hover:bg-mist";
@@ -56,6 +35,9 @@ function CartLink() {
 function MobileMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { pathname } = useLocation();
+  const row = (current: boolean) =>
+    `flex min-h-11 items-center gap-3 rounded-[5px] px-2 text-[15px] ${current ? "bg-mist font-bold" : "font-medium hover:bg-mist"}`;
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className={`${iconButton} xl:hidden`} aria-label="Open menu">
@@ -64,7 +46,7 @@ function MobileMenu() {
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-50 overflow-y-auto bg-ivory px-5 py-4 text-navy"
+          className="fixed inset-0 z-50 overflow-y-auto bg-ivory px-5 pt-4 pb-10 text-navy"
         >
           <div className="flex items-center justify-between">
             <Dialog.Title className="label-caps text-muted">Grace Arena / Menu</Dialog.Title>
@@ -72,25 +54,176 @@ function MobileMenu() {
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <nav aria-label="Main" className="mt-2 flex flex-col">
-            {[...links, { label: "My account", to: "/account", icon: User }, { label: "Give", to: "/giving", icon: Heart }].map(
-              ({ label, to, icon: Icon }) => (
+          <nav aria-label="Main" className="mt-2 flex flex-col gap-5">
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: HOME_LINK.label, to: HOME_LINK.to, icon: HOME_LINK.icon },
+                { label: "My account", to: "/account", icon: User },
+                { label: "Search", to: "/search", icon: Search },
+              ].map(({ label, to, icon: Icon }) => (
                 <Link
                   key={to}
                   to={to}
                   onClick={close}
-                  className="flex min-h-14 items-center gap-3 border-b border-line text-base font-semibold"
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border border-line bg-white text-[13px] font-semibold"
                 >
                   <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
-                  <span className="flex-1">{label}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
+                  {label}
                 </Link>
-              ),
-            )}
+              ))}
+            </div>
+            <div className="flex flex-col">
+              {SITE_MAP.map((group) => (
+                <details key={group.to} open={inGroup(group, pathname)} className="group border-b border-line">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                    <group.icon size={20} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="flex-1">{group.label}</span>
+                    <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                  </summary>
+                  <ul className="grid pb-3 pl-8 sm:grid-cols-2">
+                    {group.links.map(({ label, to }) => (
+                      <li key={to}>
+                        <Link to={to} onClick={close} aria-current={pathname === to ? "page" : undefined} className={row(pathname === to)}>
+                          <span className="flex-1">{label}</span>
+                          <ArrowRight size={15} aria-hidden="true" className="text-muted" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-[13px] text-muted">
+              {LEGAL_LINKS.filter(({ to }) => to !== "/search").map(({ label, to }) => (
+                <li key={to}><Link to={to} onClick={close} className="underline-offset-4 hover:underline">{label}</Link></li>
+              ))}
+            </ul>
           </nav>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** One heading in the desktop menu bar, opening a panel of its pages. */
+function MenuGroup({ group, open, onOpen, onClose }: { group: SiteGroup; open: boolean; onOpen: () => void; onClose: () => void }) {
+  const { pathname } = useLocation();
+  const panelId = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const leaving = useRef<number | undefined>(undefined);
+  const current = inGroup(group, pathname);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!wrapper.current?.contains(event.target as Node)) onClose();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, onClose]);
+
+  const hoverable = () => window.matchMedia("(hover: hover)").matches;
+
+  return (
+    <div
+      ref={wrapper}
+      className="relative"
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse" || !hoverable()) return;
+        window.clearTimeout(leaving.current);
+        onOpen();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "mouse") return;
+        leaving.current = window.setTimeout(onClose, 180);
+      }}
+      onBlur={(event) => {
+        if (!wrapper.current?.contains(event.relatedTarget as Node)) onClose();
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => (open ? onClose() : onOpen())}
+        className={`flex items-center gap-1 py-3 text-[13px] leading-[19px] font-semibold whitespace-nowrap underline-offset-8 hover:underline ${
+          current ? "underline decoration-gold decoration-2" : ""
+        }`}
+      >
+        {group.label}
+        <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <div
+        id={panelId}
+        hidden={!open}
+        className="absolute top-full left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 pt-2"
+      >
+        <ul className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-white p-2 shadow-[0_12px_32px_rgba(20,36,60,0.14)]">
+          {group.links.map(({ label, to, note }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex flex-col gap-0.5 rounded-[5px] px-3 py-2.5 hover:bg-mist focus-visible:bg-mist ${isActive ? "bg-mist" : ""}`
+                }
+              >
+                <span className="text-[13px] leading-[19px] font-bold">{label}</span>
+                {note && <span className="text-xs leading-[17px] text-muted">{note}</span>}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function DesktopMenu() {
+  const [open, setOpen] = useState<string | null>(null);
+  const { pathname } = useLocation();
+  const [shownFor, setShownFor] = useState(pathname);
+  // Close any open panel when the page changes.
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    setOpen(null);
+  }
+  return (
+    <nav aria-label="Main" className="hidden items-center gap-4 xl:flex 2xl:gap-[23px]">
+      <NavLink
+        to="/"
+        end
+        className={({ isActive }) =>
+          `py-3 text-[13px] leading-[19px] font-semibold whitespace-nowrap underline-offset-8 hover:underline ${
+            isActive ? "underline decoration-gold decoration-2" : ""
+          }`
+        }
+      >
+        {HOME_LINK.label}
+      </NavLink>
+      {MENU_GROUPS.map((group) => (
+        <MenuGroup
+          key={group.to}
+          group={group}
+          open={open === group.to}
+          onOpen={() => setOpen(group.to)}
+          onClose={() => setOpen((value) => (value === group.to ? null : value))}
+        />
+      ))}
+    </nav>
   );
 }
 
@@ -134,22 +267,7 @@ export function Navbar() {
       <header ref={header} className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex items-center justify-between gap-4 py-2.5">
           <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-4 xl:flex 2xl:gap-[23px]">
-            {links.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
-                className={({ isActive }) =>
-                  `py-3 text-[13px] leading-[19px] font-semibold whitespace-nowrap underline-offset-8 hover:underline ${
-                    isActive ? "underline decoration-gold decoration-2" : ""
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <DesktopMenu />
           <div className="flex items-center gap-0.5">
             <Link to="/search" className={iconButton} aria-label="Search">
               <Search size={20} aria-hidden="true" />
