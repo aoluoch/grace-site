@@ -11,13 +11,17 @@ type State =
 let state: State = { status: "loading", session: null };
 const listeners = new Set<() => void>();
 
-const RECOVERY = "grace-recovery";
-/** How long a reset link keeps the password form open after it is used. */
-export const RESET_WINDOW_MS = 60 * 60 * 1000;
+/** Set when an older reset email signed someone in; the reset page explains. */
+export const OLD_RESET_LINK = "grace-old-reset-link";
 
 supabase.auth.onAuthStateChange((event, session) => {
-  // Remembers that this tab arrived from a password reset email.
-  if (event === "PASSWORD_RECOVERY") sessionStorage.setItem(RECOVERY, String(Date.now()));
+  // Reset emails must not sign anyone in. Links from older emails still do,
+  // so that session is ended at once.
+  if (event === "PASSWORD_RECOVERY") {
+    sessionStorage.setItem(OLD_RESET_LINK, "1");
+    void supabase.auth.signOut({ scope: "local" });
+    return;
+  }
   state = session ? { status: "in", session } : { status: "out", session: null };
   listeners.forEach((notify) => notify());
 });
@@ -34,13 +38,6 @@ export const useSession = (): State => useSyncExternalStore(subscribe, () => sta
 export function safeNext(value: string | null, fallback = "/account"): string {
   return value && /^\/(?![/\\])/.test(value) ? value : fallback;
 }
-
-/** True when this tab opened a reset link within the last hour. */
-export function cameFromResetLink(): boolean {
-  const at = Number(sessionStorage.getItem(RECOVERY));
-  return at > 0 && Date.now() - at < RESET_WINDOW_MS;
-}
-export const forgetResetLink = () => sessionStorage.removeItem(RECOVERY);
 
 /** Signs out and says so. "everywhere" also ends sessions on other devices. */
 export async function signOut(

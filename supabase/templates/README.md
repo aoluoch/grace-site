@@ -53,6 +53,13 @@ every Auth setting in that file, not only the emails.
 
 ## Safety choices
 
+- The reset email links to the site's own `/reset-password` page with a
+  one-time token (`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`),
+  not to Supabase's sign-in link. Opening it signs nobody in, mail scanners
+  can't use it up, and the token is only checked when the new password is
+  saved. `/reset-password` (for example `http://localhost:5173/**` and the live
+  address) must be listed under Authentication → URL Configuration → Redirect URLs.
+
 - No member names: anyone can sign up with any name and any address, and
   Supabase inserts values without escaping them, so a name could carry a fake
   link into a genuine email.

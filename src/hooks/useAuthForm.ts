@@ -15,6 +15,8 @@ const MESSAGES: Record<string, string> = {
   session_not_found: "This link has expired. Please request a new one.",
   reauthentication_needed: "For your security, open a new reset link and try again.",
   mfa_verification_failed: "That security code didn’t work. Codes change every 30 seconds, so wait for the next one and try again.",
+  mfa_code_required: "Your account uses two-step sign-in. Enter the code from your authenticator app to finish.",
+  otp_expired: "This reset link has expired or was already used. Please request a new one.",
   insufficient_aal: "Your account uses two-step sign-in. Enter the code from your authenticator app as well.",
 };
 

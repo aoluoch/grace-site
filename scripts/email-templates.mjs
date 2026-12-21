@@ -148,6 +148,14 @@ function layout({ title, preheader, eyebrow, heading, body, reason }) {
 `;
 }
 
+/**
+ * The reset link opens the site's own page with the one-time token, rather
+ * than Supabase's sign-in link. Nobody is signed in by opening it, and mail
+ * scanners that open links cannot use it up. RedirectTo is the page the site
+ * asked for (/reset-password), or the Site URL if that address isn't allowed.
+ */
+const RESET_LINK = "{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery";
+
 const ACCOUNT = "You received this email because of activity on your Grace Arena account. We never ask for your password by email or phone.";
 
 /**
@@ -240,9 +248,9 @@ const TEMPLATES = [
     body: [
       p(greeting),
       p("We received a request to reset the password for your Grace Arena account. Use the button below to choose a new one."),
-      button("{{ .ConfirmationURL }}", "Choose a new password"),
-      p("Open the link on the device where you want to sign in. For your safety, the new-password page only opens from this email."),
-      fallback("{{ .ConfirmationURL }}"),
+      button(RESET_LINK, "Choose a new password"),
+      p("Opening the link does not sign you in. You choose your new password on the page it opens, and every device is signed out afterwards."),
+      fallback(RESET_LINK),
       small("This link works once and expires in 1 hour. If you didn't ask to reset your password, you can ignore this email. Your password stays the same."),
     ].join(""),
   },
@@ -343,6 +351,8 @@ figcaption{padding:12px 16px;font-size:13px;border-bottom:1px solid ${LINE}}ifra
 ${TEMPLATES.map((template) => `<figure><figcaption><strong>${template.subject.replace("{{ .Token }}", "123456")}</strong><br>${fileOf(template)}</figcaption><iframe title="${template.title}" srcdoc="${layout(template)
   .replace(/\{\{ \.SiteURL \}\}/g, "https://gracearenakenya.org")
   .replace(/\{\{ \.ConfirmationURL \}\}/g, "https://gracearenakenya.org/account")
+  .replace(/\{\{ \.RedirectTo \}\}/g, "https://gracearenakenya.org/reset-password")
+  .replace(/\{\{ \.TokenHash \}\}/g, "pkce_0a1b2c3d")
   .replace(/\{\{ \.Token \}\}/g, "123456")
   .replace(/\{\{ \.NewEmail \}\}/g, "mary.new@example.com")
   .replace(/\{\{ \.OldEmail \}\}/g, "mary.old@example.com")
