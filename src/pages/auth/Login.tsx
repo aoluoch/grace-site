@@ -85,7 +85,7 @@ export default function Login() {
       <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
         <TextField label="Email address" type="email" autoComplete="email" placeholder="name@example.com" {...form.field("email")} />
         <PasswordField label="Password" autoComplete="current-password" placeholder="Enter password" {...form.field("password")} />
-        <Turnstile {...form.turnstile} />
+        <Turnstile action="login" {...form.turnstile} />
         <FormProblem message={form.message} />
         <div>
           <Button type="submit" icon={ArrowRight} disabled={form.pending}>

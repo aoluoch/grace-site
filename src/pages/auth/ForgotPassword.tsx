@@ -41,7 +41,7 @@ export default function ForgotPassword() {
     <AuthPage title="Reset your password." intro="We’ll send a reset link if an account matches your email.">
       <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
         <TextField label="Email address" type="email" autoComplete="email" placeholder="name@example.com" {...form.field("email")} />
-        <Turnstile {...form.turnstile} />
+        <Turnstile action="forgot_password" {...form.turnstile} />
         <FormProblem message={form.message} />
         <div>
           <Button type="submit" icon={ArrowRight} disabled={form.pending}>

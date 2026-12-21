@@ -84,7 +84,7 @@ export default function GiveOnline() {
           <Notice icon={Heart} title={`${FUNDS[gift.fund]} · ${kes(gift.amount)}`}>
             One-time gift from {gift.name}. Your receipt goes to {gift.email}.
           </Notice>
-          <Turnstile attempt={attempt} onToken={setToken} />
+          <Turnstile action="gift" attempt={attempt} onToken={setToken} />
           <FormProblem message={message} />
           <div className="flex flex-wrap gap-2">
             <Button onClick={pay} icon={Lock} disabled={pending}>{pending ? "Opening Paystack…" : `Give ${kes(gift.amount)}`}</Button>

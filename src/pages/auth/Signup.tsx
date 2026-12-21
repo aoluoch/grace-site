@@ -75,7 +75,7 @@ export default function Signup() {
             </>
           }
         />
-        <Turnstile {...form.turnstile} />
+        <Turnstile action="signup" {...form.turnstile} />
         <FormProblem message={form.message} />
         {form.code === "user_already_exists" && (
           <div className="flex flex-wrap gap-2">

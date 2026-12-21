@@ -12,6 +12,11 @@ declare global {
   }
 }
 
+/** One name per protected form, matched by the server that checks the token. */
+export type TurnstileAction =
+  | "login" | "signup" | "forgot_password" | "gift" | "order"
+  | "prayer" | "counselling" | "testimony" | "membership" | "visit" | "event" | "newsletter";
+
 let script: Promise<void> | null = null;
 
 function loadScript(): Promise<void> {
@@ -34,9 +39,12 @@ function loadScript(): Promise<void> {
  * submission to get a fresh one. Shows nothing until a site key is configured.
  */
 export function Turnstile({
+  action,
   attempt,
   onToken,
 }: {
+  /** Which form this is. The server only accepts a token made for the same form. */
+  action: TurnstileAction;
   attempt: number;
   onToken: (token: string | null) => void;
 }) {
@@ -55,8 +63,12 @@ export function Turnstile({
         if (!active || !holder.current || !window.turnstile) return;
         widget = window.turnstile.render(holder.current, {
           sitekey: TURNSTILE_SITE_KEY,
+          action,
+          // The site is always light, whatever the device's setting.
+          theme: "light",
           callback: (token: string) => report.current(token),
           "expired-callback": () => report.current(null),
+          "error-callback": () => report.current(null),
         });
       })
       .catch(() => report.current(null));
@@ -64,7 +76,7 @@ export function Turnstile({
       active = false;
       if (widget) window.turnstile?.remove(widget);
     };
-  }, [attempt]);
+  }, [attempt, action]);
 
   return TURNSTILE_SITE_KEY ? <div ref={holder} className="min-h-[65px]" /> : null;
 }

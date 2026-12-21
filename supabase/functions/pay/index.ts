@@ -203,7 +203,7 @@ Deno.serve(async (req) => {
     if (!(await withinLimit(admin, `${visitor}:pay`, 30, 3600))) {
       return problem(429, "Too many attempts. Please wait a while and try again.");
     }
-    if (!(await passesBotCheck(body.turnstile, ip))) {
+    if (!(await passesBotCheck(body.turnstile, ip, body.action))) {
       return problem(403, "We could not confirm you are a person. Please try again.");
     }
 

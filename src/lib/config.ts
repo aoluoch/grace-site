@@ -7,4 +7,4 @@ export const SUPABASE_URL = "https://avzelvtxavhuhoudpxjk.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_g1q8rJncKT7FdAtqcoep8Q_v20zOXHG";
 
 /** Cloudflare Turnstile site key. The bot check appears once this is set. */
-export const TURNSTILE_SITE_KEY = "";
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAG7QAU3jyf0w4NXA";

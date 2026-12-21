@@ -76,7 +76,7 @@ export function PublicForm({
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <Turnstile attempt={attempt} onToken={setToken} />
+      <Turnstile action={form} attempt={attempt} onToken={setToken} />
       <FormProblem message={message} />
       <div>
         <Button type="submit" icon={ArrowRight} disabled={pending}>

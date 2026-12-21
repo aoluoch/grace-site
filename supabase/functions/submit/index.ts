@@ -58,19 +58,43 @@ async function withinLimit(key: string, limit: number, seconds: number): Promise
   return data === true;
 }
 
-async function passesBotCheck(token: unknown, ip: string): Promise<boolean> {
+/**
+ * Cloudflare Turnstile. A token counts only if Cloudflare confirms it, it was
+ * made for this form (`action`) and on one of our own sites (`hostname`).
+ * Set TURNSTILE_HOSTNAMES (comma-separated) to change the sites, for example
+ * to add "localhost" while testing.
+ */
+const HOSTNAMES = (Deno.env.get("TURNSTILE_HOSTNAMES") ?? "gracearenakenya.org,www.gracearenakenya.org")
+  .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+
+async function passesBotCheck(token: unknown, ip: string, action: string): Promise<boolean> {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
   if (!secret) {
     console.warn("TURNSTILE_SECRET_KEY is not set: bot check skipped");
     return true;
   }
   if (typeof token !== "string" || !token || token.length > 2048) return false;
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-    signal: AbortSignal.timeout(8000),
-  });
-  return (await response.json()).success === true;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return false;
+    const result = await response.json();
+    const ok = result.success === true && result.action === action &&
+      HOSTNAMES.includes(String(result.hostname ?? "").toLowerCase());
+    if (!ok) {
+      // Only Cloudflare's reasons, never the token or the visitor.
+      console.warn("bot check refused:", JSON.stringify({
+        success: result.success, action_matches: result.action === action,
+        hostname: result.hostname, codes: result["error-codes"],
+      }));
+    }
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 /** The signed-in member, if a valid session came with the request. */
@@ -170,7 +194,7 @@ Deno.serve(async (req) => {
     if (!allowed) {
       return problem(429, "Too many requests. Please wait a while and try again.");
     }
-    if (!(await passesBotCheck(body.token, ip))) {
+    if (!(await passesBotCheck(body.token, ip, form))) {
       return problem(403, "We could not confirm you are a person. Please try again.");
     }
 

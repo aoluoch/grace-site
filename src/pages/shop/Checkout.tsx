@@ -129,7 +129,7 @@ export default function Checkout() {
                   {String(details.address)}, {String(details.city)}, {String(details.county)}
                 </p>
               </div>
-              <Turnstile attempt={attempt} onToken={setToken} />
+              <Turnstile action="order" attempt={attempt} onToken={setToken} />
               <FormProblem message={message} />
               <div className="flex flex-wrap gap-2">
                 <Button onClick={pay} icon={Lock} disabled={pending}>{pending ? "Opening Paystack…" : `Pay ${kes(total)}`}</Button>
