@@ -58,7 +58,7 @@ export default function Payment() {
       <SuccessCard
         eyebrow="Checkout"
         title="Order confirmed"
-        body={`We received ${kes(result.amount)} for ${(result.items ?? []).map(({ name, quantity }) => `${name} × ${quantity}`).join(", ")}. Paystack has emailed your receipt.`}
+        body={`We received ${kes(result.amount)} for ${(result.items ?? []).map(({ name, quantity }) => `${name} × ${quantity}`).join(", ")}. We’ve emailed your order confirmation, and we’ll email again when it’s on its way.`}
         action={member ? { label: "Track order", to: "/account/orders" } : { label: "Continue shopping", to: "/shop" }}
         reference={result.reference}
       />
@@ -66,7 +66,7 @@ export default function Payment() {
       <SuccessCard
         eyebrow="Giving"
         title="Thank you for giving."
-        body={`We received your gift of ${kes(result.amount)} to ${FUNDS[result.fund as keyof typeof FUNDS]}. Paystack has emailed your receipt.`}
+        body={`We received your gift of ${kes(result.amount)} to ${FUNDS[result.fund as keyof typeof FUNDS]}. We’ve emailed your receipt.`}
         action={member ? { label: "Giving history", to: "/account/giving" } : { label: "Back to giving", to: "/giving" }}
         reference={result.reference}
       />
@@ -81,7 +81,7 @@ export default function Payment() {
       : result === "slow"
         ? { title: "Still waiting for confirmation.", intro: "If you paid, we will record it as soon as Paystack confirms it. You do not need to pay again." }
         : result === "unknown"
-          ? { title: "We can’t show this payment here.", intro: "It was started on another device or browser. Check your email for Paystack’s receipt, or your account." }
+          ? { title: "We can’t show this payment here.", intro: "It was started on another device or browser. Check your email for our confirmation, or your account." }
           : result.status === "review"
             ? { title: "Your payment needs a quick check.", intro: "We received a payment that does not match the amount due. Our team will look at it and contact you." }
             : result.status === "refunded"

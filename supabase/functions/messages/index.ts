@@ -3,12 +3,15 @@
  * POST /messages             { action: "test", campaign }                communications staff
  * POST /messages/unsubscribe?t=TOKEN                                     one-click, from mail apps
  * POST /messages/run                                                     the database timer only
+ * POST /messages/outbox                                                  the database only: receipts and confirmations
  *
- * Secrets: RESEND_API_KEY, EMAIL_FROM (optional). Without the key, campaigns wait.
+ * Secrets: RESEND_API_KEY, EMAIL_FROM (optional), SITE_URL (optional).
+ * Without the key, campaigns and receipts wait in the queue and go once it is added.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { emailHtml, emailText, unsubscribePage } from "./compose.ts";
-import { type Email, type Outcome, sendEmails } from "./providers.ts";
+import { type Email, type Outcome, sendEmail, sendEmails } from "./providers.ts";
+import { render } from "./transactional.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const secretKey: string =
@@ -36,6 +39,47 @@ const reply = (status: number, body: unknown) => new Response(JSON.stringify(bod
 const problem = (status: number, message: string) => reply(status, { error: message });
 
 const resendKey = () => Deno.env.get("RESEND_API_KEY")?.trim();
+/** Where links in receipts point. Set SITE_URL while testing on another address. */
+const SITE_URL = (Deno.env.get("SITE_URL")?.trim() || "https://gracearenakenya.org").replace(/\/+$/, "");
+
+interface Queued { id: number; kind: string; address: string; payload: Record<string, unknown>; token: string | null }
+
+/** Sends queued receipts and confirmations for up to 40 seconds. */
+async function outbox(): Promise<Response> {
+  const key = resendKey();
+  if (!key) {
+    console.warn("RESEND_API_KEY is not set; emails stay queued");
+    return reply(503, { waiting: true });
+  }
+  const until = Date.now() + 40_000;
+  let sent = 0;
+  let failed = 0;
+  while (Date.now() < until) {
+    const batch = await rpc<Queued[]>("claim_emails", { p_limit: 10 });
+    if (!batch?.length) break;
+    const results = await Promise.all(batch.map(async (item) => {
+      const unsubscribe = item.token ? unsubscribePage(item.token) : undefined;
+      const message = render(item.kind, item.payload ?? {}, SITE_URL, unsubscribe);
+      if (!message) return { id: item.id, ok: false, permanent: true, error: `Unknown email kind: ${item.kind}` };
+      const outcome = await sendEmail(key, FROM, REPLY_TO, {
+        to: item.address,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+        ...(item.token
+          ? { headers: { "List-Unsubscribe": `<${oneClick(item.token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
+          : {}),
+      }, `outbox-${item.id}`);
+      return { id: item.id, ...outcome };
+    }));
+    await rpc("email_results", { p_results: results });
+    sent += results.filter((result) => result.ok).length;
+    failed += results.filter((result) => !result.ok).length;
+    // Addresses are never logged, only counts and the provider's reason.
+    results.filter((result) => !result.ok).forEach((result) => console.error("email not sent:", result.error));
+  }
+  return reply(200, { sent, failed });
+}
 
 const oneClick = (token: string) => `${URL_BASE}/functions/v1/messages/unsubscribe?t=${token}`;
 
@@ -151,9 +195,10 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
 
   try {
-    if (url.pathname.endsWith("/run")) {
+    if (url.pathname.endsWith("/run") || url.pathname.endsWith("/outbox")) {
       const ok = await rpc<boolean>("check_cron_secret", { p_secret: req.headers.get("x-cron-secret") ?? "" });
-      return ok ? await run() : problem(401, "Not allowed");
+      if (!ok) return problem(401, "Not allowed");
+      return url.pathname.endsWith("/outbox") ? await outbox() : await run();
     }
 
     if (!(await withinLimit(req))) return problem(429, "Too many requests. Please wait a while.");

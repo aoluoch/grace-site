@@ -18,6 +18,7 @@ const MAX_BYTES = 64 * 1024;
 const SITES = [
   "https://gracearenakenya.org",
   "https://www.gracearenakenya.org",
+  "http://localhost:5173",
   "http://localhost:4174",
   "http://localhost:5174",
 ];

@@ -42,3 +42,36 @@ export async function sendEmails(
     return id ? { ok: true, provider_id: String(id) } : { ok: false, error: "No id returned" };
   });
 }
+
+/**
+ * One email. The idempotency key makes Resend send it only once, even if the
+ * same email is retried. "permanent" means retrying would not help.
+ */
+export async function sendEmail(
+  key: string,
+  from: string,
+  replyTo: string,
+  email: Email,
+  idempotencyKey: string,
+): Promise<Outcome & { permanent: boolean }> {
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({ from, reply_to: replyTo, ...email }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json().catch(() => null);
+    if (response.ok && result?.id) return { ok: true, provider_id: String(result.id), permanent: false };
+    const error = `Email provider: ${response.status} ${String(result?.message ?? "").slice(0, 160)}`.trim();
+    // A bad address or a refused sender won't change by trying again. Limits and outages may.
+    const permanent = response.status === 422 || response.status === 400;
+    return { ok: false, error, permanent };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message.slice(0, 160) : "network error", permanent: false };
+  }
+}
