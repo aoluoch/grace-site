@@ -1,5 +1,4 @@
-import type { AuthError } from "@supabase/supabase-js";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { focusFirstError } from "../lib/focus";
 import { TURNSTILE_SITE_KEY } from "../lib/config";
 import { type Errors, readForm } from "../lib/submit";
@@ -17,13 +16,15 @@ const MESSAGES: Record<string, string> = {
   mfa_verification_failed: "That security code didn’t work. Codes change every 30 seconds, so wait for the next one and try again.",
   mfa_code_required: "Your account uses two-step sign-in. Enter the code from your authenticator app to finish.",
   otp_expired: "This reset link has expired or was already used. Please request a new one.",
+  user_already_exists: "An account with this email already exists. Sign in instead, or reset your password if you’ve forgotten it.",
+  email_exists: "An account with this email already exists. Sign in instead, or reset your password if you’ve forgotten it.",
   insufficient_aal: "Your account uses two-step sign-in. Enter the code from your authenticator app as well.",
 };
 
 /** Shared behaviour for the sign-in, sign-up and password forms. */
 export function useAuthForm(
   check: (values: Record<string, string>) => Errors,
-  send: (values: Record<string, string>, token?: string) => Promise<{ error: AuthError | null }>,
+  send: (values: Record<string, string>, token?: string) => Promise<{ error: { code?: string } | null }>,
   onDone: (values: Record<string, string>) => void | Promise<void>,
 ) {
   const [errors, setErrors] = useState<Errors>({});
@@ -31,9 +32,13 @@ export function useAuthForm(
   const [pending, setPending] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [code, setCode] = useState<string | null>(null);
+  // Blocks a second submit before the first one finishes, such as from a double click.
+  const busy = useRef(false);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy.current) return;
     const form = event.currentTarget;
     const values = Object.fromEntries(
       Object.entries(readForm(form)).map(([name, value]) => [name, String(value)]),
@@ -41,6 +46,7 @@ export function useAuthForm(
     const found = check(values);
     setErrors(found);
     setMessage(null);
+    setCode(null);
     if (Object.keys(found).length > 0) {
       focusFirstError(form);
       return;
@@ -49,10 +55,13 @@ export function useAuthForm(
       setMessage("Please wait for the security check to finish.");
       return;
     }
+    busy.current = true;
     setPending(true);
-    const { error } = await send(values, token ?? undefined);
+    const { error } = await send(values, token ?? undefined).catch(() => ({ error: { code: "network" } }));
     setPending(false);
+    busy.current = false;
     if (error) {
+      setCode(error.code ?? null);
       setMessage(MESSAGES[error.code ?? ""] ?? "Something went wrong. Please try again.");
       setToken(null);
       setAttempt((value) => value + 1);
@@ -64,6 +73,8 @@ export function useAuthForm(
   return {
     onSubmit,
     message,
+    /** The code of the last error, to offer the right next step. */
+    code,
     pending,
     turnstile: { attempt, onToken: setToken },
     field: (name: string) => ({ name, error: errors[name] }),

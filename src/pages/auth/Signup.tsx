@@ -11,6 +11,7 @@ import { Checkbox, PasswordField, TextField } from "../../components/ui/Field";
 import { checkEmail, checkNewPassword, useAuthForm } from "../../hooks/useAuthForm";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useSession } from "../../lib/session";
+import { alreadyRegistered } from "../../lib/signup";
 import { supabase } from "../../lib/supabase";
 
 export default function Signup() {
@@ -24,16 +25,21 @@ export default function Signup() {
       ...checkNewPassword(values),
       ...(values.terms === "true" ? {} : { terms: "Please tick this to continue." }),
     }),
-    ({ name, email, password }, captchaToken) =>
-      supabase.auth.signUp({
-        email: email.trim(),
+    async ({ name, email, password }, captchaToken) => {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
         password,
         options: {
           captchaToken,
           data: { full_name: name.trim() },
           emailRedirectTo: `${window.location.origin}/account`,
         },
-      }),
+      });
+      if (error) return { error };
+      // No second account is made for a known email, so say so instead of "check your inbox".
+      if (alreadyRegistered(data.user)) return { error: { code: "user_already_exists" } };
+      return { error: null };
+    },
     () => {
       setSent(true);
       toast({ tone: "success", title: "Account created", body: "Open the link we emailed you to confirm your address, then sign in." });
@@ -71,6 +77,12 @@ export default function Signup() {
         />
         <Turnstile {...form.turnstile} />
         <FormProblem message={form.message} />
+        {form.code === "user_already_exists" && (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink to="/login" variant="outline">Sign in</ButtonLink>
+            <ButtonLink to="/forgot-password" variant="text">Reset password</ButtonLink>
+          </div>
+        )}
         <div>
           <Button type="submit" icon={ArrowRight} disabled={form.pending}>
             {form.pending ? "Creating account…" : "Create account"}
