@@ -13,10 +13,12 @@ describe("receipt and confirmation emails", () => {
     expect(email.html).toContain(`${SITE}/account/giving`);
   });
 
-  it("marks test payments", () => {
-    const email = render("gift_receipt", { amount: 100, fund: "tithes_offerings", test: true }, SITE)!;
-    expect(email.subject.startsWith("[Test] ")).toBe(true);
-    expect(email.text).toContain("No real money was taken");
+  it("reads the same for test and live payments", () => {
+    const live = render("gift_receipt", { amount: 100, fund: "tithes_offerings" }, SITE)!;
+    const test = render("gift_receipt", { amount: 100, fund: "tithes_offerings", test: true }, SITE)!;
+    expect(test).toEqual(live);
+    expect(test.subject).toBe("Thank you for your gift of KES 100");
+    expect(`${test.subject} ${test.html} ${test.text}`).not.toMatch(/\btest\b/i);
   });
 
   it("lists order items and totals", () => {

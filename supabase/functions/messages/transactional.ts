@@ -89,11 +89,6 @@ const facts = (rows: [string, string][]): Block => ({
   text: rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join("\n"),
 });
 
-const callout = (text: string): Block => ({
-  html: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 20px;"><tr><td style="background:${IVORY};border-left:4px solid ${GOLD};padding:14px 16px;font-family:${SANS};font-size:14px;line-height:22px;color:${NAVY};">${escape(text)}</td></tr></table>`,
-  text,
-});
-
 interface Item { name: string; variant: string | null; quantity: number; unit_price: number }
 
 function itemsTable(payload: Payload): Block {
@@ -131,15 +126,11 @@ interface Layout {
   blocks: Block[];
   reason: string;
   unsubscribe?: string;
-  test?: boolean;
 }
 
 function layout(site: string, page: Layout): Rendered {
-  const subject = page.test ? `[Test] ${page.subject}` : page.subject;
-  const testBanner = page.test
-    ? callout("This was a test payment. No real money was taken.")
-    : { html: "", text: "" };
-  const blocks = [testBanner, ...page.blocks];
+  // Emails read the same whether Paystack is in test or live mode.
+  const { subject, blocks } = page;
   const unsubscribeHtml = page.unsubscribe
     ? ` <a href="${escape(page.unsubscribe)}" style="color:${SLATE};">Unsubscribe</a>.`
     : "";
@@ -222,7 +213,6 @@ const REQUESTS: Record<string, { name: string; heading: string; next: string; li
 
 /** Builds one email. Returns null for a kind it doesn't know, which is then marked failed. */
 export function render(kind: string, payload: Payload, site: string, unsubscribe?: string): Rendered | null {
-  const test = payload.test === true;
   const fund = FUNDS[str(payload.fund)] ?? str(payload.fund);
 
   switch (kind as Kind) {
@@ -243,7 +233,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`If anything about this gift looks wrong, call us on ${PHONE} and quote the reference above.`),
         ],
         reason: GIVING_REASON,
-        test,
       });
 
     case "gift_review":
@@ -259,7 +248,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`You don't need to pay again. Questions? Call ${PHONE} and quote the reference.`),
         ],
         reason: GIVING_REASON,
-        test,
       });
 
     case "gift_refunded":
@@ -275,7 +263,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Questions? Call ${PHONE} and quote the reference.`),
         ],
         reason: GIVING_REASON,
-        test,
       });
 
     case "order_confirmed":
@@ -294,7 +281,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Questions about your order? Call ${PHONE} or reply to this email, and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "order_review":
@@ -310,7 +296,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Questions? Call ${PHONE} and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "order_shipped":
@@ -328,7 +313,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`If it hasn't arrived within a few days, call ${PHONE} and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "order_delivered":
@@ -346,7 +330,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Something wrong with your order? Call ${PHONE} within 7 days and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "order_cancelled":
@@ -361,7 +344,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Questions? Call ${PHONE} and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "order_refunded":
@@ -376,7 +358,6 @@ export function render(kind: string, payload: Payload, site: string, unsubscribe
           note(`Questions? Call ${PHONE} and quote your order number.`),
         ],
         reason: ORDER_REASON,
-        test,
       });
 
     case "newsletter_welcome":
