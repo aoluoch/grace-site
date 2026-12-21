@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "emails": "node scripts/email-templates.mjs",
+    "emails:push": "node scripts/email-templates.mjs --push"
   },
   "dependencies": {
     "@contentful/rich-text-react-renderer": "^16.1.6",
