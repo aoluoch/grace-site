@@ -114,3 +114,14 @@
 .toast-in {
   animation: toast-in 180ms ease-out;
 }
+
+/* Formatting inside the description editor, matching how the shop shows it. */
+.rich-text > * + * { margin-top: 0.75rem; }
+.rich-text h3 { font-family: var(--font-serif); font-size: 22px; line-height: 1.2; color: var(--color-navy); }
+.rich-text h4 { font-weight: 700; font-size: 15px; color: var(--color-navy); }
+.rich-text ul { list-style: disc; padding-left: 1.5rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.5rem; }
+.rich-text li + li { margin-top: 0.25rem; }
+.rich-text blockquote { border-left: 4px solid var(--color-gold); padding-left: 1rem; font-style: italic; }
+.rich-text a { color: var(--color-navy); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.rich-text strong { font-weight: 700; }

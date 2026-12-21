@@ -164,7 +164,7 @@ function Breadcrumbs() {
           const last = index === crumbs.length - 1;
           return (
             <li key={to} className={`flex min-w-0 items-center gap-1 ${last ? "" : "hidden sm:flex"}`}>
-              {index > 0 && <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-muted" />}
+              {index > 0 && <ChevronRight size={14} aria-hidden="true" className={`shrink-0 text-muted ${last ? "hidden sm:block" : ""}`} />}
               {last ? (
                 <span aria-current="page" className="truncate font-semibold">{label}</span>
               ) : (

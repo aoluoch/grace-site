@@ -10,6 +10,7 @@ import { useLoad } from "../hooks/useLoad";
 import { useContent } from "../lib/content";
 import { publishedProducts } from "../lib/shop";
 import { displayTitle, plainText } from "../lib/text";
+import { toPlainText } from "../lib/richText";
 
 interface Result {
   title: string;
@@ -75,7 +76,7 @@ export default function Search() {
       kind: "Shop",
       to: `/shop/product/${item.slug}`,
       body: item.author ?? "",
-      terms: `${item.category} ${item.description ?? ""}`,
+      terms: `${item.category} ${item.subcategory ?? ""} ${toPlainText(item.description)}`,
     })),
   ];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

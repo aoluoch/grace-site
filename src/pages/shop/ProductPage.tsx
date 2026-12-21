@@ -1,3 +1,5 @@
+import { FormattedText } from "../../components/FormattedText";
+import { toPlainText } from "../../lib/richText";
 import { Check, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -158,7 +160,7 @@ function Buy({ product }: { product: Product }) {
 }
 
 function Detail({ product }: { product: Product }) {
-  usePageMeta(product.name, product.description?.slice(0, 155));
+  usePageMeta(product.name, toPlainText(product.description).slice(0, 155));
   const [selected, setSelected] = useState(0);
   const products = useLoad("products", publishedProducts, { keep: true });
   const related = (products.data ?? [])
@@ -200,7 +202,7 @@ function Detail({ product }: { product: Product }) {
               {product.author && <p className="text-base text-muted">{product.author}</p>}
               <Buy product={product} />
               {product.description && (
-                <p className="border-t border-line pt-4 text-base leading-[26px] whitespace-pre-line text-muted">{product.description}</p>
+                <FormattedText text={product.description} className="border-t border-line pt-4 text-base leading-[26px] text-muted" />
               )}
               <div><ButtonLink to="/shop/policies" variant="text">Delivery and returns</ButtonLink></div>
             </div>

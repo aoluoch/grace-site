@@ -6,13 +6,14 @@ import { FormProblem } from "../../../components/Form";
 import { Loaded, Panel, WorkspaceHeading } from "../../../components/Workspace";
 import { Badge } from "../../../components/ui/Badge";
 import { Button, ButtonLink } from "../../../components/ui/Button";
-import { Checkbox, Options, SelectField, TextArea, TextField } from "../../../components/ui/Field";
+import { Checkbox, Options, SelectField, TextField } from "../../../components/ui/Field";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { kes } from "../../../lib/price";
 import {
   ACCESSORY_SIZES, APPAREL_SIZES, BOOK_FORMATS, type Category, CATEGORIES, CATEGORY_INFO, CATEGORY_KEYS, COLOURS, imageSrc, type Product, productBy, sortSizes, type Variant, variantLabel,
 } from "../../../lib/shop";
+import { RichTextEditor } from "../../../components/RichTextEditor";
 import { Swatch } from "../../../components/Swatch";
 import { call } from "../../../lib/records";
 import { readForm } from "../../../lib/submit";
@@ -44,6 +45,7 @@ function Details({ product, photos = [] }: { product: Product | null; photos?: F
     setSaved(false);
     if (!name) return setProblem("Add a product name.");
     if (!Number.isInteger(price) || price < 1) return setProblem("Enter the price in whole shillings.");
+    if ((text("description")?.length ?? 0) > 20000) return setProblem("The description is too long. Please shorten it.");
     if (values.published && !product?.variants.some(({ active }) => active)) return setProblem("Add at least one option with stock before publishing.");
     const row = { name, category: values.category, subcategory: text("subcategory")?.slice(0, 60) ?? null, author: text("author"), description: text("description"), price, featured: values.featured === true, published: values.published === true };
     if (product) {
@@ -89,7 +91,12 @@ function Details({ product, photos = [] }: { product: Product | null; photos?: F
           <TextField label="Base price (KES)" name="price" type="number" min={1} step={1} defaultValue={product?.price} />
           {category === "books" && <TextField label="Author" name="author" maxLength={120} defaultValue={product?.author ?? ""} />}
         </div>
-        <TextArea label="Description" name="description" rows={6} maxLength={5000} defaultValue={product?.description ?? ""} />
+        <RichTextEditor
+          label="Description"
+          name="description"
+          defaultValue={product?.description}
+          hint="Use headings, lists and bold text to make details easy to scan. Links open in a new tab."
+        />
         {product && (
           <div>
             <Checkbox label="Published in the shop" name="published" defaultChecked={product.published} />
