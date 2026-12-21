@@ -20,7 +20,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.ctfassets.net https://avzelvtxavhuhoudpxjk.supabase.co; font-src 'self' data:; connect-src 'self' https://avzelvtxavhuhoudpxjk.supabase.co; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.ctfassets.net https://avzelvtxavhuhoudpxjk.supabase.co; font-src 'self' data:; connect-src 'self' https://avzelvtxavhuhoudpxjk.supabase.co wss://avzelvtxavhuhoudpxjk.supabase.co; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

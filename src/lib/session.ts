@@ -36,7 +36,9 @@ export const useSession = (): State => useSyncExternalStore(subscribe, () => sta
 
 /** Only paths inside this site may be used after signing in. */
 export function safeNext(value: string | null, fallback = "/account"): string {
-  return value && /^\/(?![/\\])/.test(value) ? value : fallback;
+  // Browsers drop tabs and line breaks from addresses, which could turn "/\t/x" into "//x".
+  // eslint-disable-next-line no-control-regex
+  return value && /^\/(?![/\\])/.test(value) && !/[\u0000-\u001f\u007f\\]/.test(value) ? value : fallback;
 }
 
 /** Signs out and says so. "everywhere" also ends sessions on other devices. */
