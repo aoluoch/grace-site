@@ -3,14 +3,17 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { FormProblem } from "../../../components/Form";
+import { FormattedText } from "../../../components/FormattedText";
+import { RichTextEditor } from "../../../components/RichTextEditor";
 import { Loaded, Panel, WorkspaceHeading } from "../../../components/Workspace";
 import { StatusBadge } from "../../../components/ui/Badge";
 import { Button, ButtonLink } from "../../../components/ui/Button";
-import { Options, SelectField, TextArea, TextField } from "../../../components/ui/Field";
+import { Options, SelectField, TextField } from "../../../components/ui/Field";
 import { Notice } from "../../../components/ui/Notice";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../../lib/events";
+import { isFormatted } from "../../../lib/richText";
 import {
   type Audience, AUDIENCES, type Campaign, CAMPAIGN_COLUMNS, fromNairobi, messages, nairobiNow,
 } from "../../../lib/messages";
@@ -19,6 +22,8 @@ import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
 import { toast } from "../../../lib/toast";
 
+/** The longest message, as stored formatting, that the database accepts. */
+const MAX_BODY = 20000;
 const STEPS = ["Audience", "Compose", "Preview", "Schedule"];
 const FAILED = "We couldn’t save that. Please try again.";
 const people = (count: number) => `${count.toLocaleString("en-KE")} ${count === 1 ? "person" : "people"}`;
@@ -107,7 +112,6 @@ function AudienceStep({ campaign }: { campaign: Campaign | null }) {
 
 function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => void }) {
   const navigate = useNavigate();
-  const [body, setBody] = useState(campaign.body);
   const [problem, setProblem] = useState<string | null>(null);
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -115,9 +119,11 @@ function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => v
     const values = readForm(event.currentTarget);
     const name = String(values.name).trim();
     const subject = String(values.subject ?? "").trim();
+    const body = String(values.body ?? "");
     if (!name) return setProblem("Give the campaign a name, for your list.");
     if (!subject) return setProblem("Add a subject line.");
     if (!body.trim()) return setProblem("Write the message.");
+    if (body.length > MAX_BODY) return setProblem("The message is too long. Please shorten it.");
     const { error } = await supabase.from("campaigns").update({ name, subject, body }).eq("id", campaign.id);
     if (error) return setProblem(FAILED);
     reload();
@@ -129,13 +135,13 @@ function ComposeStep({ campaign, reload }: { campaign: Campaign; reload: () => v
       title="Compose"
       step={1}
       aside={
-        <Notice icon={Lock} title="Plain text, safely">Write in plain text. Blank lines start new paragraphs and web addresses become links. The unsubscribe link is added for you.</Notice>
+        <Notice icon={Lock} title="Formatting, safely">Use the toolbar for headings, bold text, lists, quotes and links. Only this formatting reaches the email, so pasted styles and pictures are left out. The unsubscribe link is added for you.</Notice>
       }
     >
       <form onSubmit={save} className="flex flex-col gap-4">
         <TextField label="Campaign name" name="name" maxLength={120} defaultValue={campaign.name} hint="Only staff see this." />
         <TextField label="Subject" name="subject" maxLength={150} defaultValue={campaign.subject ?? ""} />
-        <TextArea label="Message" rows={12} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <RichTextEditor label="Message" name="body" defaultValue={campaign.body} maxLength={MAX_BODY} />
         <TextField label="Footer" value="Unsubscribe link and ministry address included" readOnly />
         <FormProblem message={problem} />
         <div className="flex flex-wrap gap-2">
@@ -156,11 +162,15 @@ function MessagePreview({ campaign }: { campaign: Campaign }) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-white [overflow-wrap:anywhere]">
       <p className="border-b-[3px] border-gold px-5 py-4 text-[15px] font-bold tracking-wide">GRACE ARENA MINISTRIES</p>
-      <div className="flex flex-col gap-4 px-5 py-5 text-base leading-[26px]">
-        {campaign.body.trim().split(/\n{2,}/).map((paragraph, index) => (
-          <p key={index} className="whitespace-pre-line">{linkify(paragraph)}</p>
-        ))}
-      </div>
+      {isFormatted(campaign.body) ? (
+        <FormattedText text={campaign.body} className="px-5 py-5 text-base leading-[26px]" />
+      ) : (
+        <div className="flex flex-col gap-4 px-5 py-5 text-base leading-[26px]">
+          {campaign.body.trim().split(/\n{2,}/).map((paragraph, index) => (
+            <p key={index} className="whitespace-pre-line">{linkify(paragraph)}</p>
+          ))}
+        </div>
+      )}
       <p className="border-t border-line px-5 py-4 text-xs leading-[19px] text-muted">
         You are receiving this because you agreed to hear from Grace Arena Ministries. <span className="underline">Unsubscribe</span>.
         <br />Grace Arena Ministries, Bungoma Road, off Baricho Road, Nairobi, Kenya

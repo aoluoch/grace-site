@@ -7,7 +7,8 @@ import { type FormEvent, useId, useState } from "react";
 import { isBlank, plainToHtml, toPlainText } from "../lib/richText";
 import { safeHref } from "../lib/text";
 
-const MAX_STORED = 20000;
+/** Empty paragraphs left at the end by pressing Enter are not kept. */
+const storedValue = (html: string) => (isBlank(html) ? "" : html.replace(/(<p><\/p>)+$/, ""));
 
 function ToolButton({ label, icon: Icon, active, disabled, onClick }: { label: string; icon: LucideIcon; active?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
@@ -31,7 +32,16 @@ function ToolButton({ label, icon: Icon, active, disabled, onClick }: { label: s
  * A formatting editor for longer text. Its value is sent with the surrounding
  * form under `name`, as the small set of HTML tags the shop knows how to show.
  */
-export function RichTextEditor({ label, name, defaultValue, hint }: { label: string; name: string; defaultValue?: string | null; hint?: string }) {
+export function RichTextEditor({ label, name, defaultValue, hint, maxLength = 20000, onChange }: {
+  label: string;
+  name: string;
+  defaultValue?: string | null;
+  hint?: string;
+  /** The most characters of stored HTML the database accepts. */
+  maxLength?: number;
+  /** Called with the stored value whenever it changes. */
+  onChange?: (value: string) => void;
+}) {
   const labelId = useId();
   const hintId = useId();
   const [html, setHtml] = useState(() => plainToHtml(defaultValue));
@@ -58,7 +68,11 @@ export function RichTextEditor({ label, name, defaultValue, hint }: { label: str
         class: "rich-text min-h-48 px-3.5 py-3 text-sm leading-[22px] focus:outline-none",
       },
     },
-    onUpdate: ({ editor: current }) => setHtml(current.getHTML()),
+    onUpdate: ({ editor: current }) => {
+      const next = current.getHTML();
+      setHtml(next);
+      onChange?.(storedValue(next));
+    },
   });
 
   const state = useEditorState({
@@ -99,8 +113,7 @@ export function RichTextEditor({ label, name, defaultValue, hint }: { label: str
     setLinking(null);
   };
 
-  // Empty paragraphs left at the end by pressing Enter are not kept.
-  const stored = isBlank(html) ? "" : html.replace(/(<p><\/p>)+$/, "");
+  const stored = storedValue(html);
   const words = toPlainText(stored).split(" ").filter(Boolean).length;
 
   return (
@@ -149,8 +162,8 @@ export function RichTextEditor({ label, name, defaultValue, hint }: { label: str
       <input type="hidden" name={name} value={stored} />
       <div className="flex flex-wrap justify-between gap-2 text-xs leading-[17px] text-muted">
         {hint && <span id={hintId}>{hint}</span>}
-        <span className={stored.length > MAX_STORED ? "font-semibold text-danger" : ""}>
-          {stored.length > MAX_STORED ? "Too long. Please shorten the description." : `${words} ${words === 1 ? "word" : "words"}`}
+        <span className={stored.length > maxLength ? "font-semibold text-danger" : ""}>
+          {stored.length > maxLength ? "Too long. Please shorten it." : `${words} ${words === 1 ? "word" : "words"}`}
         </span>
       </div>
     </div>
