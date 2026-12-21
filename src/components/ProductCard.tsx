@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
       <ProductImage image={product.images[0]} category={product.category} />
       <div className="flex flex-1 flex-col gap-1.5 p-[18px]">
-        <p className="label-caps text-muted">{CATEGORIES[product.category]}</p>
+        <p className="label-caps text-muted">{CATEGORIES[product.category]}{product.subcategory && ` · ${product.subcategory}`}</p>
         <h3 className="font-serif text-[23px] leading-[26px]">{product.name}</h3>
         <p className="text-[15px] font-semibold">
           {varies && "From "}

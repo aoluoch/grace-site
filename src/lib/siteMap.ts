@@ -84,6 +84,9 @@ export const SITE_MAP: SiteGroup[] = [
     links: [
       { label: "Shop home", to: "/shop", note: "Books, apparel and more" },
       { label: "All products", to: "/shop/catalogue", note: "Browse and filter everything" },
+      { label: "Books", to: "/shop/catalogue?category=books", note: "Teachings by Apostle David Owusu and Rev. Eunice" },
+      { label: "Apparel", to: "/shop/catalogue?category=apparel", note: "T-shirts in many sizes and colours" },
+      { label: "Accessories", to: "/shop/catalogue?category=accessories", note: "Caps, rubber bands and more" },
       { label: "Wishlist", to: "/wishlist", note: "Items you saved" },
       { label: "Cart", to: "/cart", note: "Review and check out" },
       { label: "Delivery & returns", to: "/shop/policies", note: "Shop policies" },

@@ -41,6 +41,7 @@ const AdminOrders = lazyPage(() => import("./pages/admin/shop/AdminOrders"));
 const AdminReviews = lazyPage(() => import("./pages/admin/shop/AdminReviews"));
 const ImportProducts = lazyPage(() => import("./pages/admin/shop/ImportProducts"));
 const ProductEditor = lazyPage(() => import("./pages/admin/shop/ProductEditor"));
+const AdminCategories = lazyPage(() => import("./pages/admin/shop/Categories"));
 const AdminProducts = lazyPage(() => import("./pages/admin/shop/Products"));
 const ShopHome = lazyPage(() => import("./pages/admin/shop/ShopHome"));
 const Stock = lazyPage(() => import("./pages/admin/shop/Stock"));
@@ -177,6 +178,7 @@ export default function App() {
         <Route path="events/:eventId" element={<AdminEventDetail />} />
         <Route path="shop" element={<ShopHome />} />
         <Route path="shop/products" element={<AdminProducts />} />
+        <Route path="shop/categories" element={<AdminCategories />} />
         <Route path="shop/products/:id" element={<ProductEditor />} />
         <Route path="shop/stock" element={<Stock />} />
         <Route path="shop/orders" element={<AdminOrders />} />

@@ -5,6 +5,7 @@ import { slugify } from "./text";
 export interface ImportedProduct {
   name: string;
   category: Category;
+  subcategory: string | null;
   author: string | null;
   description: string | null;
   price: number;
@@ -18,8 +19,9 @@ const first = (row: Record<string, string>, ...names: string[]) =>
 function categoryOf(value: string): Category | null {
   const text = value.toLowerCase();
   if (/book/.test(text)) return "books";
-  if (/apparel|cloth|shirt|tee|hood|cap/.test(text)) return "apparel";
-  if (/access|bag|band|mug|tote/.test(text)) return "accessories";
+  if (/apparel|cloth|shirt|tee|hood|polo/.test(text)) return "apparel";
+  // As in the original GAM Shop, caps and wristbands are accessories.
+  if (/access|cap|hat|bag|band|mug|tote/.test(text)) return "accessories";
   return null;
 }
 
@@ -50,6 +52,7 @@ export function readProducts(text: string): { products: ImportedProduct[]; probl
     const product = products.get(key) ?? {
       name,
       category,
+      subcategory: first(row, "subcategory", "sub_category").slice(0, 60) || null,
       author: first(row, "author") || null,
       description: first(row, "description") || null,
       price,

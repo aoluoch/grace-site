@@ -34,4 +34,10 @@ describe("readProducts", () => {
     expect(products.map(({ name }) => name)).toEqual(["Z"]);
     expect(problems).toHaveLength(4);
   });
+
+  it("files caps as accessories and keeps the product type, as in the old shop", () => {
+    const { products } = readProducts("name,category,subcategory,price\nGAM Cap,Caps,Caps,800\nGAM Tee,Apparel,T-shirts,1800");
+    expect(products[0]).toMatchObject({ category: "accessories", subcategory: "Caps" });
+    expect(products[1]).toMatchObject({ category: "apparel", subcategory: "T-shirts" });
+  });
 });

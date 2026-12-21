@@ -174,6 +174,7 @@ function Detail({ product }: { product: Product }) {
             <Link to="/shop" className="font-semibold text-navy underline-offset-4 hover:underline">GAM Shop</Link>
             {" / "}
             <Link to={`/shop/catalogue?category=${product.category}`} className="underline-offset-4 hover:underline">{CATEGORIES[product.category]}</Link>
+            {product.subcategory && <>{" / "}<span>{product.subcategory}</span></>}
           </nav>
           <div className="grid items-start gap-7 lg:grid-cols-2 lg:gap-10">
             <div className="flex flex-col gap-3">

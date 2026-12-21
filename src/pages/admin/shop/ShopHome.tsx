@@ -31,7 +31,7 @@ export default function ShopHome() {
     <>
       <WorkspaceHeading title="GAM Shop" intro="Manage the catalogue, orders, stock and reviews." action={<ButtonLink to="/admin/shop/products/new">Add product</ButtonLink>} />
       <div className="flex flex-wrap gap-2">
-        {[["Products", "products"], ["Stock", "stock"], ["Orders", "orders"], ["Reviews", "reviews"], ["Import products", "import"], ["Store settings", "settings"]].map(([label, to]) => (
+        {[["Products", "products"], ["Categories", "categories"], ["Stock", "stock"], ["Orders", "orders"], ["Reviews", "reviews"], ["Import products", "import"], ["Store settings", "settings"]].map(([label, to]) => (
           <ButtonLink key={to} to={`/admin/shop/${to}`} variant="outline">{label}</ButtonLink>
         ))}
       </div>

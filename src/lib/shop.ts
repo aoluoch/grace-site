@@ -1,3 +1,4 @@
+import { BookOpen, Gift, type LucideIcon, Shirt } from "lucide-react";
 import type { PricingSettings } from "./price";
 import { rows } from "./records";
 import { supabase } from "./supabase";
@@ -8,6 +9,27 @@ export const CATEGORIES: Record<Category, string> = {
   apparel: "Apparel",
   accessories: "Accessories",
 };
+
+/** The GAM Shop categories, described as in the original shop. */
+export const CATEGORY_INFO: Record<Category, { label: string; description: string; types: string[] }> = {
+  books: {
+    label: "Books",
+    description: "Spiritual books and teachings by Apostle David Owusu and Rev. Eunice.",
+    types: ["Teaching", "Devotional", "Prayer"],
+  },
+  apparel: {
+    label: "Apparel",
+    description: "Quality t-shirts in various sizes and colours.",
+    types: ["T-shirts", "Hoodies", "Polo shirts"],
+  },
+  accessories: {
+    label: "Accessories",
+    description: "Caps, rubber bands and other faith-inspired accessories.",
+    types: ["Caps", "Wristbands", "Rubber bands", "Bags"],
+  },
+};
+
+export const CATEGORY_KEYS = Object.keys(CATEGORIES) as Category[];
 
 export interface Variant {
   id: string;
@@ -32,6 +54,8 @@ export interface Product {
   slug: string;
   name: string;
   category: Category;
+  /** An optional type within the category, such as T-shirts or Caps. */
+  subcategory: string | null;
   author: string | null;
   description: string | null;
   price: number;
@@ -50,7 +74,7 @@ export interface StoreSettings extends PricingSettings {
 }
 
 export const PRODUCT_COLUMNS =
-  "id, slug, name, category, author, description, price, featured, published, created_at, images:product_images(id, path, alt, position), variants:product_variants(id, sku, size, colour, price_change, stock, low_stock_at, active)";
+  "id, slug, name, category, subcategory, author, description, price, featured, published, created_at, images:product_images(id, path, alt, position), variants:product_variants(id, sku, size, colour, price_change, stock, low_stock_at, active)";
 
 const tidy = (product: Product): Product => ({
   ...product,
@@ -150,3 +174,7 @@ export function sortSizes(sizes: string[]): string[] {
     return a.localeCompare(b, undefined, { numeric: true });
   });
 }
+
+
+/** The icon shown for each category, as in the original GAM Shop. */
+export const CATEGORY_ICONS: Record<Category, LucideIcon> = { books: BookOpen, apparel: Shirt, accessories: Gift };

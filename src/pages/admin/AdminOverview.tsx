@@ -1,11 +1,13 @@
-import { Calendar, Heart, User } from "lucide-react";
+import {
+  ArrowRight, Calendar, CalendarClock, Film, type LucideIcon, Heart, Inbox, Mail, Package, ShieldCheck, ShoppingCart, User, Wallet,
+} from "lucide-react";
+import { Link } from "react-router-dom";
 import { Loaded, Panel, WorkspaceHeading } from "../../components/Workspace";
-import { ButtonLink } from "../../components/ui/Button";
 import { Card, CardGrid } from "../../components/ui/Card";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { rows, type RequestKind } from "../../lib/records";
-import { useCan } from "../../lib/staff";
+import { type Role, useCan } from "../../lib/staff";
 import { supabase } from "../../lib/supabase";
 
 const DAYS = 7;
@@ -35,6 +37,43 @@ function Activity({ dates, now }: { dates: string[]; now: number }) {
   );
 }
 
+/** The most common jobs, each one click away. Roles: null for everyone, [] for super admins only. */
+const QUICK: { label: string; note: string; to: string; icon: LucideIcon; roles: Role[] }[] = [
+  { label: "Open requests", note: "Prayer, counselling, testimonies, visits", to: "/admin/requests", icon: Inbox, roles: ["prayer_team", "content_manager"] },
+  { label: "Publish appointment times", note: "Spiritual guidance bookings", to: "/admin/appointments", icon: CalendarClock, roles: ["prayer_team"] },
+  { label: "Add a product", note: "Details, photos, sizes and colours", to: "/admin/shop/products/new", icon: Package, roles: ["store_manager"] },
+  { label: "Orders to send", note: "Paid orders waiting for delivery", to: "/admin/shop/orders?status=processing", icon: ShoppingCart, roles: ["store_manager"] },
+  { label: "Add media", note: "Sermons, devotionals, gallery photos", to: "/admin/media/new", icon: Film, roles: ["content_manager"] },
+  { label: "Write an email", note: "To people who agreed to receive it", to: "/admin/communications/new", icon: Mail, roles: ["communications"] },
+  { label: "Giving and payments", note: "Gifts, orders and refunds", to: "/admin/finance", icon: Wallet, roles: ["finance"] },
+  { label: "Staff roles", note: "Who can do what", to: "/admin/roles", icon: ShieldCheck, roles: [] },
+];
+
+function QuickLinks() {
+  const can = useCan();
+  const shown = QUICK.filter(({ roles }) => can(roles));
+  if (!shown.length) return null;
+  return (
+    <nav aria-label="Quick actions">
+      <h2 className="label-caps mb-2 text-muted">Quick actions</h2>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {shown.map(({ label, note, to, icon: Icon }) => (
+          <li key={to}>
+            <Link to={to} className="group flex h-full items-center gap-3 rounded-lg border border-line bg-white p-4 hover:border-navy">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mist"><Icon size={19} aria-hidden="true" /></span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-bold">{label}</span>
+                <span className="text-xs leading-[17px] text-muted">{note}</span>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export default function AdminOverview() {
   usePageMeta("Administration");
   const can = useCan();
@@ -54,7 +93,8 @@ export default function AdminOverview() {
 
   return (
     <>
-      <WorkspaceHeading title="Overview" intro="Activity in the areas your role covers." />
+      <WorkspaceHeading title="Overview" intro="Start here. The menu on the left lists every area your role covers." />
+      <QuickLinks />
       <Loaded state={overview} what="the overview">
         {({ now, recent, waiting }) => {
           const total = (...kinds: RequestKind[]) =>
@@ -85,13 +125,6 @@ export default function AdminOverview() {
           );
         }}
       </Loaded>
-      <div className="flex flex-wrap gap-2">
-        {can(["prayer_team"]) && <ButtonLink to="/admin/appointments" variant="outline">Manage appointments</ButtonLink>}
-        {can(["store_manager"]) && <ButtonLink to="/admin/shop" variant="outline">Open the shop</ButtonLink>}
-        {can(["communications"]) && <ButtonLink to="/admin/communications/new" variant="outline">New campaign</ButtonLink>}
-        {can(["finance"]) && <ButtonLink to="/admin/finance" variant="outline">Open finance</ButtonLink>}
-        {can(["content_manager"]) && <ButtonLink to="/admin/media/new" variant="outline">Add media</ButtonLink>}
-      </div>
     </>
   );
 }

@@ -9,7 +9,8 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Section } from "../../components/ui/Section";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { CATEGORIES, inStock, priceRange, publishedProducts, sortSizes } from "../../lib/shop";
+import { Tabs } from "../../components/ui/Tabs";
+import { CATEGORIES, CATEGORY_INFO, CATEGORY_KEYS, inStock, priceRange, publishedProducts, sortSizes } from "../../lib/shop";
 
 const PRICES = { "0-1000": "Up to KES 1,000", "1000-2500": "KES 1,000–2,500", "2500-99999999": "Over KES 2,500" };
 const SORTS = { featured: "Featured", newest: "Newest", low: "Price: low to high", high: "Price: high to low" };
@@ -30,6 +31,15 @@ export default function Catalogue() {
     );
 
   const all = products.data ?? [];
+  const chosen = CATEGORY_KEYS.find((key) => key === get("category")) ?? null;
+  const tabLink = (key: string) => {
+    const next = new URLSearchParams(params);
+    if (key) next.set("category", key);
+    else next.delete("category");
+    next.delete("option");
+    const query = next.toString();
+    return `/shop/catalogue${query ? `?${query}` : ""}`;
+  };
   const live = all.flatMap(({ variants }) => variants.filter(({ active }) => active));
   const colourOptions = [...new Set(live.map(({ colour }) => colour).filter((value): value is string => !!value))].sort();
   const sizeOptions = sortSizes([...new Set(live.map(({ size }) => size).filter((value): value is string => !!value))]);
@@ -39,7 +49,7 @@ export default function Catalogue() {
   const found = all.filter((product) => {
     const { from } = priceRange(product);
     return (
-      `${product.name} ${product.author ?? ""}`.toLowerCase().includes(search) &&
+      `${product.name} ${product.author ?? ""} ${product.subcategory ?? ""}`.toLowerCase().includes(search) &&
       (!get("category") || product.category === get("category")) &&
       from >= low &&
       from <= high &&
@@ -54,15 +64,27 @@ export default function Catalogue() {
 
   return (
     <>
-      <PageHeader eyebrow="GAM Shop / Catalogue" title="Browse the shop." intro="Books, apparel and accessories." />
+      <PageHeader
+        eyebrow={`GAM Shop / ${chosen ? CATEGORY_INFO[chosen].label : "Catalogue"}`}
+        title={chosen ? `${CATEGORY_INFO[chosen].label}.` : "Browse the shop."}
+        intro={chosen ? CATEGORY_INFO[chosen].description : "Books, apparel and accessories."}
+      />
       <Section>
+        <Tabs
+          label="Shop categories"
+          tabs={[
+            { label: "All products", to: tabLink(""), count: all.length || undefined, current: !chosen },
+            ...CATEGORY_KEYS.map((key) => ({
+              label: CATEGORIES[key],
+              to: tabLink(key),
+              count: all.length ? all.filter((product) => product.category === key).length : undefined,
+              current: chosen === key,
+            })),
+          ]}
+        />
         <div className="grid items-start gap-6 lg:grid-cols-[220px_1fr]">
           <div className="grid gap-4 rounded-lg border border-line bg-ivory p-4 sm:grid-cols-2 lg:grid-cols-1">
             <h2 className="label-caps text-muted sm:col-span-2 lg:col-span-1">Filters</h2>
-            <SelectField label="Category" value={get("category")} onChange={(e) => set("category", e.target.value)}>
-              <option value="">All products</option>
-              <Options values={CATEGORIES} />
-            </SelectField>
             <SelectField label="Price range" value={get("price")} onChange={(e) => set("price", e.target.value)}>
               <option value="">Any price</option>
               <Options values={PRICES} />

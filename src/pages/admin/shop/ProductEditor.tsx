@@ -1,6 +1,6 @@
 import { Check, ImagePlus, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { FormProblem } from "../../../components/Form";
 import { Loaded, Panel, WorkspaceHeading } from "../../../components/Workspace";
@@ -11,7 +11,7 @@ import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { kes } from "../../../lib/price";
 import {
-  ACCESSORY_SIZES, APPAREL_SIZES, BOOK_FORMATS, CATEGORIES, COLOURS, imageSrc, type Product, productBy, sortSizes, type Variant, variantLabel,
+  ACCESSORY_SIZES, APPAREL_SIZES, BOOK_FORMATS, type Category, CATEGORIES, CATEGORY_INFO, CATEGORY_KEYS, COLOURS, imageSrc, type Product, productBy, sortSizes, type Variant, variantLabel,
 } from "../../../lib/shop";
 import { Swatch } from "../../../components/Swatch";
 import { call } from "../../../lib/records";
@@ -31,6 +31,9 @@ function Details({ product, photos = [] }: { product: Product | null; photos?: F
   const navigate = useNavigate();
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [params] = useSearchParams();
+  const asked = params.get("category") as Category | null;
+  const [category, setCategory] = useState<Category>(product?.category ?? (asked && CATEGORY_KEYS.includes(asked) ? asked : "books"));
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,7 +45,7 @@ function Details({ product, photos = [] }: { product: Product | null; photos?: F
     if (!name) return setProblem("Add a product name.");
     if (!Number.isInteger(price) || price < 1) return setProblem("Enter the price in whole shillings.");
     if (values.published && !product?.variants.some(({ active }) => active)) return setProblem("Add at least one option with stock before publishing.");
-    const row = { name, category: values.category, author: text("author"), description: text("description"), price, featured: values.featured === true, published: values.published === true };
+    const row = { name, category: values.category, subcategory: text("subcategory")?.slice(0, 60) ?? null, author: text("author"), description: text("description"), price, featured: values.featured === true, published: values.published === true };
     if (product) {
       const { error } = await supabase.from("products").update(row).eq("id", product.id);
       setProblem(error ? FAILED : null);
@@ -69,9 +72,22 @@ function Details({ product, photos = [] }: { product: Product | null; photos?: F
       <form onSubmit={save} className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Product name" name="name" maxLength={160} defaultValue={product?.name} />
-          <SelectField label="Category" name="category" defaultValue={product?.category ?? "books"}><Options values={CATEGORIES} /></SelectField>
+          <SelectField label="Category" name="category" value={category} onChange={(e) => setCategory(e.target.value as Category)} hint={CATEGORY_INFO[category].description}>
+            <Options values={CATEGORIES} />
+          </SelectField>
+          <TextField
+            label="Type (optional)"
+            name="subcategory"
+            maxLength={60}
+            list="product-types"
+            defaultValue={product?.subcategory ?? ""}
+            hint={`For example ${CATEGORY_INFO[category].types.slice(0, 2).join(" or ")}. Shown with the category in the shop.`}
+          />
+          <datalist id="product-types">
+            {CATEGORY_INFO[category].types.map((type) => <option key={type} value={type} />)}
+          </datalist>
           <TextField label="Base price (KES)" name="price" type="number" min={1} step={1} defaultValue={product?.price} />
-          <TextField label="Author (books)" name="author" maxLength={120} defaultValue={product?.author ?? ""} />
+          {category === "books" && <TextField label="Author" name="author" maxLength={120} defaultValue={product?.author ?? ""} />}
         </div>
         <TextArea label="Description" name="description" rows={6} maxLength={5000} defaultValue={product?.description ?? ""} />
         {product && (

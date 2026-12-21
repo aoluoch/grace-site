@@ -35,7 +35,8 @@ function CartLink() {
 function MobileMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const here = `${pathname}${search}`;
   const row = (current: boolean) =>
     `flex min-h-11 items-center gap-3 rounded-[5px] px-2 text-[15px] ${current ? "bg-mist font-bold" : "font-medium hover:bg-mist"}`;
   return (
@@ -83,7 +84,7 @@ function MobileMenu() {
                   <ul className="grid pb-3 pl-8 sm:grid-cols-2">
                     {group.links.map(({ label, to }) => (
                       <li key={to}>
-                        <Link to={to} onClick={close} aria-current={pathname === to ? "page" : undefined} className={row(pathname === to)}>
+                        <Link to={to} onClick={close} aria-current={here === to ? "page" : undefined} className={row(here === to)}>
                           <span className="flex-1">{label}</span>
                           <ArrowRight size={15} aria-hidden="true" className="text-muted" />
                         </Link>
@@ -107,7 +108,8 @@ function MobileMenu() {
 
 /** One heading in the desktop menu bar, opening a panel of its pages. */
 function MenuGroup({ group, open, onOpen, onClose }: { group: SiteGroup; open: boolean; onOpen: () => void; onClose: () => void }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const here = `${pathname}${search}`;
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -173,17 +175,15 @@ function MenuGroup({ group, open, onOpen, onClose }: { group: SiteGroup; open: b
         <ul className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-white p-2 shadow-[0_12px_32px_rgba(20,36,60,0.14)]">
           {group.links.map(({ label, to, note }) => (
             <li key={to}>
-              <NavLink
+              <Link
                 to={to}
-                end
                 onClick={onClose}
-                className={({ isActive }) =>
-                  `flex flex-col gap-0.5 rounded-[5px] px-3 py-2.5 hover:bg-mist focus-visible:bg-mist ${isActive ? "bg-mist" : ""}`
-                }
+                aria-current={here === to ? "page" : undefined}
+                className={`flex flex-col gap-0.5 rounded-[5px] px-3 py-2.5 hover:bg-mist focus-visible:bg-mist ${here === to ? "bg-mist" : ""}`}
               >
                 <span className="text-[13px] leading-[19px] font-bold">{label}</span>
                 {note && <span className="text-xs leading-[17px] text-muted">{note}</span>}
-              </NavLink>
+              </Link>
             </li>
           ))}
         </ul>

@@ -1,6 +1,31 @@
-import { Menu, X } from "lucide-react";
+import {
+  Boxes,
+  CalendarClock,
+  CalendarDays,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  Film,
+  HeartHandshake,
+  Inbox,
+  LayoutDashboard,
+  type LucideIcon,
+  Mail,
+  Menu,
+  Package,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Store,
+  Tags,
+  Upload,
+  Wallet,
+  X,
+} from "lucide-react";
 import { Suspense, useState } from "react";
-import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "../../components/ErrorBoundary";
 import { Logo } from "../../components/Logo";
 import { SystemState } from "../../components/SystemState";
@@ -12,6 +37,7 @@ import { rows } from "../../lib/records";
 import { signOut, useSession } from "../../lib/session";
 import { type Role, ROLES, RolesContext, useCan } from "../../lib/staff";
 import { supabase } from "../../lib/supabase";
+import { crumbsFor } from "../../lib/adminCrumbs";
 import { TwoStep } from "./TwoStep";
 
 const PRAYER: Role[] = ["prayer_team"];
@@ -20,61 +46,134 @@ const SHOP: Role[] = ["store_manager"];
 const FINANCE: Role[] = ["finance"];
 const COMMS: Role[] = ["communications"];
 
-const groups: { title: string; links: { label: string; to: string; roles: Role[] | null }[] }[] = [
+interface AdminLink {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+  /** null: every staff member. An empty list: super admins only. */
+  roles: Role[] | null;
+  /** Pages inside this one, shown indented beneath it. */
+  children?: Omit<AdminLink, "roles" | "children">[];
+}
+
+const groups: { title: string; links: AdminLink[] }[] = [
   {
-    title: "Workspace",
+    title: "Start",
+    links: [{ label: "Overview", to: "/admin", icon: LayoutDashboard, roles: null }],
+  },
+  {
+    title: "Church & care",
     links: [
-      { label: "Overview", to: "/admin", roles: null },
-      { label: "Ministry CMS", to: "/admin/content", roles: CONTENT },
-      { label: "Requests", to: "/admin/requests", roles: [...PRAYER, ...CONTENT] },
-      { label: "Professional help", to: "/admin/professional-help", roles: PRAYER },
-      { label: "Appointments", to: "/admin/appointments", roles: PRAYER },
-      { label: "Media", to: "/admin/media", roles: CONTENT },
-      { label: "Events", to: "/admin/events", roles: CONTENT },
-      { label: "GAM Shop", to: "/admin/shop", roles: SHOP },
-      { label: "Finance", to: "/admin/finance", roles: FINANCE },
-      { label: "Communications", to: "/admin/communications", roles: COMMS },
+      { label: "Requests", to: "/admin/requests", icon: Inbox, roles: [...PRAYER, ...CONTENT] },
+      { label: "Professional help", to: "/admin/professional-help", icon: HeartHandshake, roles: PRAYER },
+      { label: "Appointments", to: "/admin/appointments", icon: CalendarClock, roles: PRAYER },
+      { label: "Events", to: "/admin/events", icon: CalendarDays, roles: CONTENT },
+      { label: "Media", to: "/admin/media", icon: Film, roles: CONTENT },
+      { label: "Ministry CMS", to: "/admin/content", icon: FileText, roles: CONTENT },
+    ],
+  },
+  {
+    title: "GAM Shop",
+    links: [
+      {
+        label: "Shop overview",
+        to: "/admin/shop",
+        icon: Store,
+        roles: SHOP,
+        children: [
+          { label: "Products", to: "/admin/shop/products", icon: Package },
+          { label: "Categories", to: "/admin/shop/categories", icon: Tags },
+          { label: "Stock", to: "/admin/shop/stock", icon: Boxes },
+          { label: "Orders", to: "/admin/shop/orders", icon: ShoppingCart },
+          { label: "Reviews", to: "/admin/shop/reviews", icon: Star },
+          { label: "Import products", to: "/admin/shop/import", icon: Upload },
+          { label: "Store settings", to: "/admin/shop/settings", icon: Settings },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Giving & messages",
+    links: [
+      { label: "Finance", to: "/admin/finance", icon: Wallet, roles: FINANCE },
+      { label: "Communications", to: "/admin/communications", icon: Mail, roles: COMMS },
     ],
   },
   {
     title: "System",
     links: [
-      { label: "Roles & permissions", to: "/admin/roles", roles: [] },
-      { label: "Audit log", to: "/admin/audit", roles: [] },
+      { label: "Roles & permissions", to: "/admin/roles", icon: ShieldCheck, roles: [] },
+      { label: "Audit log", to: "/admin/audit", icon: ScrollText, roles: [] },
     ],
   },
 ];
 
+const linkStyle = (isActive: boolean, nested = false) =>
+  `flex items-center gap-2.5 rounded-[5px] px-[9px] ${nested ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"} leading-[19px] ${
+    isActive ? "bg-gold font-bold text-navy" : "font-medium text-white/90 hover:bg-white/10 hover:text-white"
+  }`;
+
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const can = useCan();
   return (
-    <nav aria-label="Administration" className="flex flex-col gap-3.5">
-      <div onClick={onNavigate}>
-        <ButtonLink to="/" variant="outline-light">View ministry website</ButtonLink>
-      </div>
+    <nav aria-label="Administration" className="flex flex-col gap-4">
       {groups.map((group) => {
         const links = group.links.filter(({ roles }) => roles === null || can(roles));
         return links.length === 0 ? null : (
-          <div key={group.title} className="flex flex-col gap-1.5">
-            <p className="label-caps py-1 text-gold">{group.title}</p>
-            {links.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/admin"}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  `rounded-[5px] px-[9px] py-2.5 text-[13px] leading-[19px] ${
-                    isActive ? "bg-gold font-bold text-navy" : "font-medium hover:bg-white/10"
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
+          <div key={group.title} className="flex flex-col gap-1">
+            <p className="label-caps px-[9px] py-1 text-gold">{group.title}</p>
+            <ul className="flex flex-col gap-0.5">
+              {links.map(({ label, to, icon: Icon, children }) => (
+                <li key={to}>
+                  <NavLink to={to} end={to === "/admin" || Boolean(children)} onClick={onNavigate} className={({ isActive }) => linkStyle(isActive)}>
+                    <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                    {label}
+                  </NavLink>
+                  {children && (
+                    <ul className="mt-0.5 ml-[17px] flex flex-col gap-0.5 border-l border-white/15 pl-2">
+                      {children.map((child) => (
+                        <li key={child.to}>
+                          <NavLink to={child.to} onClick={onNavigate} className={({ isActive }) => linkStyle(isActive, true)}>
+                            <child.icon size={15} strokeWidth={1.8} aria-hidden="true" />
+                            {child.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         );
       })}
+      <div onClick={onNavigate} className="border-t border-white/15 pt-4">
+        <ButtonLink to="/" variant="outline-light" icon={ExternalLink}>View ministry website</ButtonLink>
+      </div>
+    </nav>
+  );
+}
+
+function Breadcrumbs() {
+  const { pathname } = useLocation();
+  const crumbs = crumbsFor(pathname);
+  return (
+    <nav aria-label="You are here" className="min-w-0">
+      <ol className="flex min-w-0 items-center gap-1 text-[13px] leading-[19px]">
+        {crumbs.map(({ label, to }, index) => {
+          const last = index === crumbs.length - 1;
+          return (
+            <li key={to} className={`flex min-w-0 items-center gap-1 ${last ? "" : "hidden sm:flex"}`}>
+              {index > 0 && <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-muted" />}
+              {last ? (
+                <span aria-current="page" className="truncate font-semibold">{label}</span>
+              ) : (
+                <Link to={to} className="truncate text-muted underline-offset-4 hover:text-navy hover:underline">{label}</Link>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }
@@ -105,7 +204,7 @@ function Workspace({ roles }: { roles: Role[] }) {
         </aside>
         <div className="min-w-0">
           <div className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-line bg-white px-5 py-2.5 lg:px-7">
-            <p className="text-[15px] leading-[22px] font-semibold">Administration</p>
+            <Breadcrumbs />
             <div className="flex items-center gap-4">
               <p className="hidden text-xs text-muted sm:block">
                 {roles.map((role) => ROLES[role].label).join(", ")}
