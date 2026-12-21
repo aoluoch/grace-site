@@ -3,6 +3,7 @@ import { useCart } from "../lib/cart";
 import { rows } from "../lib/records";
 import { type Product, storeSettings, type Variant } from "../lib/shop";
 import { supabase } from "../lib/supabase";
+import { useLiveStock } from "./useLiveStock";
 import { useLoad } from "./useLoad";
 
 export interface CartItem {
@@ -37,6 +38,8 @@ export function useCartItems() {
     ]);
     return { variants, settings };
   }, { keep: true });
+  // Warns about items that sell out while the cart is open.
+  useLiveStock(loaded.reload, ids.length ? undefined : null);
 
   const items = lines.flatMap(({ variant_id, quantity }): CartItem[] => {
     const row = loaded.data?.variants.find(({ id }) => id === variant_id);

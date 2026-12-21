@@ -7,6 +7,7 @@ import { Options, SelectField, TextField } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Section } from "../../components/ui/Section";
+import { useLiveStock } from "../../hooks/useLiveStock";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { Tabs } from "../../components/ui/Tabs";
@@ -18,6 +19,7 @@ const SORTS = { featured: "Featured", newest: "Newest", low: "Price: low to high
 export default function Catalogue() {
   usePageMeta("Shop catalogue", "Browse books, apparel and accessories from Grace Arena.");
   const products = useLoad("products", publishedProducts, { keep: true });
+  useLiveStock(products.reload);
   const [params, setParams] = useSearchParams();
   const get = (name: string) => params.get(name) ?? "";
   const set = (name: string, value: string) =>

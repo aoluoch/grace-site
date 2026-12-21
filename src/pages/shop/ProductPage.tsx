@@ -15,6 +15,7 @@ import { SelectField } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
 import { Section } from "../../components/ui/Section";
 import { WishlistButton } from "../../components/WishlistButton";
+import { useLiveStock } from "../../hooks/useLiveStock";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { addToCart } from "../../lib/cart";
@@ -221,7 +222,9 @@ function Detail({ product }: { product: Product }) {
 
 export default function ProductPage() {
   const { slug = "" } = useParams();
-  const { status, data } = useLoad(`product:${slug}`, () => productBy("slug", slug), { keep: true });
+  const { status, data, reload } = useLoad(`product:${slug}`, () => productBy("slug", slug), { keep: true });
+  // What is left updates while the page is open, such as when someone else buys the last one.
+  useLiveStock(reload, data?.id ?? null);
   if (status === "loading") return <div className="min-h-[60vh] bg-ivory" aria-busy="true" />;
   if (status === "error") return <Section><ContentError what="this product" /></Section>;
   return data ? <Detail key={data.id} product={data} /> : <SystemState state="notFound" />;
