@@ -37,6 +37,7 @@ import { rows } from "../../lib/records";
 import { signOut, useSession } from "../../lib/session";
 import { type Role, ROLES, RolesContext, useCan } from "../../lib/staff";
 import { supabase } from "../../lib/supabase";
+import { allows, rolesForPath } from "../../lib/adminAccess";
 import { crumbsFor } from "../../lib/adminCrumbs";
 import { TwoStep } from "./TwoStep";
 
@@ -107,6 +108,22 @@ const groups: { title: string; links: AdminLink[] }[] = [
     ],
   },
 ];
+
+const allLinks = groups.flatMap((group) => group.links);
+
+/** Shown when a page belongs to another role, such as one opened from a shared link. */
+function NotYourArea() {
+  usePageMeta("Not part of your role");
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border border-line bg-white p-6">
+      <h1 className="font-serif text-[26px] leading-tight">This page is not part of your role</h1>
+      <p className="text-sm leading-[22px] text-muted">
+        Ask a super admin if you need access. The menu shows everything your role can open.
+      </p>
+      <div><ButtonLink to="/admin">Back to the overview</ButtonLink></div>
+    </div>
+  );
+}
 
 const linkStyle = (isActive: boolean, nested = false) =>
   `flex items-center gap-2.5 rounded-[5px] px-[9px] ${nested ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"} leading-[19px] ${
@@ -217,7 +234,7 @@ function Workspace({ roles }: { roles: Role[] }) {
           <main id="main" className="flex flex-col gap-[17px] px-5 py-6 lg:px-7">
             <ErrorBoundary resetKey={pathname}>
               <Suspense fallback={<div className="h-64" aria-busy="true" />}>
-                <Outlet />
+                {allows(roles, rolesForPath(pathname, allLinks)) ? <Outlet /> : <NotYourArea />}
               </Suspense>
             </ErrorBoundary>
           </main>
