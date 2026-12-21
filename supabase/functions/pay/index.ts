@@ -98,6 +98,12 @@ async function webhook(req: Request, key: string): Promise<Response> {
   const body = await req.text();
   const signing = Deno.env.get("PAYSTACK_WEBHOOK_SECRET");
   if (!(await isFromPaystack(body, req.headers, { signing, key }))) {
+    // Which signatures arrived, never their values, to tell a wrong secret from a missing one.
+    console.warn("webhook refused:", JSON.stringify({
+      timed: req.headers.has("paystack-signature"),
+      standard: req.headers.has("x-paystack-signature"),
+      signing_secret_set: Boolean(signing),
+    }));
     return problem(401, "Bad signature");
   }
   const event = JSON.parse(body);

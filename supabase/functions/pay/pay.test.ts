@@ -27,11 +27,20 @@ describe("Paystack signatures", () => {
     expect(await check(body, header(`t=${now + 1},v1=whk_1:${sign(signing, `${now}.${body}`)}`))).toBe(false);
   });
 
-  it("ignores the older signature once a signing secret is set", async () => {
-    const old = new Headers({ "x-paystack-signature": sign(key, body) });
-    expect(await isFromPaystack(body, old, { signing, key }, now)).toBe(false);
-    expect(await isFromPaystack(body, old, { key }, now)).toBe(true);
-    expect(await isFromPaystack(`${body} `, old, { key }, now)).toBe(false);
+  it("checks the standard signature when no timed one is sent", async () => {
+    const standard = new Headers({ "x-paystack-signature": sign(key, body) });
+    expect(await isFromPaystack(body, standard, { signing, key }, now)).toBe(true);
+    expect(await isFromPaystack(body, standard, { key }, now)).toBe(true);
+    expect(await isFromPaystack(`${body} `, standard, { key }, now)).toBe(false);
+    expect(await isFromPaystack(body, new Headers({ "x-paystack-signature": sign("other", body) }), { signing, key }, now)).toBe(false);
+  });
+
+  it("does not fall back when a bad timed signature is sent", async () => {
+    const both = new Headers({
+      "Paystack-Signature": `t=${now},v1=whk_1:${sign("other", `${now}.${body}`)}`,
+      "x-paystack-signature": sign(key, body),
+    });
+    expect(await isFromPaystack(body, both, { signing, key }, now)).toBe(false);
   });
 });
 

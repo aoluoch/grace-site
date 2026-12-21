@@ -74,9 +74,10 @@ function same(a: string, b: string): boolean {
 }
 
 /**
- * Checks that an event came from Paystack. With a signing secret, only the
- * current timed signature is accepted, so old events cannot be replayed. The
- * older signature, made with the secret key, is used only until one is set.
+ * Checks that an event came from Paystack. When Paystack sends its timed
+ * signature and a signing secret is set, that is checked, so old events cannot
+ * be replayed. Otherwise the standard signature, made with the secret key, is
+ * checked. Either way the payment itself is then confirmed with Paystack.
  */
 export async function isFromPaystack(
   body: string,
@@ -84,8 +85,9 @@ export async function isFromPaystack(
   secrets: { signing?: string; key: string },
   now = Math.floor(Date.now() / 1000),
 ): Promise<boolean> {
-  if (secrets.signing) {
-    const parts = (headers.get("paystack-signature") ?? "").split(",").map((part) => {
+  const timed = headers.get("paystack-signature");
+  if (secrets.signing && timed) {
+    const parts = timed.split(",").map((part) => {
       const [name, ...rest] = part.trim().split("=");
       return [name, rest.join("=")] as const;
     });
