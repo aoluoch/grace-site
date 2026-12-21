@@ -14,6 +14,8 @@ const MESSAGES: Record<string, string> = {
   captcha_failed: "We could not confirm you are a person. Please try again.",
   session_not_found: "This link has expired. Please request a new one.",
   reauthentication_needed: "For your security, open a new reset link and try again.",
+  mfa_verification_failed: "That security code didn’t work. Codes change every 30 seconds, so wait for the next one and try again.",
+  insufficient_aal: "Your account uses two-step sign-in. Enter the code from your authenticator app as well.",
 };
 
 /** Shared behaviour for the sign-in, sign-up and password forms. */

@@ -1,12 +1,13 @@
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthPage } from "../../components/AuthPage";
 import { FormProblem } from "../../components/Form";
 import { SuccessCard } from "../../components/SuccessCard";
 import { Button, ButtonLink } from "../../components/ui/Button";
-import { PasswordField } from "../../components/ui/Field";
+import { PasswordField, TextField } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
 import { checkNewPassword, useAuthForm } from "../../hooks/useAuthForm";
+import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { cameFromResetLink, forgetResetLink, signOut, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
@@ -37,17 +38,40 @@ function Expired({ reason }: { reason: "expired" | "no-link" }) {
   );
 }
 
+/**
+ * Accounts with two-step sign-in (staff) must also give a code from their
+ * authenticator app: Supabase refuses a password change from an email link alone.
+ */
+async function twoStepFactor(): Promise<string | null> {
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!data || data.nextLevel !== "aal2" || data.currentLevel === "aal2") return null;
+  const factors = await supabase.auth.mfa.listFactors();
+  return factors.data?.totp[0]?.id ?? null;
+}
+
 /** Opened from the email link, which signs the member in for this one step. */
 export default function ResetPassword() {
   usePageMeta("Choose a new password");
   const { status } = useSession();
   const [done, setDone] = useState(false);
+  const factor = useLoad(`reset-two-step:${status}`, () => (status === "in" ? twoStepFactor() : Promise.resolve(null)));
+  const factorId = factor.data ?? null;
   const form = useAuthForm(
-    checkNewPassword,
-    async ({ password }) => {
+    (values) => {
+      const found = checkNewPassword(values);
+      if (factorId && !/^\d{6}$/.test((values.code ?? "").replace(/\s/g, ""))) {
+        found.code = "Enter the 6-digit code from your authenticator app.";
+      }
+      return found;
+    },
+    async ({ password, code = "" }) => {
       // The link may have run out while the page was open.
       if (!cameFromResetLink()) {
         return { error: { code: "session_not_found" } as never };
+      }
+      if (factorId) {
+        const verified = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
+        if (verified.error) return { error: { code: "mfa_verification_failed" } as never };
       }
       const { error } = await supabase.auth.updateUser({ password });
       if (!error) {
@@ -85,7 +109,7 @@ export default function ResetPassword() {
     );
   }
   if (linkError) return <Expired reason="expired" />;
-  if (status === "loading") return <div className="min-h-[60vh] bg-ivory" aria-busy="true" />;
+  if (status === "loading" || factor.status === "loading") return <div className="min-h-[60vh] bg-ivory" aria-busy="true" />;
   if (status === "out") return <Expired reason="expired" />;
   if (!cameFromResetLink()) return <Expired reason="no-link" />;
   return (
@@ -96,6 +120,22 @@ export default function ResetPassword() {
       <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
         <PasswordField label="New password" autoComplete="new-password" placeholder="At least 8 characters" {...form.field("password")} />
         <PasswordField label="Confirm password" autoComplete="new-password" placeholder="Re-enter password" {...form.field("confirm")} />
+        {factorId && (
+          <>
+            <Notice icon={ShieldCheck} title="Your account uses two-step sign-in">
+              For your security, also enter the code from your authenticator app.
+            </Notice>
+            <TextField
+              label="Security code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="6-digit code"
+              maxLength={7}
+              hint="The code changes every 30 seconds."
+              {...form.field("code")}
+            />
+          </>
+        )}
         <FormProblem message={form.message} />
         <div>
           <Button type="submit" icon={ArrowRight} disabled={form.pending}>
