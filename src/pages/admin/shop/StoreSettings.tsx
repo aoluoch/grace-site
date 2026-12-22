@@ -57,14 +57,14 @@ export default function StoreSettingsPage() {
                 <TextField label="Express (KES)" name="express" type="number" min={0} defaultValue={data.delivery_express ?? ""} hint="Leave empty to switch it off." />
                 <TextField label="Free standard delivery from (KES)" name="free" type="number" min={1} defaultValue={data.free_delivery_over ?? ""} hint="Leave empty to switch it off." />
               </div>
-              <TextArea label="Delivery information" name="delivery_policy" rows={4} maxLength={4000} defaultValue={data.delivery_policy} />
+              <TextArea label="Delivery information" name="delivery_policy" hint="Leave empty to use the standard wording on the Delivery and returns page." rows={4} maxLength={4000} defaultValue={data.delivery_policy} />
             </Panel>
             <Panel title="VAT">
               <TextField label="Rate (%)" name="vat_rate" type="number" min={0} max={50} step="0.01" defaultValue={data.vat_rate} />
               <Checkbox label="Product prices already include VAT" name="vat_included" defaultChecked={data.vat_included} />
             </Panel>
             <Panel title="Returns">
-              <TextArea label="Returns policy" name="returns_policy" rows={8} maxLength={4000} defaultValue={data.returns_policy} />
+              <TextArea label="Returns policy" name="returns_policy" hint="Leave empty to use the standard wording. Anything you write here replaces it." rows={8} maxLength={4000} defaultValue={data.returns_policy} />
             </Panel>
             <FormProblem message={problem} />
             <div aria-live="polite" className="empty:hidden">{saved && <Notice icon={Check} title="Settings saved" />}</div>

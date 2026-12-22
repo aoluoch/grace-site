@@ -13,7 +13,7 @@ function Terms() {
       <PageHeader
         eyebrow="Ministry policies"
         title="Terms and Conditions"
-        intro="Effective date: 20 December 2026"
+        intro="Effective date: 22 December 2026"
       />
       <article className="container-page py-10 lg:py-14">
         <div className="max-w-3xl space-y-8">
@@ -23,8 +23,8 @@ function Terms() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               These Terms and Conditions govern your use of the Grace Arena
-              Ministries website, including accounts, forms, appointments and
-              event registration. By using the website or creating an account,
+              Ministries website, including accounts, forms, appointments, event
+              registration, the GAM Shop and online giving. By using the website or creating an account,
               you agree to these Terms and to our{" "}
               <Link
                 to="/privacy-policy"
@@ -64,6 +64,10 @@ function Terms() {
                 You agree to give accurate information and to keep your password
                 confidential. Tell us promptly if you believe someone else has
                 used your account.
+              </li>
+              <li>
+                Each email address can have one account. We sign you out after 30
+                minutes without activity, to protect your account.
               </li>
             </ul>
           </section>
@@ -181,8 +185,10 @@ function Terms() {
             <p className="text-base leading-[26px] text-muted">
               Giving is voluntary. Online gifts are one-time payments taken by
               Paystack. You can also give through the other channels listed on
-              the giving page, under those channels’ own terms. A gift
-              is generally not refundable, except where Kenyan law requires a
+              the giving page, under those channels’ own terms. We
+              email a receipt once Paystack confirms the payment. If the amount
+              we receive does not match the amount you chose, we check it before
+              we record the gift as paid. A gift is generally not refundable, except where Kenyan law requires a
               refund or the gift was taken in clear error. Contact us if you
               believe a gift was made in error.
             </p>
@@ -200,11 +206,17 @@ function Terms() {
               <li>
                 Items are held for 30 minutes after you go to payment. Your
                 order is accepted once Paystack confirms that you paid the full
-                amount.
+                amount. If the amount does not match, we check it and contact you
+                before we prepare the order.
               </li>
               <li>
                 If an item is no longer available after you have paid, we will
                 contact you to offer a replacement or a refund.
+              </li>
+              <li>
+                If we cancel an order you have paid for, or your payment arrives
+                after the order was cancelled, we refund you to the payment
+                method you used.
               </li>
               <li>
                 Delivery and returns follow our{" "}

@@ -13,7 +13,7 @@ function PrivacyPolicy() {
       <PageHeader
         eyebrow="Ministry policies"
         title="Privacy Policy"
-        intro="Effective date: 20 December 2026"
+        intro="Effective date: 22 December 2026"
       />
       <article className="container-page py-10 lg:py-14">
         <div className="max-w-3xl space-y-8">
@@ -85,11 +85,11 @@ function PrivacyPolicy() {
               </li>
               <li>
                 <span className="font-medium text-navy">Shop orders.</span>{" "}
-                Your name, email, phone number, delivery address, any delivery notes, what you bought and the payment’s status. If you save an address, a wishlist or a review, we keep those too. An approved review is shown with your first name.
+                Your name, email, phone number, delivery address, any delivery notes, what you bought and the payment’s status. If you save an address, a wishlist or a review, we keep those too. An approved review is shown with your first name. If you are signed in, the order also appears in your account.
               </li>
               <li>
                 <span className="font-medium text-navy">Online gifts.</span>{" "}
-                Your name, email, the fund, the amount and the payment’s status. A gift can suggest religious belief, so only the finance team can see it.
+                Your name, email, the fund, the amount and the payment’s status. A gift can suggest religious belief, so only the finance team and super administrators can see it. If you ask us to, we leave your name and email out of the ministry’s giving reports.
               </li>
               <li>
                 <span className="font-medium text-navy">
@@ -113,9 +113,9 @@ function PrivacyPolicy() {
                   Security and technical data.
                 </span>{" "}
                 Our website host receives your IP address and browser type when
-                a page loads. When you send a form, we keep a scrambled code
-                made from your IP address for up to about two days, to limit
-                abuse. Staff access to private records is logged. A provider of
+                a page loads. When you send a form or start a payment, we keep a
+                scrambled code made from your IP address for up to about two days,
+                to limit abuse. Staff access to private records is logged. A provider of
                 embedded media receives technical data when you choose to load
                 that media.
               </li>
@@ -134,7 +134,16 @@ function PrivacyPolicy() {
               how many people will receive them, never the list of addresses.
               We keep a record of who received each announcement for 180 days,
               then delete the addresses and keep only the totals. Orders,
-              bookings and prayer requests never sign you up.
+              bookings and prayer requests never sign you up. If you
+              unsubscribe, we keep your address on a “do not send” list so that
+              we respect your choice.
+            </p>
+            <p className="text-base leading-[26px] text-muted">
+              We also email you about things you do here, such as a receipt for a
+              gift, updates on an order, or a confirmation of a form or
+              appointment. These are not announcements. They give a reference
+              but never repeat what you wrote in a prayer or counselling
+              request. We delete our copy of these emails after 90 days.
             </p>
             <p className="text-base leading-[26px] text-muted">
               Online payments are made on Paystack’s own page. We receive a
@@ -198,14 +207,16 @@ function PrivacyPolicy() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               Access inside the ministry is limited by role. The prayer team can
-              open prayer and counselling requests and appointments. Staff who
-              manage content and events can open testimonies, membership
-              applications, planned visits and event registrations. The shop team can
-              open orders. Only the finance team can see gifts and payment
-              records. The communications team can send announcements but
-              cannot see who receives them. Staff must
-              use two-step sign-in, and each time a private record is opened it
-              is recorded.
+              open prayer and counselling requests, testimonies and
+              appointments. Staff who manage content and events can open
+              testimonies, membership applications, planned visits and event
+              registrations. The shop team can open orders. The finance team can
+              see gifts and payment records. The communications team can send
+              announcements but cannot see who receives them. A small number of
+              super administrators, who manage staff access, can open all of
+              these. Staff must use two-step sign-in. We record each time staff
+              open a request, appointment, order or event attendee list, or
+              export payment records.
             </p>
             <p className="text-base leading-[26px] text-muted">
               We also use service providers:
@@ -221,9 +232,9 @@ function PrivacyPolicy() {
                 website host, which delivers these pages to your browser.
               </li>
               <li>
-                <span className="font-medium text-navy">Cloudflare,</span> if a
-                security check is shown on a form, to tell people from automated
-                programs.
+                <span className="font-medium text-navy">Cloudflare,</span> which runs the security check on our forms, sign-in, checkout and
+                online giving, to tell people from automated programs. It
+                receives your IP address and technical details about your browser.
               </li>
               <li>
                 <span className="font-medium text-navy">
@@ -249,7 +260,7 @@ function PrivacyPolicy() {
               </li>
               <li>
                 <span className="font-medium text-navy">Resend,</span>{" "}
-                which delivers announcement emails. It receives your email address and the message.
+                which delivers our emails, including announcements, receipts, order updates, confirmations and account messages. It receives your email address and the message.
               </li>
               <li>
                 <span className="font-medium text-navy">Delivery companies,</span>{" "}
@@ -281,11 +292,12 @@ function PrivacyPolicy() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We do not use advertising or tracking cookies. When you sign in,
-              your browser stores what is needed to keep you signed in until you
-              sign out. For staff, it also stores the time of their last
-              activity, so we can sign them out after 30 minutes without
-              activity. Your browser also keeps your shopping cart, and a code
-              for each payment you start so that only you can see its result. Embedded media may set cookies under the provider’s own
+              your browser stores what is needed to keep you signed in and the
+              time of your last activity. To protect your account, we sign you
+              out after 30 minutes without activity. Your browser also keeps
+              your shopping cart, and a code for each recent payment you start
+              so that only you can see its result. Cloudflare’s security check
+              may store what it needs to work. Embedded media may set cookies under the provider’s own
               policies once you choose to load it.
             </p>
           </section>
@@ -317,8 +329,10 @@ function PrivacyPolicy() {
             </h2>
             <p className="text-base leading-[26px] text-muted">
               We use technical and organisational measures under sections 41 and
-              42 of the Act. Passwords are hashed, private records can be opened
-              only by staff whose role allows it, and access is logged. No
+              42 of the Act. Passwords are hashed, connections to this website are encrypted,
+              prayer, counselling and contact details are stored apart from
+              public content, private records can be opened only by staff whose
+              role allows it, and staff access is logged. No
               online service can promise absolute security.
             </p>
             <p className="text-base leading-[26px] text-muted">
@@ -368,7 +382,10 @@ function PrivacyPolicy() {
               </li>
             </ul>
             <p className="text-base leading-[26px] text-muted">
-              Write to gracearenakenya@gmail.com to exercise these rights. We
+              You can correct your name, phone number, saved addresses and
+              communication choices in your account. To use any other right,
+              including closing your account, write to
+              gracearenakenya@gmail.com. We
               may ask for information to confirm it is your request. You may
               also lodge a complaint with the Office of the Data Protection
               Commissioner under section 56 of the Act, through{" "}
