@@ -4,16 +4,12 @@ import { Badge } from "../../../components/ui/Badge";
 import { ButtonLink } from "../../../components/ui/Button";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
-import { rows } from "../../../lib/records";
-import { CATEGORY_ICONS, CATEGORY_INFO, CATEGORY_KEYS, type Product, PRODUCT_COLUMNS } from "../../../lib/shop";
-import { supabase } from "../../../lib/supabase";
+import { CATEGORY_ICONS, CATEGORY_INFO, CATEGORY_KEYS, everyProduct } from "../../../lib/shop";
 
 /** The shop's three categories, with what is in each. */
 export default function Categories() {
   usePageMeta("Shop categories");
-  const products = useLoad("admin-products", () =>
-    rows<Product[]>(supabase.from("products").select(PRODUCT_COLUMNS).order("created_at", { ascending: false }).limit(1000)),
-  );
+  const products = useLoad("admin-products", everyProduct);
   return (
     <>
       <WorkspaceHeading

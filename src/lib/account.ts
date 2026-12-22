@@ -1,39 +1,27 @@
-import {
-  type AppointmentRow,
-  REQUEST_COLUMNS,
-  type RequestKind,
-  type RequestRow,
-  rows,
-} from "./records";
+import { REQUEST_COLUMNS, type RequestKind } from "./records";
 import { supabase } from "./supabase";
+
+export const myId = async () => (await supabase.auth.getSession()).data.session?.user.id ?? "";
 
 /**
  * A member's own records. The filter matters for staff, whose role also lets
- * them read other people's requests.
+ * them read other people's requests. For `usePaged`.
  */
-export async function myRequests(kinds: RequestKind[]): Promise<RequestRow[]> {
-  const { data } = await supabase.auth.getSession();
-  return rows(
-    supabase
-      .from("requests")
-      .select(REQUEST_COLUMNS)
-      .eq("user_id", data.session?.user.id ?? "")
-      .in("kind", kinds)
-      .order("created_at", { ascending: false })
-      .limit(100),
-  );
-}
+export const myRequests = (kinds: RequestKind[]) => async (from: number, to: number) =>
+  supabase
+    .from("requests")
+    .select(REQUEST_COLUMNS)
+    .eq("user_id", await myId())
+    .in("kind", kinds)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range(from, to);
 
-export async function myAppointments(): Promise<AppointmentRow[]> {
-  const { data } = await supabase.auth.getSession();
-  return rows(
-    supabase
-      .from("appointments")
-      .select(
-        "id, reference, status, slot:appointment_slots(id, starts_at, mode, type:appointment_types(name))",
-      )
-      .eq("user_id", data.session?.user.id ?? "")
-      .order("created_at", { ascending: false })
-      .limit(100),
-  );
-}
+export const myAppointments = async (from: number, to: number) =>
+  supabase
+    .from("appointments")
+    .select("id, reference, status, slot:appointment_slots(id, starts_at, mode, type:appointment_types(name))")
+    .eq("user_id", await myId())
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range(from, to);

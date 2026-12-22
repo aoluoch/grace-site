@@ -1,9 +1,10 @@
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { type MediaRow, rows } from "../../lib/records";
+import type { MediaRow } from "../../lib/records";
 import { supabase } from "../../lib/supabase";
 
 type Saved = { media: Pick<MediaRow, "id" | "slug" | "kind" | "title" | "speaker"> | null };
@@ -12,16 +13,16 @@ const FORMAT = { video: "Video", audio: "Audio", devotional: "Reading", gallery:
 
 export default function SavedMedia() {
   usePageMeta("Saved media");
-  const saved = useLoad("my-saved", async () =>
-    (
-      await rows<Saved[]>(
-        supabase
-          .from("saved_media")
-          .select("media(id, slug, kind, title, speaker)")
-          .order("created_at", { ascending: false }),
-      )
-      // Items the ministry has since unpublished come back empty.
-    ).flatMap(({ media }) => (media ? [media] : [])),
+  const saved = usePaged<Saved>(
+    "my-saved",
+    (from, to) =>
+      supabase
+        .from("saved_media")
+        .select("media(id, slug, kind, title, speaker)")
+        .order("created_at", { ascending: false })
+        .order("media_id")
+        .range(from, to),
+    { size: 20 },
   );
   return (
     <>
@@ -31,11 +32,12 @@ export default function SavedMedia() {
         intro="Return to sermons and readings you saved for later."
         action={<ButtonLink to="/sermons">Browse sermons</ButtonLink>}
       />
-      <Loaded state={saved} what="your saved media">
+      <Paged list={saved} what="your saved media">
         {(data) => (
           <Table
             caption="Your saved media"
-            rows={data}
+            // Items the ministry has since unpublished come back empty.
+            rows={data.flatMap(({ media }) => (media ? [media] : []))}
             rowKey={(row) => row.id}
             empty="You have not saved anything yet."
             columns={[
@@ -53,7 +55,7 @@ export default function SavedMedia() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

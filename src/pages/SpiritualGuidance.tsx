@@ -9,10 +9,11 @@ import { Section } from "../components/ui/Section";
 import { useLoad } from "../hooks/useLoad";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { eventTime, shortDate } from "../lib/events";
-import { rows, SLOT_COLUMNS, type SlotRow } from "../lib/records";
+import { allRows, SLOT_COLUMNS, type SlotRow } from "../lib/records";
 import { MODE_LABEL } from "../lib/status";
 import { supabase } from "../lib/supabase";
 import { ButtonLink } from "../components/ui/Button";
+import { ShowMore } from "../components/ShowMore";
 
 const RANGES = { "14": "Next two weeks", "60": "Next two months" };
 
@@ -21,14 +22,17 @@ export default function SpiritualGuidance() {
   const [type, setType] = useState("");
   const [days, setDays] = useState("60");
   const { status, data } = useLoad("slots", () =>
-    rows<SlotRow[]>(
+    // Every time in the longest range, so full ones cannot hide free ones further on.
+    allRows<SlotRow>((from, to) =>
       supabase
         .from("appointment_slots")
         .select(SLOT_COLUMNS)
         .eq("status", "open")
         .gt("starts_at", new Date().toISOString())
+        .lt("starts_at", new Date(Date.now() + 60 * 86_400_000).toISOString())
         .order("starts_at")
-        .limit(200),
+        .order("id")
+        .range(from, to),
     ),
   );
 
@@ -67,8 +71,8 @@ export default function SpiritualGuidance() {
             Check again later, or request counselling and the team will contact you.
           </Notice>
         )}
-        <CardGrid>
-          {slots.map((slot) => {
+        <ShowMore items={slots}>{(shown) => <CardGrid>
+          {shown.map((slot) => {
             const start = new Date(slot.starts_at);
             return (
               <Card
@@ -81,7 +85,7 @@ export default function SpiritualGuidance() {
               </Card>
             );
           })}
-        </CardGrid>
+        </CardGrid>}</ShowMore>
         <div className="flex flex-wrap gap-4">
           <ButtonLink to="/account/appointments" variant="text" icon={ArrowRight}>
             My appointments

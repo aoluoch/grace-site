@@ -1,6 +1,6 @@
 import { BookOpen, Gift, type LucideIcon, Shirt } from "lucide-react";
 import type { PricingSettings } from "./price";
-import { rows } from "./records";
+import { allRows, rows } from "./records";
 import { supabase } from "./supabase";
 
 export type Category = "books" | "apparel" | "accessories";
@@ -66,6 +66,9 @@ export interface Product {
   variants: Variant[];
 }
 
+/** A product as lists show it: its first photo, and no long description. */
+export type ProductSummary = Omit<Product, "description">;
+
 export interface StoreSettings extends PricingSettings {
   shop_open: boolean;
   giving_open: boolean;
@@ -73,25 +76,49 @@ export interface StoreSettings extends PricingSettings {
   returns_policy: string;
 }
 
-export const PRODUCT_COLUMNS =
-  "id, slug, name, category, subcategory, author, description, price, featured, published, created_at, images:product_images(id, path, alt, position), variants:product_variants(id, sku, size, colour, price_change, stock, low_stock_at, active)";
+export const SUMMARY_COLUMNS =
+  "id, slug, name, category, subcategory, author, price, featured, published, created_at, images:product_images(id, path, alt, position), variants:product_variants(id, sku, size, colour, price_change, stock, low_stock_at, active)";
+const PRODUCT_COLUMNS = `description, ${SUMMARY_COLUMNS}`;
 
-const tidy = (product: Product): Product => ({
+export const tidy = <P extends ProductSummary>(product: P): P => ({
   ...product,
   images: [...product.images].sort((a, b) => a.position - b.position),
+  // The database returns options in no fixed order, which would shuffle the colours.
+  variants: [...product.variants].sort((a, b) => a.sku.localeCompare(b.sku)),
 });
 
-export async function publishedProducts(): Promise<Product[]> {
-  const found = await rows<Product[]>(
+export async function publishedProducts(): Promise<ProductSummary[]> {
+  const found = await allRows<ProductSummary>((from, to) =>
     supabase
       .from("products")
-      .select(PRODUCT_COLUMNS)
+      .select(SUMMARY_COLUMNS)
       .eq("published", true)
       .order("featured", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(500),
+      .order("id")
+      .order("position", { referencedTable: "images" })
+      .limit(1, { referencedTable: "images" })
+      .range(from, to),
   );
   return found.map(tidy);
+}
+
+/** Drafts too, for staff. */
+export const everyProduct = () =>
+  allRows<ProductSummary>((from, to) =>
+    supabase.from("products").select(SUMMARY_COLUMNS).order("created_at", { ascending: false }).order("id").range(from, to),
+  );
+
+/** Puts an option's new stock into a product. Other products are returned as they were. */
+export function withStock<P extends { variants: Variant[] }>(product: P, row: Variant): P {
+  if (!product.variants.some(({ id }) => id === row.id)) return product;
+  return { ...product, variants: product.variants.map((item) => (item.id === row.id ? { ...item, ...row } : item)) };
+}
+
+/** The same for a list, which stays the same list when nothing in it changed. */
+export function listWithStock<P extends { variants: Variant[] }>(products: P[], row: Variant): P[] {
+  const next = products.map((product) => withStock(product, row));
+  return next.some((product, index) => product !== products[index]) ? next : products;
 }
 
 export async function productBy(column: "slug" | "id", value: string): Promise<Product | null> {
@@ -117,11 +144,11 @@ export const imageSrc = (path: string) =>
 export const variantLabel = ({ size, colour }: Pick<Variant, "size" | "colour">) =>
   [colour, size].filter(Boolean).join(" / ");
 
-export const inStock = (product: Product) =>
+export const inStock = (product: Pick<Product, "variants">) =>
   product.variants.some(({ active, stock }) => active && stock > 0);
 
 /** "KES 1,500", or "From KES 1,500" when options cost different amounts. */
-export function priceRange(product: Product): { from: number; varies: boolean } {
+export function priceRange(product: Pick<Product, "price" | "variants">): { from: number; varies: boolean } {
   const prices = product.variants
     .filter(({ active }) => active)
     .map(({ price_change }) => product.price + price_change);
@@ -175,6 +202,14 @@ export function sortSizes(sizes: string[]): string[] {
   });
 }
 
+/** What a product page opens on: the first colour listed, in its smallest size in stock. */
+export function firstChoice<V extends Pick<Variant, "colour" | "size" | "stock">>(variants: V[]): V | undefined {
+  const inStock = variants.filter(({ stock }) => stock > 0);
+  const colour = (inStock[0] ?? variants[0])?.colour;
+  const choices = (inStock.length > 0 ? inStock : variants).filter((item) => item.colour === colour);
+  const [smallest] = sortSizes(choices.flatMap(({ size }) => (size === null ? [] : [size])));
+  return choices.find(({ size }) => size === smallest) ?? choices[0];
+}
 
 /** The icon shown for each category, as in the original GAM Shop. */
 export const CATEGORY_ICONS: Record<Category, LucideIcon> = { books: BookOpen, apparel: Shirt, accessories: Gift };

@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { FUNDS } from "../../../supabase/functions/pay/validate.ts";
 import { FormProblem } from "../../components/Form";
+import { Paged } from "../../components/Paged";
 import { Loaded, Panel, WorkspaceHeading } from "../../components/Workspace";
 import { Badge, StatusBadge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -10,11 +11,12 @@ import { Options, SelectField, TextField } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
 import { Table } from "../../components/ui/Table";
 import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { download, toCsv } from "../../lib/csv";
 import { shortDate } from "../../lib/events";
 import { kes } from "../../lib/price";
-import { call, rows } from "../../lib/records";
+import { allRows, rows } from "../../lib/records";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
 
@@ -26,6 +28,14 @@ interface PaymentRow {
   channel: string | null;
   test_mode: boolean | null;
   paid_at: string | null;
+}
+
+/** Test payments are never part of the two amounts. */
+interface Totals {
+  gifts: number;
+  orders: number;
+  review: number;
+  tests: number;
 }
 
 interface ExportRow {
@@ -49,24 +59,35 @@ export default function Finance() {
   usePageMeta("Finance");
   const [problem, setProblem] = useState<string | null>(null);
   const month = `${today().slice(0, 7)}-01`;
-  const payments = useLoad("finance", () =>
-    rows<PaymentRow[]>(
-      supabase
-        .from("payments")
-        .select("reference, order_id, amount, status, channel, test_mode, paid_at")
-        .in("status", ["paid", "review", "refunded"])
-        .gte("paid_at", `${month}T00:00:00+03:00`)
-        .order("paid_at", { ascending: false })
-        .limit(5000),
-    ),
+  const since = `${month}T00:00:00+03:00`;
+  const totals = useLoad("finance", () => rows<Totals>(supabase.rpc("finance_summary", { p_from: since })));
+  const payments = usePaged<PaymentRow>(`payments:${month}`, (from, to) =>
+    supabase
+      .from("payments")
+      .select("reference, order_id, amount, status, channel, test_mode, paid_at")
+      .in("status", ["paid", "review", "refunded"])
+      .gte("paid_at", since)
+      .order("paid_at", { ascending: false })
+      .order("reference")
+      .range(from, to),
   );
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const { kind, from, to } = readForm(event.currentTarget);
     if (!from || !to || from > to) return setProblem("Choose a start date that comes before the end date.");
-    const { data, error } = await call<ExportRow[]>("finance_export", { p_kind: kind, p_from: from, p_to: to });
-    if (error !== null) return setProblem(error);
+    let data: ExportRow[];
+    try {
+      data = await allRows<ExportRow>((first, last) =>
+        supabase
+          .rpc("finance_export", { p_kind: kind, p_from: from, p_to: to })
+          .order("paid_at", { ascending: false })
+          .order("reference")
+          .range(first, last),
+      );
+    } catch {
+      return setProblem("We couldn’t prepare that file. Please try again.");
+    }
     if (data.length === 0) return setProblem("There is nothing to export for those dates.");
     setProblem(null);
     download(
@@ -81,18 +102,15 @@ export default function Finance() {
   return (
     <>
       <WorkspaceHeading title="Finance and giving" intro="Giving is kept separate from shop sales. Amounts come only from payments Paystack confirmed." />
-      <Loaded state={payments} what="payments">
-        {(data) => {
-          const live = data.filter(({ status, test_mode }) => status === "paid" && test_mode === false);
-          const sum = (list: PaymentRow[]) => kes(list.reduce((total, { amount }) => total + amount, 0));
-          return (
+      <Loaded state={totals} what="the totals">
+        {(data) => (
             <>
               <CardGrid>
-                <Card title={sum(live.filter(({ order_id }) => !order_id))}>Gifts received this month</Card>
-                <Card title={sum(live.filter(({ order_id }) => order_id))}>Shop sales this month, with VAT and delivery</Card>
-                <Card title={String(data.filter(({ status }) => status === "review").length)}>Payments that need checking in Paystack</Card>
+                <Card title={kes(data.gifts)}>Gifts received this month</Card>
+                <Card title={kes(data.orders)}>Shop sales this month, with VAT and delivery</Card>
+                <Card title={String(data.review)}>Payments that need checking in Paystack</Card>
               </CardGrid>
-              {data.some(({ test_mode }) => test_mode) && <Notice icon={Lock} title="Test payments are not counted">They are listed below and marked “Test”.</Notice>}
+              {data.tests > 0 && <Notice icon={Lock} title="Test payments are not counted">They are listed below and marked “Test”.</Notice>}
               <Panel title="Export">
                 <form onSubmit={save} className="flex flex-col gap-4">
                   <div className="grid gap-4 sm:grid-cols-3">
@@ -105,9 +123,14 @@ export default function Finance() {
                 </form>
                 <p className="text-[13px] text-muted">Exports contain names and emails, so each one is logged. Keep the file safe.</p>
               </Panel>
+            </>
+        )}
+      </Loaded>
+      <Paged list={payments} what="payments">
+        {(data) => (
               <Table
                 caption="Payments this month"
-                rows={data.slice(0, 200)}
+                rows={data}
                 rowKey={(row) => row.reference}
                 empty="No payments this month."
                 columns={[
@@ -119,10 +142,8 @@ export default function Finance() {
                   { label: "Status", cell: (row) => <StatusBadge status={row.status} /> },
                 ]}
               />
-            </>
-          );
-        }}
-      </Loaded>
+        )}
+      </Paged>
     </>
   );
 }

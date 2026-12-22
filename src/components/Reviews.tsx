@@ -1,12 +1,14 @@
 import { Star } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useLoad } from "../hooks/useLoad";
+import { usePaged } from "../hooks/usePaged";
 import { shortDate } from "../lib/events";
-import { call, rows } from "../lib/records";
+import { call } from "../lib/records";
 import { useSession } from "../lib/session";
 import { readForm } from "../lib/submit";
 import { supabase } from "../lib/supabase";
 import { FormProblem } from "./Form";
+import { Pager } from "./Paged";
 import { Button } from "./ui/Button";
 import { Options, SelectField, TextArea } from "./ui/Field";
 import { Section } from "./ui/Section";
@@ -35,16 +37,22 @@ export function Reviews({ productId }: { productId: string }) {
   const { session } = useSession();
   const user = session?.user.id ?? "";
   const [problem, setProblem] = useState<string | null>(null);
-  const reviews = useLoad(`reviews:${productId}`, () =>
-    rows<Review[]>(
+  const reviews = usePaged<Review>(
+    `reviews:${productId}`,
+    (from, to) =>
       supabase
         .from("reviews")
         .select("id, display_name, rating, body, created_at")
         .eq("product_id", productId)
         .eq("status", "approved")
         .order("created_at", { ascending: false })
-        .limit(50),
-    ),
+        .order("id")
+        .range(from, to),
+    { size: 10, param: "reviews" },
+  );
+  // Counted over every review, not only the ones on this page.
+  const rating = useLoad(`rating:${productId}`, async () =>
+    (await call<{ count: number; average: number | null }>("product_rating", { p_product: productId })).data,
   );
   const state = useLoad(`review-state:${user}:${productId}`, async () =>
     user ? (await call<string>("review_state", { p_product: productId })).data : null,
@@ -63,10 +71,11 @@ export function Reviews({ productId }: { productId: string }) {
   };
 
   const list = reviews.data ?? [];
-  const average = list.reduce((sum, { rating }) => sum + rating, 0) / (list.length || 1);
+  const average = rating.data?.average;
   return (
-    <Section tone="ivory" eyebrow="Reviews" title={list.length ? `${average.toFixed(1)} out of 5` : "Customer reviews"}>
-      {list.length === 0 && <p className="text-muted">There are no reviews yet. Only people who bought this item can review it.</p>}
+    <Section tone="ivory" eyebrow="Reviews" title={average ? `${average.toFixed(1)} out of 5` : "Customer reviews"}>
+      {!!rating.data?.count && <p className="text-sm text-muted">From {rating.data.count} {rating.data.count === 1 ? "review" : "reviews"}</p>}
+      {reviews.status === "ready" && reviews.page === 0 && list.length === 0 && <p className="text-muted">There are no reviews yet. Only people who bought this item can review it.</p>}
       {list.map((review) => (
         <article key={review.id} className="flex flex-col gap-2 rounded-lg border border-line bg-white p-5">
           <Stars rating={review.rating} />
@@ -74,6 +83,7 @@ export function Reviews({ productId }: { productId: string }) {
           <p className="text-xs text-muted">{review.display_name} · Verified purchase · {shortDate(new Date(review.created_at))}</p>
         </article>
       ))}
+      <Pager page={reviews.page} more={reviews.more} busy={reviews.busy} onPage={reviews.go} />
       {state.data === "done" && <p className="text-sm text-muted">Thank you for your review. New reviews appear once approved.</p>}
       {state.data === "allowed" && (
         <form onSubmit={send} className="flex max-w-xl flex-col gap-4 rounded-lg border border-line bg-white p-5">

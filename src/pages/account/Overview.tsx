@@ -5,10 +5,10 @@ import { Card, CardGrid } from "../../components/ui/Card";
 import { Table } from "../../components/ui/Table";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { myAppointments, myRequests } from "../../lib/account";
+import { myId } from "../../lib/account";
 import { useContent } from "../../lib/content";
 import { isPastEventDate, longDate, parseDate, sortEvents } from "../../lib/events";
-import { rows } from "../../lib/records";
+import { COUNT_ONLY, total } from "../../lib/records";
 import { useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { displayTitle } from "../../lib/text";
@@ -23,21 +23,25 @@ export default function Overview() {
   const next = sortEvents(events.items).find((event) => !isPastEventDate(parseDate(event.date)));
   const nextDate = parseDate(next?.date);
   const activity = useLoad("account-activity", async () => {
-    const [membership, registrations, appointments, saved] = await Promise.all([
-      myRequests(["membership"]),
-      myRequests(["event"]),
-      myAppointments(),
-      rows<unknown[]>(supabase.from("saved_media").select("media_id")),
+    const user = await myId();
+    const [membership, registrations, upcoming, saved] = await Promise.all([
+      total(supabase.from("requests").select("id", COUNT_ONLY).eq("user_id", user).eq("kind", "membership")),
+      total(supabase.from("requests").select("id", COUNT_ONLY).eq("user_id", user).eq("kind", "event").eq("status", "confirmed")),
+      total(
+        supabase
+          .from("appointments")
+          .select("id, slot:appointment_slots!inner(starts_at)", COUNT_ONLY)
+          .eq("user_id", user)
+          .eq("status", "confirmed")
+          .gt("slot.starts_at", new Date().toISOString()),
+      ),
+      total(supabase.from("saved_media").select("media_id", COUNT_ONLY)),
     ]);
-    const now = Date.now();
-    const upcoming = appointments.filter(
-      ({ status, slot }) => status === "confirmed" && new Date(slot.starts_at).getTime() > now,
-    );
     return [
-      { area: "Appointments", status: count(upcoming.length, "upcoming", "upcoming"), to: "/account/appointments", label: "Manage appointments" },
-      { area: "Event registrations", status: count(registrations.filter(({ status }) => status === "confirmed").length, "registration", "registrations"), to: "/account/events", label: "View events" },
-      { area: "Membership", status: count(membership.length, "application", "applications"), to: "/account/membership", label: "Track application" },
-      { area: "Saved media", status: count(saved.length, "item", "items"), to: "/account/saved", label: "View saved media" },
+      { area: "Appointments", status: count(upcoming, "upcoming", "upcoming"), to: "/account/appointments", label: "Manage appointments" },
+      { area: "Event registrations", status: count(registrations, "registration", "registrations"), to: "/account/events", label: "View events" },
+      { area: "Membership", status: count(membership, "application", "applications"), to: "/account/membership", label: "Track application" },
+      { area: "Saved media", status: count(saved, "item", "items"), to: "/account/saved", label: "View saved media" },
     ];
   });
   const name = String(session?.user.user_metadata.full_name ?? "").split(" ")[0];

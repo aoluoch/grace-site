@@ -9,7 +9,7 @@ import { Table } from "../../components/ui/Table";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../lib/events";
-import { type AppointmentRow, call, rows, SLOT_COLUMNS, type SlotRow } from "../../lib/records";
+import { type AppointmentRow, call, allRows, rows, SLOT_COLUMNS, type SlotRow } from "../../lib/records";
 import { MODE_LABEL } from "../../lib/status";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
@@ -101,14 +101,15 @@ export default function AdminAppointments() {
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const [types, slots, bookings] = await Promise.all([
       rows<{ id: string; name: string }[]>(supabase.from("appointment_types").select("id, name").eq("active", true).order("name", { ascending: false })),
-      rows<SlotRow[]>(supabase.from("appointment_slots").select(SLOT_COLUMNS).gte("starts_at", since).order("starts_at").limit(500)),
-      rows<AppointmentRow[]>(
+      allRows<SlotRow>((from, to) => supabase.from("appointment_slots").select(SLOT_COLUMNS).gte("starts_at", since).order("starts_at").order("id").range(from, to)),
+      allRows<AppointmentRow>((from, to) =>
         supabase
           .from("appointments")
           .select("id, reference, status, slot:appointment_slots!inner(id, starts_at, mode, type:appointment_types(name))")
           .gte("slot.starts_at", new Date(Date.now() - 14 * 86_400_000).toISOString())
           .order("created_at", { ascending: false })
-          .limit(500),
+          .order("id")
+          .range(from, to),
       ),
     ]);
     bookings.sort((a, b) => a.slot.starts_at.localeCompare(b.slot.starts_at));

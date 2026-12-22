@@ -1,14 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import { kes } from "../lib/price";
-import { CATEGORIES, inStock, priceRange, type Product, sortSizes } from "../lib/shop";
+import { CATEGORIES, inStock, priceRange, type ProductSummary, sortSizes } from "../lib/shop";
 import { Swatch } from "./Swatch";
 import { ProductImage } from "./ProductImage";
+import { ShowMore } from "./ShowMore";
 import { Badge } from "./ui/Badge";
 import { ButtonLink } from "./ui/Button";
 import { WishlistButton } from "./WishlistButton";
 
 /** Colours as swatches and the size range, so shoppers see the choice at a glance. */
-function Options({ product }: { product: Product }) {
+function Options({ product }: { product: ProductSummary }) {
   const live = product.variants.filter(({ active }) => active);
   const colours = [...new Set(live.map(({ colour }) => colour).filter((value): value is string => !!value))];
   const sizes = sortSizes([...new Set(live.map(({ size }) => size).filter((value): value is string => !!value))]);
@@ -26,7 +27,7 @@ function Options({ product }: { product: Product }) {
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: ProductSummary }) {
   const { from, varies } = priceRange(product);
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
@@ -56,12 +57,16 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+export function ProductGrid({ products }: { products: ProductSummary[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </div>
+    <ShowMore items={products}>
+      {(shown) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </ShowMore>
   );
 }

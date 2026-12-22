@@ -8,9 +8,9 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { Section } from "../../components/ui/Section";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { rows } from "../../lib/records";
+import { allRows } from "../../lib/records";
 import { useSession } from "../../lib/session";
-import { type Product, PRODUCT_COLUMNS } from "../../lib/shop";
+import { type ProductSummary, SUMMARY_COLUMNS, tidy } from "../../lib/shop";
 import { supabase } from "../../lib/supabase";
 
 export default function Wishlist() {
@@ -19,10 +19,10 @@ export default function Wishlist() {
   const saved = useLoad(`wishlist:${session?.user.id ?? ""}`, async () =>
     session
       ? (
-          await rows<{ product: Product | null }[]>(
-            supabase.from("wishlist").select(`product:products(${PRODUCT_COLUMNS})`).order("created_at", { ascending: false }),
+          await allRows<{ product: ProductSummary | null }>((from, to) =>
+            supabase.from("wishlist").select(`product:products(${SUMMARY_COLUMNS})`).order("created_at", { ascending: false }).order("product_id").range(from, to),
           )
-        ).flatMap(({ product }) => (product?.published ? [product] : []))
+        ).flatMap(({ product }) => (product?.published ? [tidy(product)] : []))
       : [],
   );
   if (status === "out") return <Navigate to="/login?next=/wishlist" replace />;

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Stars } from "../../../components/Reviews";
-import { Loaded, WorkspaceHeading } from "../../../components/Workspace";
+import { Paged } from "../../../components/Paged";
+import { WorkspaceHeading } from "../../../components/Workspace";
 import { StatusBadge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
 import { SelectField } from "../../../components/ui/Field";
 import { Table } from "../../../components/ui/Table";
 import { FormProblem } from "../../../components/Form";
-import { useLoad } from "../../../hooks/useLoad";
+import { usePaged } from "../../../hooks/usePaged";
 import { usePageMeta } from "../../../hooks/usePageMeta";
-import { call, rows } from "../../../lib/records";
+import { call } from "../../../lib/records";
 import { supabase } from "../../../lib/supabase";
 
 interface Row {
@@ -24,8 +25,8 @@ export default function AdminReviews() {
   usePageMeta("Reviews");
   const [status, setStatus] = useState("pending");
   const [problem, setProblem] = useState<string | null>(null);
-  const reviews = useLoad(`admin-reviews:${status}`, () =>
-    rows<Row[]>(supabase.from("reviews").select("id, display_name, rating, body, status, product:products(name)").eq("status", status).order("created_at", { ascending: false }).limit(200)),
+  const reviews = usePaged<Row>(`admin-reviews:${status}`, (from, to) =>
+    supabase.from("reviews").select("id, display_name, rating, body, status, product:products(name)").eq("status", status).order("created_at", { ascending: false }).order("id").range(from, to),
   );
   const moderate = async (id: string, next: string) => {
     const { error } = await call("moderate_review", { p_id: id, p_status: next });
@@ -35,13 +36,13 @@ export default function AdminReviews() {
   return (
     <>
       <WorkspaceHeading title="Reviews" intro="Every review comes from someone who bought the item. Approve fair criticism too, so customers can trust the ratings." />
-      <SelectField label="Show" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <SelectField label="Show" value={status} onChange={(e) => { reviews.go(0); setStatus(e.target.value); }}>
         <option value="pending">Waiting for approval</option>
         <option value="approved">Approved</option>
         <option value="rejected">Hidden</option>
       </SelectField>
       <FormProblem message={problem} />
-      <Loaded state={reviews} what="reviews">
+      <Paged list={reviews} what="reviews">
         {(data) => (
           <Table
             caption="Reviews"
@@ -65,7 +66,7 @@ export default function AdminReviews() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

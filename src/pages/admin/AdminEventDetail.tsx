@@ -10,7 +10,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useContent } from "../../lib/content";
 import { longDate, parseDate } from "../../lib/events";
-import { call, rows } from "../../lib/records";
+import { allRows, call, rows } from "../../lib/records";
 import { readForm } from "../../lib/submit";
 import { supabase } from "../../lib/supabase";
 import { displayTitle } from "../../lib/text";
@@ -37,10 +37,11 @@ export default function AdminEventDetail() {
       rows<EventSettings | null>(
         supabase.from("event_settings").select("event_id, registration_open, capacity, registered").eq("event_id", eventId).maybeSingle(),
       ),
-      call<Attendee[]>("list_attendees", { p_event_id: eventId }),
+      allRows<Attendee>((from, to) =>
+        supabase.rpc("list_attendees", { p_event_id: eventId }).order("created_at", { ascending: false }).order("id").range(from, to),
+      ),
     ]);
-    if (attendees.error !== null) throw new Error(attendees.error);
-    return { settings, attendees: attendees.data };
+    return { settings, attendees };
   });
 
   const save = async (form: FormEvent<HTMLFormElement>, settings: EventSettings | null) => {

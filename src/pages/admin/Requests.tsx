@@ -1,20 +1,20 @@
 import { Lock } from "lucide-react";
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
-import { Button, ButtonLink } from "../../components/ui/Button";
+import { ButtonLink } from "../../components/ui/Button";
 import { Options, SelectField, TextField } from "../../components/ui/Field";
 import { Notice } from "../../components/ui/Notice";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
+import { useSettled } from "../../hooks/useSettled";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { shortDate } from "../../lib/events";
-import { REQUEST_COLUMNS, type RequestRow, rows } from "../../lib/records";
+import { REQUEST_COLUMNS, type RequestRow } from "../../lib/records";
 import { KIND_LABEL, statusOf } from "../../lib/status";
 import { supabase } from "../../lib/supabase";
 
-const PAGE = 50;
 const STATUSES = ["received", "in_review", "follow_up", "completed", "declined", "published"];
 const RANGES = { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days" };
 
@@ -25,29 +25,30 @@ export default function Requests() {
   const status = params.get("status") ?? "";
   const days = params.get("days") ?? "";
   const reference = params.get("ref") ?? "";
-  const [page, setPage] = useState(0);
 
-  const requests = useLoad(`requests:${[kind, status, days, reference, page].join("|")}`, () => {
+  const typed = useSettled(reference);
+  const requests = usePaged<RequestRow>(`requests:${[kind, status, days, typed].join("|")}`, (from, to) => {
     let query = supabase
       .from("requests")
       .select(REQUEST_COLUMNS)
       .neq("kind", "event")
       .order("created_at", { ascending: false })
-      .range(page * PAGE, page * PAGE + PAGE);
+      .order("id")
+      .range(from, to);
     if (kind) query = query.eq("kind", kind);
     if (status) query = query.eq("status", status);
     if (days) query = query.gte("created_at", new Date(Date.now() - Number(days) * 86_400_000).toISOString());
     // References use letters, digits and hyphens, so nothing else is searched.
-    if (reference) query = query.ilike("reference", `%${reference.replace(/[^a-z0-9-]/gi, "")}%`);
-    return rows<RequestRow[]>(query);
+    if (typed) query = query.ilike("reference", `%${typed.replace(/[^a-z0-9-]/gi, "")}%`);
+    return query;
   });
 
   const set = (name: string, value: string) => {
-    setPage(0);
     setParams(
       (current) => {
         if (value) current.set(name, value);
         else current.delete(name);
+        current.delete("page");
         return current;
       },
       { replace: true },
@@ -80,12 +81,12 @@ export default function Requests() {
           <Options values={RANGES} />
         </SelectField>
       </div>
-      <Loaded state={requests} what="requests">
+      <Paged list={requests} what="requests">
         {(data) => (
           <>
             <Table
               caption="Requests"
-              rows={data.slice(0, PAGE)}
+              rows={data}
               rowKey={(row) => row.id}
               empty="No requests match."
               columns={[
@@ -105,16 +106,9 @@ export default function Requests() {
                 },
               ]}
             />
-            {(page > 0 || data.length > PAGE) && (
-              <div className="flex items-center gap-3 text-[13px]">
-                <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</Button>
-                <span>Page {page + 1}</span>
-                <Button variant="outline" disabled={data.length <= PAGE} onClick={() => setPage(page + 1)}>Older</Button>
-              </div>
-            )}
           </>
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

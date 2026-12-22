@@ -39,7 +39,16 @@ export function useCartItems() {
     return { variants, settings };
   }, { keep: true });
   // Warns about items that sell out while the cart is open.
-  useLiveStock(loaded.reload, ids.length ? undefined : null);
+  const products = loaded.data?.variants.flatMap(({ product }) => (product ? [product.id] : [])) ?? [];
+  useLiveStock(
+    (row) =>
+      loaded.update((data) => ({
+        ...data,
+        variants: data.variants.map((item) => (item.id === row.id ? { ...item, ...row } : item)),
+      })),
+    loaded.reload,
+    products.length ? products : null,
+  );
 
   const items = lines.flatMap(({ variant_id, quantity }): CartItem[] => {
     const row = loaded.data?.variants.find(({ id }) => id === variant_id);

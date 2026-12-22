@@ -86,6 +86,35 @@ export async function rows<T>(
   return data as T;
 }
 
+const STEP = 500;
+
+/**
+ * Every row of a list that a page needs whole. The database service returns at
+ * most 1,000 rows at a time, without saying so, so this asks in steps.
+ * `query` must sort by something unique (add the id last).
+ */
+export async function allRows<T>(
+  query: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (;;) {
+    const part = await rows<T[]>(query(all.length, all.length + STEP - 1));
+    all.push(...part);
+    if (part.length < STEP) return all;
+  }
+}
+
+/** How many rows match, for a query made with `COUNT_ONLY`. No rows are sent. */
+export const COUNT_ONLY = { count: "exact", head: true } as const;
+export async function total(
+  query: PromiseLike<{ count: number | null; error: { message: string } | null }>,
+): Promise<number> {
+  const { count, error } = await query;
+  // A refused count carries no message, only a missing number.
+  if (error || count === null) throw new Error(error?.message || "The count failed");
+  return count;
+}
+
 const MESSAGES: Record<string, string> = {
   slot_unavailable: "That time has just been taken. Please choose another.",
   already_booked: "You have already booked this time.",

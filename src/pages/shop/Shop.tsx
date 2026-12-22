@@ -11,14 +11,14 @@ import { useLiveStock } from "../../hooks/useLiveStock";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { kes } from "../../lib/price";
-import { CATEGORY_ICONS, CATEGORY_INFO, CATEGORY_KEYS, publishedProducts, storeSettings } from "../../lib/shop";
+import { CATEGORY_ICONS, CATEGORY_INFO, CATEGORY_KEYS, listWithStock, publishedProducts, storeSettings } from "../../lib/shop";
 import { CONTACT } from "../../lib/siteContent";
 
 export default function Shop() {
   usePageMeta("GAM Shop", "Christian books, ministry apparel and faith-inspired accessories from Grace Arena.");
   const products = useLoad("products", publishedProducts, { keep: true });
   const settings = useLoad("store", storeSettings, { keep: true });
-  useLiveStock(products.reload);
+  useLiveStock((row) => products.update((list) => listWithStock(list, row)), products.reload);
   const featured = (products.data ?? []).slice(0, 6);
   return (
     <>

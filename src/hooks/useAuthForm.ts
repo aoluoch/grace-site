@@ -1,6 +1,6 @@
 import { type FormEvent, useRef, useState } from "react";
 import { focusFirstError } from "../lib/focus";
-import { TURNSTILE_SITE_KEY } from "../lib/config";
+import { BOT_CHECK_MESSAGE, TURNSTILE_SITE_KEY } from "../lib/config";
 import { type Errors, readForm } from "../lib/submit";
 
 const MESSAGES: Record<string, string> = {
@@ -52,7 +52,7 @@ export function useAuthForm(
       return;
     }
     if (TURNSTILE_SITE_KEY && !token) {
-      setMessage("Please wait for the security check to finish.");
+      setMessage(BOT_CHECK_MESSAGE);
       return;
     }
     busy.current = true;

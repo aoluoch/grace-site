@@ -1,11 +1,11 @@
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { Badge } from "../../components/ui/Badge";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { shortDate } from "../../lib/events";
-import { rows } from "../../lib/records";
 import { supabase } from "../../lib/supabase";
 
 interface NotificationRow {
@@ -19,14 +19,16 @@ interface NotificationRow {
 
 export default function Notifications() {
   usePageMeta("Notifications");
-  const notifications = useLoad("my-notifications", () =>
-    rows<NotificationRow[]>(
+  const notifications = usePaged<NotificationRow>(
+    "my-notifications",
+    (from, to) =>
       supabase
         .from("notifications")
         .select("id, area, title, link, read_at, created_at")
         .order("created_at", { ascending: false })
-        .limit(100),
-    ),
+        .order("id", { ascending: false })
+        .range(from, to),
+    { size: 20 },
   );
   const markAll = async () => {
     await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
@@ -44,7 +46,7 @@ export default function Notifications() {
           )
         }
       />
-      <Loaded state={notifications} what="your notifications">
+      <Paged list={notifications} what="your notifications">
         {(data) => (
           <Table
             caption="Your notifications"
@@ -60,7 +62,7 @@ export default function Notifications() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

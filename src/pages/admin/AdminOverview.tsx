@@ -15,14 +15,14 @@ const dayOf = (date: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi" }).format(date);
 
 /** New requests per day. Each bar carries its number, so nothing relies on colour. */
-function Activity({ dates, now }: { dates: string[]; now: number }) {
+function Activity({ counts, now }: { counts: Record<string, number>; now: number }) {
   const days = Array.from({ length: DAYS }, (_, index) => {
     const date = new Date(now - (DAYS - 1 - index) * 86_400_000);
     return {
       key: dayOf(date),
       label: new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Africa/Nairobi" }).format(date),
     };
-  }).map((day) => ({ ...day, count: dates.filter((date) => dayOf(new Date(date)) === day.key).length }));
+  }).map((day) => ({ ...day, count: counts[day.key] ?? 0 }));
   const most = Math.max(1, ...days.map(({ count }) => count));
   return (
     <ul className="flex h-44 items-end gap-3">
@@ -80,15 +80,10 @@ export default function AdminOverview() {
   const overview = useLoad("admin-overview", async () => {
     const now = Date.now();
     const since = new Date(now - DAYS * 86_400_000).toISOString();
-    const [recent, waiting] = await Promise.all([
-      rows<{ created_at: string }[]>(
-        supabase.from("requests").select("created_at").gte("created_at", since).limit(5000),
-      ),
-      rows<{ kind: RequestKind }[]>(
-        supabase.from("requests").select("kind").in("status", ["received", "follow_up"]).limit(5000),
-      ),
-    ]);
-    return { now, recent: recent.map(({ created_at }) => created_at), waiting };
+    const summary = await rows<{ waiting: Partial<Record<RequestKind, number>>; days: Record<string, number> }>(
+      supabase.rpc("request_summary", { p_from: since }),
+    );
+    return { now, ...summary };
   });
 
   return (
@@ -96,9 +91,9 @@ export default function AdminOverview() {
       <WorkspaceHeading title="Overview" intro="Start here. The menu on the left lists every area your role covers." />
       <QuickLinks />
       <Loaded state={overview} what="the overview">
-        {({ now, recent, waiting }) => {
+        {({ now, days, waiting }) => {
           const total = (...kinds: RequestKind[]) =>
-            waiting.filter(({ kind }) => kinds.includes(kind)).length;
+            kinds.reduce((sum, kind) => sum + (waiting[kind] ?? 0), 0);
           return (
             <>
               <CardGrid>
@@ -119,7 +114,7 @@ export default function AdminOverview() {
                 )}
               </CardGrid>
               <Panel title="New requests, last 7 days">
-                <Activity dates={recent} now={now} />
+                <Activity counts={days} now={now} />
               </Panel>
             </>
           );

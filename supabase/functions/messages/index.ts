@@ -52,16 +52,17 @@ async function outbox(): Promise<Response> {
     return reply(503, { waiting: true });
   }
   const until = Date.now() + 40_000;
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   let sent = 0;
   let failed = 0;
   while (Date.now() < until) {
-    const batch = await rpc<Queued[]>("claim_emails", { p_limit: 10 });
+    const batch = await rpc<Queued[]>("claim_emails", { p_limit: 5 });
     if (!batch?.length) break;
     const results = await Promise.all(batch.map(async (item) => {
       const unsubscribe = item.token ? unsubscribePage(item.token) : undefined;
       const message = render(item.kind, item.payload ?? {}, SITE_URL, unsubscribe);
       if (!message) return { id: item.id, ok: false, permanent: true, error: `Unknown email kind: ${item.kind}` };
-      const outcome = await sendEmail(key, FROM, REPLY_TO, {
+      const send = () => sendEmail(key, FROM, REPLY_TO, {
         to: item.address,
         subject: message.subject,
         html: message.html,
@@ -70,6 +71,12 @@ async function outbox(): Promise<Response> {
           ? { headers: { "List-Unsubscribe": `<${oneClick(item.token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
           : {}),
       }, `outbox-${item.id}`);
+      let outcome = await send();
+      // Other runs may be sending too. Waiting a different time each keeps them apart.
+      for (let turn = 1; outcome.limited && turn <= 3; turn++) {
+        await pause(turn * 1000 + Math.random() * 1000);
+        outcome = await send();
+      }
       return { id: item.id, ...outcome };
     }));
     await rpc("email_results", { p_results: results });
@@ -77,6 +84,7 @@ async function outbox(): Promise<Response> {
     failed += results.filter((result) => !result.ok).length;
     // Addresses are never logged, only counts and the provider's reason.
     results.filter((result) => !result.ok).forEach((result) => console.error("email not sent:", result.error));
+    await pause(1000);
   }
   return reply(200, { sent, failed });
 }

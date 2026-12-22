@@ -27,6 +27,7 @@ interface OrderData {
 const ATTENTION: Record<string, string> = {
   paid: "This was paid after its stock hold ended, and some items had sold out. Restock or contact the customer.",
   review: "The amount paid does not match the order. Check it in Paystack before sending anything.",
+  cancelled: "This was paid after you cancelled it. Nothing was taken from stock. Refund it in Paystack.",
   refunded: "This payment was refunded in Paystack. If the items came back, adjust the stock.",
 };
 
@@ -93,7 +94,7 @@ export default function AdminOrder() {
         return (
           <>
             <WorkspaceHeading title={`Order ${order.number}`} intro={`${shortDate(new Date(order.created_at))}, ${eventTime(new Date(order.created_at))} · ${kes(order.total)}`} action={<StatusBadge status={order.payment_status} />} />
-            {order.needs_attention && <Notice icon={CircleAlert} title="Please check this order">{ATTENTION[order.payment_status]}</Notice>}
+            {order.needs_attention && <Notice icon={CircleAlert} title="Please check this order">{ATTENTION[order.status === "cancelled" && order.payment_status === "paid" ? "cancelled" : order.payment_status]}</Notice>}
             <div className="grid items-start gap-4 xl:grid-cols-[1fr_320px]">
               <div className="flex flex-col gap-4">
                 <Panel title="Items">

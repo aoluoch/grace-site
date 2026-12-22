@@ -1,13 +1,14 @@
 import { FUNDS } from "../../../supabase/functions/pay/validate.ts";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { shortDate } from "../../lib/events";
 import { kes } from "../../lib/price";
-import { call } from "../../lib/records";
+import { supabase } from "../../lib/supabase";
 
 interface Gift {
   reference: string;
@@ -19,15 +20,15 @@ interface Gift {
 
 export default function GivingHistory() {
   usePageMeta("Giving history");
-  const gifts = useLoad("my-gifts", async () => {
-    const { data, error } = await call<Gift[]>("my_gifts");
-    if (error !== null) throw new Error(error);
-    return data;
-  });
+  const gifts = usePaged<Gift>(
+    "my-gifts",
+    (from, to) => supabase.rpc("my_gifts").order("created_at", { ascending: false }).order("reference").range(from, to),
+    { size: 20 },
+  );
   return (
     <>
       <WorkspaceHeading serif title="Giving history" intro="Gifts you made online while signed in. These are separate from shop orders." action={<ButtonLink to="/giving/online">Give online</ButtonLink>} />
-      <Loaded state={gifts} what="your giving history">
+      <Paged list={gifts} what="your giving history">
         {(data) => (
           <Table
             caption="Your gifts"
@@ -43,7 +44,7 @@ export default function GivingHistory() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

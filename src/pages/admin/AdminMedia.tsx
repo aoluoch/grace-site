@@ -4,15 +4,15 @@ import { ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { MEDIA_COLUMNS } from "../../lib/media";
-import { type MediaRow, rows } from "../../lib/records";
+import { MEDIA_SUMMARY_COLUMNS, type MediaSummary } from "../../lib/media";
+import { allRows } from "../../lib/records";
 import { MEDIA_KIND } from "./mediaKinds";
 import { supabase } from "../../lib/supabase";
 
 export default function AdminMedia() {
   usePageMeta("Media library");
   const media = useLoad("admin-media", () =>
-    rows<MediaRow[]>(supabase.from("media").select(MEDIA_COLUMNS).order("created_at", { ascending: false }).limit(500)),
+    allRows<MediaSummary>((from, to) => supabase.from("media").select(MEDIA_SUMMARY_COLUMNS).order("created_at", { ascending: false }).order("id").range(from, to)),
   );
   return (
     <>

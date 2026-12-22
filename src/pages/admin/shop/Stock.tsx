@@ -9,7 +9,7 @@ import { Table } from "../../../components/ui/Table";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../../lib/events";
-import { call, rows } from "../../../lib/records";
+import { allRows, call, rows } from "../../../lib/records";
 import { type Variant, variantLabel } from "../../../lib/shop";
 import { readForm } from "../../../lib/submit";
 import { supabase } from "../../../lib/supabase";
@@ -77,7 +77,7 @@ export default function Stock() {
   const [low, setLow] = useState(params.get("low") === "1");
   const [editing, setEditing] = useState<string | null>(null);
   const stock = useLoad("admin-stock", () =>
-    rows<Row[]>(supabase.from("product_variants").select("id, sku, size, colour, price_change, stock, low_stock_at, active, product:products(name)").order("stock").limit(5000)),
+    allRows<Row>((from, to) => supabase.from("product_variants").select("id, sku, size, colour, price_change, stock, low_stock_at, active, product:products(name)").order("stock").order("id").range(from, to)),
   );
   return (
     <>

@@ -9,9 +9,7 @@ import { Table } from "../../../components/ui/Table";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { kes } from "../../../lib/price";
-import { rows } from "../../../lib/records";
-import { type Category, CATEGORIES, CATEGORY_KEYS, type Product, PRODUCT_COLUMNS } from "../../../lib/shop";
-import { supabase } from "../../../lib/supabase";
+import { type Category, CATEGORIES, CATEGORY_KEYS, everyProduct } from "../../../lib/shop";
 
 const ADD: Record<Category, string> = { books: "Add book", apparel: "Add apparel", accessories: "Add accessory" };
 
@@ -20,9 +18,7 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const [params] = useSearchParams();
   const category = CATEGORY_KEYS.find((key) => key === params.get("category")) ?? null;
-  const products = useLoad("admin-products", () =>
-    rows<Product[]>(supabase.from("products").select(PRODUCT_COLUMNS).order("created_at", { ascending: false }).limit(1000)),
-  );
+  const products = useLoad("admin-products", everyProduct);
   return (
     <>
       <WorkspaceHeading

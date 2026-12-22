@@ -1,15 +1,17 @@
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { myRequests } from "../../lib/account";
+import type { RequestRow } from "../../lib/records";
 import { shortDate } from "../../lib/events";
 
 export default function MyMembership() {
   usePageMeta("My membership");
-  const applications = useLoad("my-membership", () => myRequests(["membership"]));
+  const applications = usePaged<RequestRow>("my-membership", myRequests(["membership"]), { size: 20 });
   return (
     <>
       <WorkspaceHeading
@@ -18,7 +20,7 @@ export default function MyMembership() {
         intro="Follow your membership application."
         action={<ButtonLink to="/membership/apply">Apply for membership</ButtonLink>}
       />
-      <Loaded state={applications} what="your application">
+      <Paged list={applications} what="your application">
         {(data) => (
           <Table
             caption="Your membership applications"
@@ -32,7 +34,7 @@ export default function MyMembership() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

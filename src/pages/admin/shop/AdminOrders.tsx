@@ -1,40 +1,37 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Loaded, WorkspaceHeading } from "../../../components/Workspace";
+import { Paged } from "../../../components/Paged";
+import { WorkspaceHeading } from "../../../components/Workspace";
 import { Badge, StatusBadge } from "../../../components/ui/Badge";
-import { Button, ButtonLink } from "../../../components/ui/Button";
+import { ButtonLink } from "../../../components/ui/Button";
 import { Checkbox, SelectField, TextField } from "../../../components/ui/Field";
 import { Table } from "../../../components/ui/Table";
-import { useLoad } from "../../../hooks/useLoad";
+import { usePaged } from "../../../hooks/usePaged";
+import { useSettled } from "../../../hooks/useSettled";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { shortDate } from "../../../lib/events";
 import { ORDER_COLUMNS, type OrderRow } from "../../../lib/orders";
 import { kes } from "../../../lib/price";
-import { rows } from "../../../lib/records";
 import { statusOf } from "../../../lib/status";
 import { supabase } from "../../../lib/supabase";
-
-const PAGE = 50;
 
 export default function AdminOrders() {
   usePageMeta("Orders");
   const [params, setParams] = useSearchParams();
-  const [page, setPage] = useState(0);
   const status = params.get("status") ?? "";
   const payment = params.get("payment") ?? "paid";
   const number = params.get("number") ?? "";
   const attention = params.get("attention") === "1";
   const set = (name: string, value: string) => {
-    setPage(0);
-    setParams((current) => { if (value) current.set(name, value); else current.delete(name); return current; }, { replace: true });
+    setParams((current) => { if (value) current.set(name, value); else current.delete(name); current.delete("page"); return current; }, { replace: true });
   };
-  const orders = useLoad(`admin-orders:${[status, payment, number, attention, page].join("|")}`, () => {
-    let query = supabase.from("orders").select(ORDER_COLUMNS).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE);
+  const typed = useSettled(number);
+  const orders = usePaged<OrderRow>(`admin-orders:${[status, payment, typed, attention].join("|")}`, (from, to) => {
+    let query = supabase.from("orders").select(ORDER_COLUMNS).order("created_at", { ascending: false }).order("id").range(from, to);
     if (attention) query = query.eq("needs_attention", true);
     else if (payment !== "all") query = query.eq("payment_status", payment);
     if (status) query = query.eq("status", status);
-    if (number) query = query.ilike("number", `%${number.replace(/[^a-z0-9-]/gi, "")}%`);
-    return rows<OrderRow[]>(query);
+    if (typed) query = query.ilike("number", `%${typed.replace(/[^a-z0-9-]/gi, "")}%`);
+    return query;
   });
   return (
     <>
@@ -51,12 +48,12 @@ export default function AdminOrders() {
         </SelectField>
       </div>
       <Checkbox label="Only show orders that need checking" checked={attention} onChange={(e) => set("attention", e.target.checked ? "1" : "")} />
-      <Loaded state={orders} what="orders">
+      <Paged list={orders} what="orders">
         {(data) => (
           <>
             <Table
               caption="Orders"
-              rows={data.slice(0, PAGE)}
+              rows={data}
               rowKey={(row) => row.id}
               empty="No orders match."
               columns={[
@@ -68,16 +65,9 @@ export default function AdminOrders() {
                 { label: "", cell: (row) => <ButtonLink to={`/admin/shop/orders/${row.id}`} variant="text">Open<span className="sr-only"> {row.number}</span></ButtonLink> },
               ]}
             />
-            {(page > 0 || data.length > PAGE) && (
-              <div className="flex items-center gap-3 text-[13px]">
-                <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</Button>
-                <span>Page {page + 1}</span>
-                <Button variant="outline" disabled={data.length <= PAGE} onClick={() => setPage(page + 1)}>Older</Button>
-              </div>
-            )}
           </>
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

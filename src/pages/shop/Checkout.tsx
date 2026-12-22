@@ -14,7 +14,7 @@ import { Section } from "../../components/ui/Section";
 import { useCartItems } from "../../hooks/useCartItems";
 import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { TURNSTILE_SITE_KEY } from "../../lib/config";
+import { BOT_CHECK_MESSAGE, TURNSTILE_SITE_KEY } from "../../lib/config";
 import { focusFirstError } from "../../lib/focus";
 import { type Errors, startPayment } from "../../lib/pay";
 import { type DeliveryMethod, kes, quote } from "../../lib/price";
@@ -87,7 +87,7 @@ export default function Checkout() {
   };
 
   const pay = async () => {
-    if (TURNSTILE_SITE_KEY && !token) return setMessage("Please wait for the security check to finish.");
+    if (TURNSTILE_SITE_KEY && !token) return setMessage(BOT_CHECK_MESSAGE);
     setPending(true);
     setMessage(null);
     const problem = await startPayment("order", order, token);

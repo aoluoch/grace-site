@@ -1,6 +1,7 @@
 import { ArrowRight, Info, Play } from "lucide-react";
 import { useState } from "react";
 import { ContentError } from "../../components/ContentError";
+import { ShowMore } from "../../components/ShowMore";
 import { ButtonLink } from "../../components/ui/Button";
 import { Card, CardGrid } from "../../components/ui/Card";
 import { Options, SelectField, TextField } from "../../components/ui/Field";
@@ -60,8 +61,8 @@ export default function Sermons() {
         {status === "ready" && sermons.length === 0 && (
           <Notice icon={Info} title="No sermons match">Try a different search.</Notice>
         )}
-        <CardGrid>
-          {sermons.map((item) => (
+        <ShowMore items={sermons}>{(shown) => <CardGrid>
+          {shown.map((item) => (
             <Card
               key={item.id}
               icon={Play}
@@ -71,7 +72,7 @@ export default function Sermons() {
               {[item.speaker, item.topic].filter(Boolean).join(" · ")}
             </Card>
           ))}
-        </CardGrid>
+        </CardGrid>}</ShowMore>
         <div className="flex flex-wrap gap-2">
           <ButtonLink to="/live" variant="outline">Live broadcasts</ButtonLink>
           <ButtonLink to="/devotionals" variant="outline">Devotionals</ButtonLink>

@@ -14,8 +14,8 @@ import { kes } from "../../lib/price";
 import { useSession } from "../../lib/session";
 import { CONTACT } from "../../lib/siteContent";
 
-const CHECKS = 12;
-const WAIT_MS = 3000;
+/** Seconds before each check. Most payments are confirmed by the first few. */
+const WAITS = [0, 2, 3, 4, 5, 6, 8, 10];
 
 type Result = PaymentView | "unknown" | "waiting" | "slow";
 
@@ -31,8 +31,8 @@ export default function Payment() {
   useEffect(() => {
     let active = true;
     const check = async () => {
-      for (let turn = 0; active && turn < (cancelled ? 1 : CHECKS); turn++) {
-        if (turn > 0) await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
+      for (let turn = 0; active && turn < (cancelled ? 1 : WAITS.length); turn++) {
+        if (turn > 0) await new Promise((resolve) => setTimeout(resolve, WAITS[turn] * 1000));
         try {
           const payment = reference ? await paymentStatus(reference, cancelled) : null;
           if (!active) return;

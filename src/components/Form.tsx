@@ -2,8 +2,8 @@ import { ArrowRight, CircleAlert } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { focusFirstError } from "../lib/focus";
 import { getMember, type Member } from "../lib/member";
-import { type Errors, type Form as FormName, readForm, submit } from "../lib/submit";
-import { TURNSTILE_SITE_KEY } from "../lib/config";
+import { check, type Errors, type Form as FormName, readForm, submit } from "../lib/submit";
+import { BOT_CHECK_MESSAGE, TURNSTILE_SITE_KEY } from "../lib/config";
 import { SuccessCard, type SuccessContent } from "./SuccessCard";
 import { Turnstile } from "./Turnstile";
 import { Button } from "./ui/Button";
@@ -47,13 +47,22 @@ export function PublicForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const element = event.currentTarget;
+    const values = { ...readForm(element), ...extra };
+    // Fields first, so nobody passes the security check only to be sent back.
+    const found = check(form, values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setMessage("Please check the highlighted fields.");
+      focusFirstError(element);
+      return;
+    }
     if (TURNSTILE_SITE_KEY && !token) {
-      setMessage("Please wait for the security check to finish.");
+      setMessage(BOT_CHECK_MESSAGE);
       return;
     }
     setPending(true);
     setMessage(null);
-    const outcome = await submit(form, { ...readForm(element), ...extra }, token);
+    const outcome = await submit(form, values, token);
     setPending(false);
     if (outcome.ok) {
       onSent(outcome.reference);

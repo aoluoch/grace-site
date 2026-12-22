@@ -189,8 +189,8 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const visitor = await fingerprint(`ip:${ip}`);
     // Generous, because phone networks and church Wi-Fi share one address.
-    const allowed = (await withinLimit(`${visitor}:submit`, 60, 3600)) &&
-      (await withinLimit(`all:${form}`, 600, 3600));
+    const allowed = (await withinLimit(`${visitor}:submit`, 300, 3600)) &&
+      (await withinLimit(`all:${form}`, 3000, 3600));
     if (!allowed) {
       return problem(429, "Too many requests. Please wait a while and try again.");
     }

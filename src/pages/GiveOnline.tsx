@@ -12,7 +12,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { Section } from "../components/ui/Section";
 import { useLoad } from "../hooks/useLoad";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { TURNSTILE_SITE_KEY } from "../lib/config";
+import { BOT_CHECK_MESSAGE, TURNSTILE_SITE_KEY } from "../lib/config";
 import { focusFirstError } from "../lib/focus";
 import { getMember, type Member } from "../lib/member";
 import { type Errors, startPayment } from "../lib/pay";
@@ -65,7 +65,7 @@ export default function GiveOnline() {
 
   const pay = async () => {
     if (!gift) return;
-    if (TURNSTILE_SITE_KEY && !token) return setMessage("Please wait for the security check to finish.");
+    if (TURNSTILE_SITE_KEY && !token) return setMessage(BOT_CHECK_MESSAGE);
     setPending(true);
     setMessage(null);
     const problem = await startPayment("gift", { ...gift }, token);

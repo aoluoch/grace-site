@@ -45,7 +45,8 @@ export async function sendEmails(
 
 /**
  * One email. The idempotency key makes Resend send it only once, even if the
- * same email is retried. "permanent" means retrying would not help.
+ * same email is retried. "permanent" means retrying would not help. "limited"
+ * means we asked too quickly, which says nothing about the email itself.
  */
 export async function sendEmail(
   key: string,
@@ -53,7 +54,7 @@ export async function sendEmail(
   replyTo: string,
   email: Email,
   idempotencyKey: string,
-): Promise<Outcome & { permanent: boolean }> {
+): Promise<Outcome & { permanent: boolean; limited?: boolean }> {
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -70,7 +71,7 @@ export async function sendEmail(
     const error = `Email provider: ${response.status} ${String(result?.message ?? "").slice(0, 160)}`.trim();
     // A bad address or a refused sender won't change by trying again. Limits and outages may.
     const permanent = response.status === 422 || response.status === 400;
-    return { ok: false, error, permanent };
+    return { ok: false, error, permanent, limited: response.status === 429 };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message.slice(0, 160) : "network error", permanent: false };
   }

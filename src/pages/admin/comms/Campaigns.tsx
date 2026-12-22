@@ -9,13 +9,15 @@ import { Table } from "../../../components/ui/Table";
 import { useLoad } from "../../../hooks/useLoad";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { eventTime, shortDate } from "../../../lib/events";
-import { AUDIENCES, type Campaign, CAMPAIGN_COLUMNS } from "../../../lib/messages";
-import { rows } from "../../../lib/records";
+import { AUDIENCES, type Campaign } from "../../../lib/messages";
+import { allRows } from "../../../lib/records";
 import { supabase } from "../../../lib/supabase";
 
 const STATUSES = { draft: "Draft", scheduled: "Scheduled", sending: "Sending", sent: "Sent" };
 
-const when = (row: Campaign) => {
+type Row = Pick<Campaign, "id" | "name" | "audience" | "status" | "send_at" | "sent_at">;
+
+const when = (row: Row) => {
   const at = row.sent_at ?? row.send_at;
   return at ? `${shortDate(new Date(at))}, ${eventTime(new Date(at))}` : "—";
 };
@@ -25,7 +27,7 @@ export default function Campaigns() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const campaigns = useLoad("campaigns", () =>
-    rows<Campaign[]>(supabase.from("campaigns").select(CAMPAIGN_COLUMNS).order("created_at", { ascending: false }).limit(500)),
+    allRows<Row>((from, to) => supabase.from("campaigns").select("id, name, audience, status, send_at, sent_at").order("created_at", { ascending: false }).order("id").range(from, to)),
   );
   return (
     <>

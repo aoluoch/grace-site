@@ -192,15 +192,16 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const visitor = await visitorKey(ip, secretKey);
     if (body?.action === "status") {
-      if (!(await withinLimit(admin, `${visitor}:status`, 300, 3600))) {
+      if (!(await withinLimit(admin, `${visitor}:status`, 3000, 3600))) {
         return problem(429, "Too many requests. Please wait a while.");
       }
       return await status(key, body);
     }
     if (body?.action !== "order" && body?.action !== "gift") return problem(400, "Unknown request.");
 
-    // Each attempt holds stock, so this is tighter than for other forms.
-    if (!(await withinLimit(admin, `${visitor}:pay`, 30, 3600))) {
+    // Phone networks and church Wi-Fi share one address, so a whole service may
+    // give through it. The bot check below still covers every attempt.
+    if (!(await withinLimit(admin, `${visitor}:pay`, 300, 3600))) {
       return problem(429, "Too many attempts. Please wait a while and try again.");
     }
     if (!(await passesBotCheck(body.turnstile, ip, body.action))) {

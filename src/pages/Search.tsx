@@ -8,7 +8,9 @@ import { Section } from "../components/ui/Section";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useLoad } from "../hooks/useLoad";
 import { useContent } from "../lib/content";
-import { publishedProducts } from "../lib/shop";
+import { allRows } from "../lib/records";
+import type { Product } from "../lib/shop";
+import { supabase } from "../lib/supabase";
 import { displayTitle, plainText } from "../lib/text";
 import { toPlainText } from "../lib/richText";
 
@@ -47,6 +49,12 @@ const pages: Result[] = [
   { title: "GAM Shop", kind: "Page", to: "/shop", body: "Books, apparel and accessories.", terms: "store" },
 ];
 
+type Found = Pick<Product, "id" | "slug" | "name" | "author" | "category" | "subcategory" | "description">;
+const searchable = () =>
+  allRows<Found>((from, to) =>
+    supabase.from("products").select("id, slug, name, author, category, subcategory, description").eq("published", true).order("name").order("id").range(from, to),
+  );
+
 export default function Search() {
   usePageMeta("Search");
   const [params, setParams] = useSearchParams();
@@ -54,7 +62,7 @@ export default function Search() {
   const events = useContent("events");
   const announcements = useContent("announcements");
 
-  const products = useLoad("products", publishedProducts, { keep: true });
+  const products = useLoad("product-search", searchable, { keep: true });
 
   const results: Result[] = [
     ...pages,

@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { myRequests } from "../../lib/account";
+import type { RequestRow } from "../../lib/records";
 import { parseDate, shortDate } from "../../lib/events";
 import { call } from "../../lib/records";
 import { displayTitle } from "../../lib/text";
 
 export default function MyEvents() {
   usePageMeta("My events");
-  const registrations = useLoad("my-events", () => myRequests(["event"]));
+  const registrations = usePaged<RequestRow>("my-events", myRequests(["event"]), { size: 20 });
   const [openedAt] = useState(() => Date.now());
   return (
     <>
@@ -23,7 +25,7 @@ export default function MyEvents() {
         intro="Review your registrations and see upcoming gatherings."
         action={<ButtonLink to="/events">Browse events</ButtonLink>}
       />
-      <Loaded state={registrations} what="your registrations">
+      <Paged list={registrations} what="your registrations">
         {(data) => (
           <Table
             caption="Your event registrations"
@@ -63,7 +65,7 @@ export default function MyEvents() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

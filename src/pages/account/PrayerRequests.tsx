@@ -1,18 +1,20 @@
 import { Lock } from "lucide-react";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { myRequests } from "../../lib/account";
+import type { RequestRow } from "../../lib/records";
 import { shortDate } from "../../lib/events";
 import { KIND_LABEL } from "../../lib/status";
 
 export default function PrayerRequests() {
   usePageMeta("Prayer and care requests");
-  const requests = useLoad("my-prayer", () => myRequests(["prayer", "counselling", "testimony"]));
+  const requests = usePaged<RequestRow>("my-prayer", myRequests(["prayer", "counselling", "testimony"]), { size: 20 });
   return (
     <>
       <WorkspaceHeading
@@ -25,7 +27,7 @@ export default function PrayerRequests() {
         Only you and authorized ministry staff can see these. Status shows our progress, not a
         spiritual outcome.
       </Notice>
-      <Loaded state={requests} what="your requests">
+      <Paged list={requests} what="your requests">
         {(data) => (
           <Table
             caption="Your prayer and care requests"
@@ -40,7 +42,7 @@ export default function PrayerRequests() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

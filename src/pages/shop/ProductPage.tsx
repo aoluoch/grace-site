@@ -20,7 +20,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { addToCart } from "../../lib/cart";
 import { kes } from "../../lib/price";
-import { CATEGORIES, imageSrc, type Product, productBy, publishedProducts, sortSizes } from "../../lib/shop";
+import { CATEGORIES, firstChoice, imageSrc, type Product, productBy, publishedProducts, sortSizes, withStock } from "../../lib/shop";
 import { Swatch } from "../../components/Swatch";
 import { toast } from "../../lib/toast";
 
@@ -31,7 +31,7 @@ function Buy({ product }: { product: Product }) {
   const variants = product.variants.filter(({ active }) => active);
   const colours = unique(variants.map(({ colour }) => colour));
   const sizes = sortSizes(unique(variants.map(({ size }) => size)));
-  const first = variants.find(({ stock }) => stock > 0) ?? variants[0];
+  const first = firstChoice(variants);
   const [colour, setColour] = useState(first?.colour ?? null);
   const [size, setSize] = useState(first?.size ?? null);
   const [quantity, setQuantity] = useState(1);
@@ -98,7 +98,7 @@ function Buy({ product }: { product: Product }) {
                         setColour(value);
                         // Keeps the chosen size if it exists in the new colour; otherwise picks one in stock.
                         if (!variants.some((item) => item.colour === value && item.size === size && item.stock > 0)) {
-                          const next = variants.find((item) => item.colour === value && item.stock > 0);
+                          const next = firstChoice(variants.filter((item) => item.colour === value && item.stock > 0));
                           if (next) setSize(next.size);
                         }
                       })
@@ -222,9 +222,9 @@ function Detail({ product }: { product: Product }) {
 
 export default function ProductPage() {
   const { slug = "" } = useParams();
-  const { status, data, reload } = useLoad(`product:${slug}`, () => productBy("slug", slug), { keep: true });
+  const { status, data, reload, update } = useLoad(`product:${slug}`, () => productBy("slug", slug), { keep: true });
   // What is left updates while the page is open, such as when someone else buys the last one.
-  useLiveStock(reload, data?.id ?? null);
+  useLiveStock((row) => update((product) => product && withStock(product, row)), reload, data ? [data.id] : null);
   if (status === "loading") return <div className="min-h-[60vh] bg-ivory" aria-busy="true" />;
   if (status === "error") return <Section><ContentError what="this product" /></Section>;
   return data ? <Detail key={data.id} product={data} /> : <SystemState state="notFound" />;

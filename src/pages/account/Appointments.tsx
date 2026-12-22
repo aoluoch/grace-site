@@ -1,21 +1,23 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
 import { Table } from "../../components/ui/Table";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { myAppointments } from "../../lib/account";
+import type { AppointmentRow } from "../../lib/records";
 import { eventTime, shortDate } from "../../lib/events";
 import { call } from "../../lib/records";
 import { MODE_LABEL } from "../../lib/status";
 
 export default function Appointments() {
   usePageMeta("My appointments");
-  const appointments = useLoad("my-appointments", myAppointments);
+  const appointments = usePaged<AppointmentRow>("my-appointments", myAppointments, { size: 20 });
   const [openedAt] = useState(() => Date.now());
   return (
     <>
@@ -28,7 +30,7 @@ export default function Appointments() {
       <Notice icon={Lock} title="Booking privacy">
         What you asked to discuss is never shown here or in notifications.
       </Notice>
-      <Loaded state={appointments} what="your appointments">
+      <Paged list={appointments} what="your appointments">
         {(data) => (
           <Table
             caption="Your appointments"
@@ -68,7 +70,7 @@ export default function Appointments() {
             ]}
           />
         )}
-      </Loaded>
+      </Paged>
     </>
   );
 }

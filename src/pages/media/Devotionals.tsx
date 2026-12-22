@@ -1,5 +1,6 @@
 import { Book } from "lucide-react";
 import { ContentError } from "../../components/ContentError";
+import { ShowMore } from "../../components/ShowMore";
 import { ButtonLink } from "../../components/ui/Button";
 import { Card, CardGrid } from "../../components/ui/Card";
 import { Notice } from "../../components/ui/Notice";
@@ -27,13 +28,13 @@ export default function Devotionals() {
             New devotionals will appear here.
           </Notice>
         )}
-        <CardGrid>
-          {data?.map((item) => (
+        <ShowMore items={data ?? []}>{(shown) => <CardGrid>
+          {shown.map((item) => (
             <Card key={item.id} icon={Book} title={item.title} action={{ label: "Read", to: `/devotionals/${item.slug}` }}>
               {[item.scripture, item.speaker].filter(Boolean).join(" · ")}
             </Card>
           ))}
-        </CardGrid>
+        </CardGrid>}</ShowMore>
         <div>
           <ButtonLink to="/sermons" variant="outline">Explore sermons</ButtonLink>
         </div>

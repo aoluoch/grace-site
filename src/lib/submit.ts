@@ -28,6 +28,11 @@ export function readForm(form: HTMLFormElement): Record<string, string | boolean
   return values;
 }
 
+/** What is wrong with each field, or an empty object. The server checks again. */
+export function check(form: Form, values: Record<string, string | boolean>): Errors {
+  return validate(form, values).errors;
+}
+
 /** Checks the form here for speed, then sends it to be checked again and saved. */
 export async function submit(
   form: Form,

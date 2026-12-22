@@ -1,4 +1,5 @@
 import { ContentError } from "../../components/ContentError";
+import { ShowMore } from "../../components/ShowMore";
 import { ButtonLink } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -27,8 +28,8 @@ export default function Gallery() {
         {status === "loading" && <p className="text-muted">Loading photos…</p>}
         {status === "error" && <ContentError what="the gallery" />}
         {data && data.length > 0 && (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.map((item) => (
+          <ShowMore items={data}>{(shown) => <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((item) => (
               <li key={item.id}>
                 <figure className="flex flex-col gap-2">
                   <img
@@ -41,7 +42,7 @@ export default function Gallery() {
                 </figure>
               </li>
             ))}
-          </ul>
+          </ul>}</ShowMore>
         )}
         {status === "ready" && data?.length === 0 && (
           <Card title="Recent events" action={{ label: "Browse events", to: "/events" }}>

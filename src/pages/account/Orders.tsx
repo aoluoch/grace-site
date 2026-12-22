@@ -1,14 +1,14 @@
 import { Info } from "lucide-react";
-import { Loaded, WorkspaceHeading } from "../../components/Workspace";
+import { Paged } from "../../components/Paged";
+import { WorkspaceHeading } from "../../components/Workspace";
 import { StatusBadge } from "../../components/ui/Badge";
 import { ButtonLink } from "../../components/ui/Button";
 import { Notice } from "../../components/ui/Notice";
-import { useLoad } from "../../hooks/useLoad";
+import { usePaged } from "../../hooks/usePaged";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { shortDate } from "../../lib/events";
 import { type OrderRow, ORDER_COLUMNS } from "../../lib/orders";
 import { kes } from "../../lib/price";
-import { rows } from "../../lib/records";
 import { useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 
@@ -33,23 +33,25 @@ export default function Orders() {
   usePageMeta("My orders");
   const { session } = useSession();
   const user = session?.user.id ?? "";
-  const orders = useLoad(`orders:${user}`, () =>
-    rows<OrderRow[]>(
+  const orders = usePaged<OrderRow>(
+    `orders:${user}`,
+    (from, to) =>
       supabase
         .from("orders")
         .select(`${ORDER_COLUMNS}, items:order_items(id, name, variant, quantity, unit_price)`)
         .eq("user_id", user)
         .in("payment_status", ["paid", "review", "refunded", "pending"])
         .order("created_at", { ascending: false })
-        .limit(100),
-    ),
+        .order("id")
+        .range(from, to),
+    { size: 10 },
   );
   return (
     <>
       <WorkspaceHeading serif title="My orders" intro="Follow your orders. Payment and delivery update separately." action={<ButtonLink to="/shop">Visit the shop</ButtonLink>} />
-      <Loaded state={orders} what="your orders">
+      <Paged list={orders} what="your orders">
         {(data) =>
-          data.length === 0 ? (
+          data.length === 0 && orders.page === 0 ? (
             <Notice icon={Info} title="No orders yet">Orders you place while signed in appear here.</Notice>
           ) : (
             data.map((order) => (
@@ -75,7 +77,7 @@ export default function Orders() {
             ))
           )
         }
-      </Loaded>
+      </Paged>
     </>
   );
 }
